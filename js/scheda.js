@@ -1,0 +1,192 @@
+/* Sito della sola scheda (tcj-schede: index.html, creata da strumenti/genera.py).
+   Usa la stessa Area dello Slayer del sito completo: stessi dati, stesso salvataggio online, quindi le due restano allineate.
+   Qui aggiunge:
+   - su ogni riquadro ⤢ per ingrandirlo a tutto schermo e – per chiuderlo (resta solo il titolo; si riapre toccandolo);
+     i riquadri chiusi si ricordano per ogni personaggio, su questo dispositivo (tcj-ss-chiusi-<personaggio>);
+   - toccando il ritratto si apre la vista a 360° del personaggio (quando ci saranno i fotogrammi dei video);
+   - nel riquadro dell'arma principale «Vedi l'arma in 3D», con sotto le abilità dell'arma. */
+(function(){
+  if(!window.TCJ_PAGINA_SCHEDA) return;
+  /* qui mancano le sezioni del mondo (catalogo, manuale, mappe, Plancia...): le funzioni che all'apertura le costruiscono
+     non devono fermare il resto (tra cui la scheda), quindi se non trovano la loro sezione non fanno niente */
+  ["buildBeh","mnQuandoVicino","buildTR","loadMN","mlLoad","initMapClicks","buildNpcQtyBtns","plAdd","tcjManuale","htlBuild","wmRoute","wmHoverInit","mlInit","calRender"].forEach(function(n){
+    var f = window[n]; if(typeof f !== "function") return;
+    window[n] = function(){ try { return f.apply(this, arguments); } catch(e){} };
+  });
+  var NOMI = {licenza:"🪪 Licenza dello Slayer",livello:"⭐ Livello e rango",pv:"❤ Punti Vita",malus:"📝 Altri malus e note",stati:"🌀 Stati alterati",
+    statistiche:"📊 Statistiche",competenze:"🎯 Competenze",arma1:"⚔ Arma principale",abilita:"✨ Abilità dell'arma",nuclei:"🔮 Nuclei",arma2:"🏹 Arma secondaria",
+    equip:"🎒 Equipaggiamento",stivag:"🧳 Stiva del gruppo",inventario:"📦 Inventario",celle:"💎 Celle",corone:"👑 Corone Aetheriche",note:"📜 Note personali",salvataggi:"☁ Salvataggi"};
+  /* armi in 3D (cartella armi3d/) */
+  var ARMI3D = {athena:{f:"armi3d/lancia-athena.html",n:"Lancia di Athena"},panlan:{f:"armi3d/spada-panlan.html",n:"Spada di Pan Lan"},asonnes:{f:"armi3d/lame-asonnes.html",n:"Lame a Catena di Asonnes"}};
+  /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
+  var GIRO3D = {};
+
+  function pg(){ try { return scCur; } catch(e){ return "athena"; } }
+  function nomePg(){ try { var c = SC_CHARS.filter(function(x){ return x.k === pg(); })[0]; return c ? c.n : ""; } catch(e){ return ""; } }
+  function chiusi(){ try { return JSON.parse(localStorage.getItem("tcj-ss-chiusi-" + pg()) || "[]"); } catch(e){ return []; } }
+  function salvaChiusi(a){ try { localStorage.setItem("tcj-ss-chiusi-" + pg(), JSON.stringify(a)); } catch(e){} }
+
+  /* ---------- riquadri: barra ⤢ / – ---------- */
+  var ov = null, segnaposto = null, inPrimo = null;
+  function barre(){
+    document.querySelectorAll("#scheda .sc-wrap [data-pz]").forEach(function(c){
+      if(c.querySelector(":scope>.ss-bar")) return;
+      var k = c.getAttribute("data-pz");
+      var t = document.createElement("div"); t.className = "ss-tit"; t.textContent = NOMI[k] || k; c.insertBefore(t, c.firstChild);
+      var b = document.createElement("div"); b.className = "ss-bar";
+      b.innerHTML = '<button type="button" data-ss="gr" title="Ingrandisci" aria-label="Ingrandisci il riquadro">⤢</button><button type="button" data-ss="ch" title="Chiudi o riapri" aria-label="Chiudi o riapri il riquadro">–</button>';
+      c.appendChild(b);
+    });
+    applicaChiusi();
+  }
+  function applicaChiusi(){
+    var a = chiusi();
+    document.querySelectorAll("#scheda .sc-wrap [data-pz]").forEach(function(c){
+      var on = a.indexOf(c.getAttribute("data-pz")) >= 0; c.classList.toggle("ss-chiusa", on);
+      var bt = c.querySelector(":scope>.ss-bar [data-ss=ch]"); if(bt) bt.textContent = on ? "+" : "–";
+    });
+  }
+  function chiudiApri(c){
+    var k = c.getAttribute("data-pz"), a = chiusi(), i = a.indexOf(k);
+    if(i >= 0) a.splice(i, 1); else a.push(k);
+    salvaChiusi(a); applicaChiusi();
+  }
+  function ingrandisci(c){
+    if(inPrimo){ rimetti(); return; }
+    if(!ov){ ov = document.createElement("div"); ov.id = "ss-ov"; document.body.appendChild(ov);
+      ov.addEventListener("click", function(e){ if(e.target === ov) rimetti(); }); }
+    c.classList.remove("ss-chiusa");
+    segnaposto = document.createComment("riquadro"); c.parentNode.insertBefore(segnaposto, c);
+    ov.appendChild(c); ov.classList.add("on"); inPrimo = c; document.body.style.overflow = "hidden";
+    var bt = c.querySelector(":scope>.ss-bar [data-ss=gr]"); if(bt){ bt.textContent = "✕"; bt.title = "Rimpicciolisci"; }
+  }
+  function rimetti(){
+    if(!inPrimo) return;
+    segnaposto.parentNode.insertBefore(inPrimo, segnaposto); segnaposto.remove();
+    var bt = inPrimo.querySelector(":scope>.ss-bar [data-ss=gr]"); if(bt){ bt.textContent = "⤢"; bt.title = "Ingrandisci"; }
+    inPrimo = null; ov.classList.remove("on"); document.body.style.overflow = ""; applicaChiusi();
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest(".ss-bar button");
+    if(b){ e.preventDefault(); e.stopPropagation(); var c = b.closest("[data-pz]"); if(b.getAttribute("data-ss") === "gr") ingrandisci(c); else chiudiApri(c); return; }
+    var ch = e.target.closest && e.target.closest(".sc-card.ss-chiusa");
+    if(ch && !inPrimo){ chiudiApri(ch); }
+  }, true);
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ if(vista && vista.classList.contains("on")) chiudiVista(); else rimetti(); } });
+
+  /* ---------- finestra 3D (personaggio o arma) ---------- */
+  var vista = null;
+  function apriVista(titolo, corpo, sotto){
+    if(!vista){ vista = document.createElement("div"); vista.id = "ss-3d"; document.body.appendChild(vista);
+      vista.addEventListener("click", function(e){ if(e.target.closest("[data-ss=x]")) chiudiVista(); if(e.target.closest("[data-ss=foto]")){ chiudiVista(); var f = document.getElementById("pa-portrait-file"); if(f) f.click(); } }); }
+    vista.innerHTML = '<div class="ss-3d-top"><b>' + titolo + '</b><button type="button" data-ss="x">✕ Chiudi</button></div><div class="ss-3d-box">' + corpo + '</div><div class="ss-3d-sotto"></div>';
+    if(sotto) vista.querySelector(".ss-3d-sotto").appendChild(sotto);
+    vista.classList.add("on"); document.body.style.overflow = "hidden";
+  }
+  function chiudiVista(){ if(!vista) return; vista.classList.remove("on"); vista.innerHTML = ""; if(!inPrimo) document.body.style.overflow = ""; }
+
+  /* ritratto → vista a 360° */
+  function ritratto(){
+    var w = document.querySelector("#scheda .pa-phw"); if(!w || w.querySelector(".ss-360")) return;
+    var s = document.createElement("span"); s.className = "ss-360"; s.textContent = "◎ Vista a 360°"; w.appendChild(s); w.classList.add("ss-ha3d");
+    /* l'immagine del profilo si cambia sempre da qui (è la stessa del sito); la vista a 360° resta quella del personaggio */
+    var fb = document.createElement("button"); fb.type = "button"; fb.className = "ss-foto"; fb.textContent = "📷 Cambia immagine";
+    fb.addEventListener("click", function(e){ e.preventDefault(); var f = document.getElementById("pa-portrait-file"); if(f) f.click(); });
+    w.parentNode.insertBefore(fb, w.nextSibling);
+    w.addEventListener("click", function(e){
+      var img = document.getElementById("pa-portrait"); if(!img || !img.getAttribute("src")) return;   /* senza ritratto resta il caricamento della foto */
+      e.preventDefault(); e.stopPropagation();
+      var g = GIRO3D[pg()];
+      var corpo = g ? '<iframe src="' + g + '" title="Vista a 360°"></iframe>'
+        : '<div class="ss-3d-vuoto"><img src="' + img.src + '" alt=""><p>Qui girerà ' + nomePg() + ' a 360°: la vista arriva appena ci sono i video dei personaggi.</p><button type="button" data-ss="foto" class="ss-arma3d" style="width:auto;padding:.45rem 1rem">Cambia ritratto</button></div>';
+      apriVista(nomePg() + " · vista a 360°", corpo);
+    }, true);
+  }
+
+  /* arma principale → modello 3D, con sotto le abilità */
+  function arma(){
+    var c = document.querySelector('#scheda [data-pz="arma1"]'); if(!c || c.querySelector(".ss-arma3d")) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "ss-arma3d"; b.textContent = "🗡 Vedi l'arma in 3D";
+    c.insertBefore(b, c.querySelector(":scope>.ss-bar"));
+    b.addEventListener("click", function(){
+      var a = ARMI3D[pg()]; if(!a) return;
+      var ab = document.querySelector('#scheda [data-pz="abilita"]'), cl = null;
+      if(ab){ cl = ab.cloneNode(true); cl.classList.remove("ss-chiusa"); cl.querySelectorAll("[id]").forEach(function(x){ x.removeAttribute("id"); }); cl.querySelectorAll("input,select,textarea,button").forEach(function(x){ x.disabled = true; }); }
+      apriVista(a.n, '<iframe src="' + a.f + '" title="' + a.n + ' in 3D"></iframe>', cl);
+    });
+  }
+
+  /* ---------- pulsanti per gli altri siti della campagna, sotto il titolo ---------- */
+  /* ogni sito della campagna ha il colore di un Aether: sito completo Terrestre (verde), scheda Oscuro (viola),
+     traduttore Glaciale, manuale Radiante, tavolo in oro come sul sito. Ardente (rosso) e Folgorante (giallo) sono liberi per i prossimi siti. */
+  var SITI = [
+    ["🏰","Sito completo","https://zzago-dm.github.io/careless-journey/","ss-terra"],
+    ["📜","Scheda dello Slayer","","ss-oscuro ss-qui"],
+    ["🗝","Traduttore delle lingue","https://zzago-dm.github.io/tcj-traduttore/","ss-ghiaccio"],
+    ["📖","Manuale dello Slayer","https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf","ss-radiante"],
+    ["⚔","Tavolo · Owlbear Rodeo","https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker","ss-oro"]
+  ];
+  function siti(){
+    var sc = document.getElementById("scheda"); if(!sc || document.querySelector(".ss-siti")) return;
+    /* qui la scheda viene prima del quadro del gruppo */
+    var gr = document.getElementById("gruppo"); if(gr && sc.compareDocumentPosition(gr) & Node.DOCUMENT_POSITION_PRECEDING) sc.parentNode.insertBefore(gr, sc.nextSibling);
+    var d = document.createElement("div"); d.className = "ss-siti";
+    d.innerHTML = SITI.map(function(x){ return x[2] ? '<a href="' + x[2] + '" target="_blank" rel="noopener noreferrer" class="' + x[3] + '"><span aria-hidden="true">' + x[0] + '</span> ' + x[1] + '</a>'
+      : '<span class="' + x[3] + '" aria-current="page"><span aria-hidden="true">' + x[0] + '</span> ' + x[1] + '</span>'; }).join("");   /* il sito in cui si è: evidenziato, non cliccabile */
+    sc.parentNode.insertBefore(d, sc);
+  }
+
+  /* ---------- stiva: dalla scheda si apre solo la parte degli scambi ----------
+     Tonici, piloni, proiettili e nuclei: la stessa stiva del sito (stessi dati, si aggiorna da tutte e due le parti),
+     ma senza dispensa, parti di mostro e oggetti vari, che qui non servono. */
+  function stivaScambi(){
+    if(typeof window.stvApri !== "function" || window.stvApri.__ss) return;
+    var orig = window.stvApri;
+    window.stvApri = function(){ orig("str");
+      var t = document.getElementById("stv-t"); if(t) t.textContent = "Scambi con la stiva";
+      var k = document.querySelector(".stv-ov .stv-k"); if(k) k.textContent = "Careless · Stiva Primaria";
+      var sub = document.querySelector(".stv-ov .stv-sub"); if(sub) sub.textContent = "Tonici, piloni, proiettili e nuclei: quello che prendete o riponete vale anche per la stiva del sito.";
+    };
+    window.stvApri.__ss = true;
+  }
+
+  /* ---------- riquadro «Stiva del gruppo»: dispensa, tonici, piloni, nuclei e proiettili, con quanti ne restano ----------
+     Solo da leggere; «Apri gli scambi» apre la stiva (solo la parte degli scambi). Si aggiorna da solo quando cambia la stiva. */
+  function stivaRiquadro(){
+    if(!window.STV || document.querySelector('#scheda [data-pz="stivag"]')) return;
+    var eq = document.querySelector('#scheda [data-pz="equip"]'); if(!eq) return;
+    var c = document.createElement("div"); c.className = "sc-card sc-full"; c.setAttribute("data-pz", "stivag");
+    c.innerHTML = '<div class="sc-lbl">🧳 Stiva del gruppo</div><div class="ss-st-stato" id="ss-st-stato"></div><div id="ss-st-corpo"></div>'
+      + '<button type="button" class="ss-arma3d ss-st-apri" onclick="stvApri()">⇄ Apri gli scambi con la stiva</button>';
+    eq.parentNode.insertBefore(c, eq.nextSibling);
+    /* ogni riga con la sua figura, la stessa della stiva del sito: boccetta per i tonici, pilone, sfera per i nuclei */
+    var riga = function(fig, nome, q, max, tot){ var cl = q <= 0 ? " zero" : (q <= Math.max(2, Math.round(max * 0.1)) ? " poco" : "");
+      return '<div class="ss-st-r' + cl + '"><span><em class="ss-st-fig">' + fig + '</em>' + nome + '</span><b>' + q + (tot ? '<small> / ' + tot + '</small>' : '') + '</b></div>'; };
+    function disegna(){
+      var S = window.STV, D = S.disegno, d = S.doc() || {}, str = d.str || {}, h = "";
+      var st = document.getElementById("ss-st-stato"); if(st) st.textContent = (S.messaggio && S.messaggio()) || "";
+      var gv = parseInt(d.disp, 10) || 0, tot = (S.capienza && S.capienza(d).tot) || 60;
+      h += '<div class="ss-st-viv' + (gv ? "" : " zero") + '">🍞 <b>' + gv + '</b> giorni di viveri <small>(posto per ' + tot + ')</small></div><div class="ss-st-g">';
+      S.GRUPPI.forEach(function(g){
+        h += '<div class="ss-st-b"><h4>' + g[1] + '</h4>' + S.IT.filter(function(x){ return x.g === g[0]; }).map(function(x){ var q = parseInt(str[x.id], 10) || 0; return riga(D.figura(x, Math.min(q, 8) / 8), x.b, q, S.STIVA_MAX); }).join("") + '</div>';
+      });
+      h += '<div class="ss-st-b"><h4>Nuclei elementali</h4>' + S.EL.map(function(e){ return riga(D.sfera(e), e.n, parseInt(str[S.nid(e.id)], 10) || 0, 20); }).join("") + '</div>';
+      /* proiettili e frecce: una sola scorta, l'elemento si sceglie prima di sparare (massimo 200) */
+      var pr = S.EL.reduce(function(a, e){ return a + (parseInt(str["pr-" + e.id], 10) || 0); }, 0);
+      h += '<div class="ss-st-b"><h4>Proiettili e frecce</h4>' + riga('<span class="ss-st-pr" aria-hidden="true">➶</span>', "Scorta comune", pr, 200, 200)
+        + '<p class="ss-st-nota">L\'elemento si sceglie prima di sparare.</p></div>';
+      h += '</div>';
+      var cp = document.getElementById("ss-st-corpo"); if(cp) cp.innerHTML = h;
+    }
+    try { window.STV.on(disegno = disegna); } catch(e){}
+    disegna(); setInterval(disegna, 15000);
+  }
+  var disegno = null;
+
+  /* la scheda si costruisce dopo il caricamento: aspetto che ci siano i riquadri, e rifaccio tutto al cambio di personaggio */
+  function pronto(){ siti(); stivaRiquadro(); barre(); ritratto(); arma(); stivaScambi(); }
+  var tent = 0, iv = setInterval(function(){ if(document.querySelector("#scheda .sc-wrap [data-pz]")){ clearInterval(iv); pronto(); } else if(++tent > 100) clearInterval(iv); }, 150);
+  if(typeof window.scSwitch === "function"){ var orig = window.scSwitch; window.scSwitch = function(k){ var r = orig.apply(this, arguments); setTimeout(applicaChiusi, 50); return r; }; }
+  /* la Modifica area (js/area-modifica.js) sposta i riquadri: rimetto le barre a quelli nuovi */
+  new MutationObserver(function(){ if(document.querySelector("#scheda .sc-wrap [data-pz]:not(:has(>.ss-bar))")) barre(); }).observe(document.getElementById("scheda") || document.body, { childList: true, subtree: true });
+})();

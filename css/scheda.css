@@ -1,0 +1,127 @@
+/* Colore di sfondo: lo sceglie ogni Slayer (menu ⚔ Slayer › Aspetto del sito › Colore del sito, la stessa scelta del sito completo).
+   È solo una tinta piatta dell'Aether scelto, senza decorazioni; con «Neutro» un bruno caldo che tende all'oro.
+   Titoli e bordi seguono il colore scelto, come sul sito (con «Neutro» restano quelli del personaggio). */
+:root{--ss-bg:#1c160b;--ss-card:#261e10;--ss-bordo:rgba(226,186,96,.17);--ss-nav:rgba(24,19,9,.95)}
+html[data-el=glaciale]{--ss-bg:#0c141a;--ss-card:#122029;--ss-bordo:rgba(126,200,227,.15);--ss-nav:rgba(10,17,22,.95)}
+html[data-el=ardente]{--ss-bg:#1a0f0a;--ss-card:#26160e;--ss-bordo:rgba(224,90,32,.17);--ss-nav:rgba(22,13,8,.95)}
+html[data-el=folgorante]{--ss-bg:#18150a;--ss-card:#231f0e;--ss-bordo:rgba(232,200,32,.15);--ss-nav:rgba(21,18,8,.95)}
+html[data-el=terrestre]{--ss-bg:#0d150b;--ss-card:#142011;--ss-bordo:rgba(74,150,64,.18);--ss-nav:rgba(11,18,9,.95)}
+html[data-el=radiante]{--ss-bg:#17121c;--ss-card:#211a29;--ss-bordo:rgba(212,168,255,.15);--ss-nav:rgba(20,15,24,.95)}
+html[data-el=oscuro]{--ss-bg:#110c1a;--ss-card:#1a1427;--ss-bordo:rgba(136,96,208,.2);--ss-nav:rgba(15,10,22,.95)}
+
+/* Sito della sola scheda (tcj-schede): la stessa Area dello Slayer del sito, più grande e a riquadri.
+   Ogni riquadro ha in alto a destra ⤢ (ingrandisci) e – (chiudi/riapri). Lo script è js/scheda.js. */
+
+/* più spazio: la scheda occupa quasi tutta la larghezza */
+html body #scheda .si{max-width:1500px}
+html body #scheda .sc-wrap{max-width:1440px;gap:1.4rem}
+html body #scheda .sc-card{font-size:1.04rem;position:relative;transition:box-shadow .25s}
+html body #scheda .sc-card:hover{box-shadow:0 0 0 1px rgba(var(--gold-rgb),.35),0 8px 28px rgba(0,0,0,.35)}
+#scheda .sh .sdesc{display:none}
+nav .nav-links a{font-size:.8rem}
+
+/* barra dei comandi di ogni riquadro */
+.ss-bar{position:absolute;top:.45rem;right:.45rem;z-index:5;display:flex;gap:.3rem;opacity:.55;transition:opacity .2s}
+.sc-card:hover>.ss-bar,.ss-bar:focus-within{opacity:1}
+.ss-bar button{width:28px;height:28px;display:grid;place-items:center;background:rgba(0,0,0,.35);color:var(--gold);border:1px solid rgba(var(--gold-rgb),.35);font-size:.9rem;line-height:1;cursor:pointer;padding:0}
+.ss-bar button:hover{background:rgba(var(--gold-rgb),.18)}
+.ss-tit{display:none;font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:.08em;color:var(--gold);text-transform:uppercase;padding-right:4.5rem}
+
+/* riquadro chiuso: resta solo il titolo */
+.sc-card.ss-chiusa>*:not(.ss-bar):not(.ss-tit){display:none!important}
+.sc-card.ss-chiusa>.ss-tit{display:block}
+.sc-card.ss-chiusa{padding-top:.8rem!important;padding-bottom:.8rem!important;min-height:0!important;height:auto!important;max-height:none!important;cursor:pointer}
+
+/* riquadro ingrandito: in primo piano, a tutto schermo */
+#ss-ov{position:fixed;inset:0;z-index:9500;background:rgba(4,6,10,.82);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:4.5rem 1rem 2rem}
+#ss-ov.on{display:flex}
+#ss-ov>.sc-card{width:min(1150px,100%);margin:0;font-size:1.12rem;max-height:none!important;height:auto!important;overflow:visible!important}
+#ss-ov>.sc-card>.ss-bar{opacity:1}
+
+/* ritratto: invito a toccarlo per la vista a 360° */
+.ss-360{position:absolute;left:50%;bottom:.45rem;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(var(--gold-rgb),.5);font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.1em;padding:.22rem .5rem;pointer-events:none;white-space:nowrap}
+.pa-phw{position:relative}
+.pa-phw.ss-ha3d .pa-ph{cursor:zoom-in}
+
+/* finestre della vista 3D (personaggio e arma) */
+#ss-3d{position:fixed;inset:0;z-index:9600;background:rgba(3,4,8,.92);display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow:auto;padding:1rem}
+#ss-3d.on{display:flex}
+.ss-3d-top{width:min(1150px,100%);display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.2rem 0 .7rem}
+.ss-3d-top b{font-family:'Cinzel',serif;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-size:1rem}
+.ss-3d-top button{background:none;border:1px solid rgba(var(--gold-rgb),.45);color:var(--text);font:inherit;padding:.35rem .8rem;cursor:pointer}
+.ss-3d-box{width:min(1150px,100%);height:min(72vh,760px);border:1px solid rgba(var(--gold-rgb),.3);background:#07090e;position:relative;flex:none}
+.ss-3d-box iframe{width:100%;height:100%;border:0;display:block}
+.ss-3d-vuoto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:1.5rem;color:var(--text2)}
+.ss-3d-vuoto img{max-height:62%;max-width:80%;object-fit:contain;filter:drop-shadow(0 0 18px rgba(var(--gold-rgb),.25))}
+.ss-3d-vuoto p{max-width:520px;font-style:italic}
+.ss-3d-sotto{width:min(1150px,100%);margin-top:1rem}
+.ss-3d-sotto .sc-card{max-height:none!important;height:auto!important}
+.ss-3d-sotto .ss-bar{display:none}
+.ss-arma3d{margin-top:.6rem;width:100%;background:rgba(var(--gold-rgb),.08);border:1px solid rgba(var(--gold-rgb),.45);color:var(--gold);font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.08em;padding:.5rem;cursor:pointer}
+.ss-arma3d:hover{background:rgba(var(--gold-rgb),.18)}
+
+@media(max-width:640px){
+  .ss-bar{opacity:1}
+  #ss-ov{padding:3.8rem .4rem 1rem}
+  .ss-3d-box{height:60vh}
+}
+
+/* sfondo neutro: il colore della barra in alto, niente decorazioni né effetti */
+html,html body{background:var(--ss-bg)!important;background-image:none!important}
+html body section,html body #scheda,html body #gruppo{background:var(--ss-bg)!important;background-image:none!important}
+html body section::before,html body section::after,html body::before,html body::after{display:none!important}
+.stars,.fx-side,#pgun,canvas.bgfx,#bgfx{display:none!important}
+html body #scheda .sc-card{background:var(--ss-card);border-color:var(--ss-bordo)}
+/* pulsante per cambiare l'immagine del profilo (la vista 3D resta quella del personaggio) */
+.ss-foto{display:block;margin:.45rem auto 0;background:none;border:1px solid rgba(var(--gold-rgb),.4);color:var(--text2);font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.08em;padding:.3rem .6rem;cursor:pointer}
+.ss-foto:hover{color:var(--gold);border-color:var(--gold)}
+#scheda [data-pz="licenza"]>.ss-bar{right:4.4rem}
+
+/* pulsanti per gli altri siti: stessi colori e stesso stile dei pulsanti del sito (un Aether per ogni sito) */
+.ss-siti{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:0 auto;padding:5rem 1rem .4rem;max-width:1200px;position:relative;z-index:2}
+.ss-siti>*{display:inline-flex;align-items:center;gap:.45rem;padding:.62rem 1.15rem;border:1px solid;border-radius:2px;text-decoration:none;font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;transition:background .3s,color .3s,box-shadow .3s,border-color .3s}
+.ss-siti .ss-terra{color:#8fd07f;border-color:rgba(74,150,64,.6)}
+.ss-siti a.ss-terra:hover{background:var(--earth);color:var(--bg);border-color:var(--earth);box-shadow:0 0 30px rgba(74,150,64,.4)}
+.ss-siti .ss-oscuro{color:#fff;background:#6a3fbf;border-color:#6a3fbf;box-shadow:0 0 22px rgba(136,96,208,.35);cursor:default}
+.ss-siti .ss-ghiaccio{color:var(--ice);border-color:rgba(126,200,227,.5)}
+.ss-siti a.ss-ghiaccio:hover{background:var(--ice);color:var(--bg);border-color:var(--ice);box-shadow:0 0 30px rgba(126,200,227,.35)}
+.ss-siti .ss-radiante{color:#ead9ff;border-color:rgba(212,168,255,.7);background:rgba(212,168,255,.07)}   /* Radiante: lilla chiaro, ben distinto dal viola Oscuro della scheda */
+.ss-siti a.ss-radiante:hover{background:var(--radiant);color:#1a1226;border-color:var(--radiant);box-shadow:0 0 30px rgba(212,168,255,.4)}
+.ss-siti .ss-oro{color:#c8a84b;border-color:rgba(200,168,75,.5)}
+.ss-siti a.ss-oro:hover{background:#c8a84b;color:var(--bg);border-color:#c8a84b;box-shadow:0 0 30px rgba(200,168,75,.35)}
+@media(max-width:640px){.ss-siti>*{font-size:.6rem;padding:.48rem .7rem;letter-spacing:.08em}}
+
+/* niente sfumature del colore del personaggio dietro le sezioni (il sito le mette con #scheda[data-el=…]) */
+html body section#scheda#scheda,html body section#gruppo#gruppo{background:var(--ss-bg)!important;background-image:none!important}
+#scheda #pa-body::before,#scheda .si::before{display:none!important}
+
+/* stiva aperta dalla scheda: dispensa e strumenti (niente schede Parti di mostro e Oggetti vari) */
+.stv-ov .stv-pills{display:none!important}
+
+/* riquadro «Stiva del gruppo» nella scheda: cosa c'è e cosa manca, a colpo d'occhio */
+.ss-st-stato{font-size:.85rem;font-style:italic;color:var(--text2);margin:.2rem 0 .6rem}
+.ss-st-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem 1.4rem}
+.ss-st-b h4{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 .4rem;font-weight:600}
+.ss-st-r{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.22rem 0;border-bottom:1px dashed var(--ss-bordo);font-size:.95rem}
+.ss-st-r i{width:9px;height:9px;border-radius:50%;flex:none;margin-right:.45rem;display:inline-block}
+.ss-st-r span{display:flex;align-items:center;min-width:0}
+.ss-st-r b{font-family:'Cinzel',serif;font-size:.85rem;color:var(--text)}
+.ss-st-r.zero{opacity:.55}.ss-st-r.zero b{color:#e06060}
+.ss-st-r.poco b{color:#e0b050}
+.ss-st-viv{display:flex;align-items:baseline;gap:.6rem;font-size:1rem;margin-bottom:.8rem}
+.ss-st-viv b{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--gold)}
+.ss-st-viv.zero b{color:#e06060}
+.ss-st-apri{margin-top:1rem}
+/* quadro del Gruppo: un pannello a sé, incorniciato */
+html body section#gruppo#gruppo .si{max-width:1440px;border:1px solid rgba(var(--gold-rgb),.25);background:var(--ss-card);padding:1.6rem 1.6rem 2rem;position:relative}
+html body section#gruppo#gruppo{padding-top:2rem}
+/* figure della stiva rimpicciolite nelle righe del riepilogo */
+.ss-st-fig{display:inline-flex;align-items:flex-end;justify-content:center;width:22px;height:28px;margin-right:.55rem;font-style:normal;flex:none}
+.ss-st-fig>.stv-jar,.ss-st-fig>.stv-pyl,.ss-st-fig>.stv-orb{transform:scale(.62);transform-origin:center bottom;margin:0}
+.ss-st-fig>.stv-orb{transform:scale(.6);transform-origin:center}
+.ss-st-pr{font-size:1.2rem;color:var(--gold)}
+.ss-st-r b small{font-size:.7rem;color:var(--text2)}
+.ss-st-nota{font-size:.82rem;font-style:italic;color:var(--text2);margin:.4rem 0 0}
+
+/* barra in alto calda come lo sfondo */
+html body nav{background:var(--ss-nav)!important}

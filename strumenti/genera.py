@@ -1,0 +1,59 @@
+"""Crea index.html di tcj-schede (il sito della sola scheda) a partire da index.html del sito della campagna.
+   Toglie le sezioni del mondo, le mappe e l'animazione d'apertura; tiene tutto quello che serve all'Area dello Slayer
+   (salvataggio online, gruppo, stiva, aspetto, chat...). Poi aggiunge lo stile e lo script della pagina scheda.
+   Tutti i file della scheda restano nel sito della campagna (careless-journey) e la pagina li prende da lì
+   (con <base>): qui ci sono solo la pagina, css/scheda.css e js/scheda.js.
+   Da rilanciare quando nel sito della campagna cambiano i file della scheda (se ne aggiungono o se ne tolgono):
+       python3 strumenti/genera.py   (con la cartella careless-journey accanto a questa)"""
+import re, pathlib
+R = pathlib.Path(__file__).resolve().parent.parent
+SITO = R.parent / "careless-journey"
+s = (SITO / "index.html").read_text(encoding="utf-8")
+
+def via(pattern, flags=re.S):
+    global s
+    n = len(re.findall(pattern, s, flags))
+    assert n >= 1, pattern[:60]
+    s = re.sub(pattern, "", s, flags=flags)
+
+s = s.replace("<title>The Careless Journey — Manuale del Mondo</title>", "<title>The Careless Journey — Scheda dello Slayer</title>")
+# la pagina scheda si riconosce prima di tutto il resto
+s = s.replace("<head>\n", "<head>\n<script>window.TCJ_PAGINA_SCHEDA=true;</script>\n", 1)
+via(r'<div id="intro">.*?</div>\s*<button id="introSkip"[^>]*>[^<]*</button>\s*</div>\s*')
+via(r"<script>/\* nella versione leggera l'animazione d'apertura.*?</script>\s*")
+# sezioni del mondo che qui non servono
+for f in ["hero", "mondo", "timeline", "mael", "behemoth", "manuale", "calendario", "corone", "npc", "incontri", "nave"]:
+    via(r'<script src="sezioni/%s\.js\?v=[0-9a-f]+"></script>\s*' % f)
+via(r'<link rel="stylesheet" href="css/07-mappa\.css\?v=[0-9a-f]+">\s*<script src="sezioni/mappa\.js\?v=[0-9a-f]+"></script>\s*<script src="js/maelstrom-mappa\.js\?v=[0-9a-f]+"></script>\s*')
+via(r'<!-- ===== Viste dettagliate dei continenti.*?\]\)</script>\s*')
+via(r'<script src="js/hero-animazione\.js\?v=[0-9a-f]+" id="hero-anim-js"></script>\s*')
+via(r'<div class="mae-ov" id="mae-ov".*?(?=<link rel="stylesheet" href="css/15-maestri)')
+via(r'<link rel="stylesheet" href="css/15-maestri\.css\?v=[0-9a-f]+" id="mae-css">\s*<script src="js/maestri\.js\?v=[0-9a-f]+" id="mae-js"></script>\s*')
+# niente temi del sito, effetti, particelle e aspetti alternativi dell'area: sfondo neutro e pagina leggera
+via(r'<script>/\* Stili dei temi del sito:.*?</script>\s*')
+for f in [r'css/29-tema-oro-auto\.css', r'css/30-tema-oro\.css', r'css/38-temi-telefono\.css', r'css/33-area-aspetto\.css']:
+    via(r'<link rel="stylesheet" href="%s\?v=[0-9a-f]+">\s*' % f)
+for f in ['tema-oro', 'particelle-sfondo', 'tema-sito', 'tema-creature', 'tema-arena', 'modulare', 'area-aspetto']:
+    via(r'<script src="js/%s\.js\?v=[0-9a-f]+"></script>\s*' % f)
+s = s.replace('<meta charset="UTF-8">', '<script>/* pagina scheda: sempre neutra, senza tema del sito né navigazione a moduli */document.documentElement.removeAttribute("data-tema");document.documentElement.classList.remove("tcj-mod");</script>\n<meta charset="UTF-8">', 1)
+# niente esplorazione della nave, Stiva Modulare, Reliquie e Viaggi: dalla scheda si apre solo la stiva degli scambi (js/stiva.js)
+for f in [r'css/45-nave-esplora\.css', r'css/44-stiva-modulare\.css', r'css/26-viaggi\.css', r'css/23-reliquie\.css']:
+    via(r'<link rel="stylesheet" href="%s\?v=[0-9a-f]+">\s*' % f)
+for f in ['nave-esplora','stiva-modulare','nave-alloggi','nave-mensa','nave-macchine','nave-ponte','nave-mappe','nave-esterno','nave-stiva','viaggi','reliquie','reliquie-bacheca','nave-reliquie']:
+    via(r'<script src="js/%s\.js\?v=[0-9a-f]+"></script>\s*' % f)
+via(r'<script src="dati/viaggi\.js\?v=[0-9a-f]+"></script>\s*')
+via(r"<script>tcjSoloMaster\('<script src=\"js/master-reliquie\.js\?v=[0-9a-f]+\"><\\/script>'\)</script>\s*")
+# menu in alto: niente sezioni del mondo, solo il ritorno al sito
+s = re.sub(r'<ul class="nav-links">.*?</ul>', '<ul class="nav-links"><li><a href="index.html">← Torna al sito completo</a></li></ul>', s, count=1, flags=re.S)
+s = s.replace('<a href="#hero" class="nav-logo">', '<a href="index.html" class="nav-logo">', 1)
+# i file del sito della campagna: si prendono da lì (senza etichette ?v=, così arriva sempre l'ultima versione)
+s = re.sub(r'((?:src|href)="(?:js|css|dati|sezioni|media)/[^"?]+)\?v=[0-9a-f]+"', r'\1"', s)
+s = re.sub(r"((?:js|css|dati|sezioni|media)/[A-Za-z0-9_./-]+)\?v=[0-9a-f]+", r"\1", s)
+# il controllo «c'è una versione nuova del sito» riguarda la pagina principale: qui non serve
+s = re.sub(r'var TCJ_VERSIONE="[^"]*";', 'var TCJ_VERSIONE="";', s, count=1)
+s = s.replace("<head>\n", '<head>\n<base href="https://zzago-dm.github.io/careless-journey/">\n', 1)
+# stile e script propri della pagina scheda (in questa repository), in fondo
+QUI = "https://zzago-dm.github.io/tcj-schede/"
+s = s.replace("</body>", '<link rel="stylesheet" href="%scss/scheda.css">\n<script src="%sjs/scheda.js"></script>\n</body>' % (QUI, QUI), 1)
+(R / "index.html").write_text(s, encoding="utf-8")
+print("index.html creata:", len(s), "caratteri")

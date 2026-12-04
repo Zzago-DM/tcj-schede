@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<base href="https://zzago-dm.github.io/careless-journey/">
+<script>window.TCJ_PAGINA_SCHEDA=true;</script>
+<script>/* Versione leggera (telefono) o completa (computer): la scelta è in tcj-dispositivo (schermata iniziale o menu ⚔ Slayer → Dispositivo).
+   Se nessuno ha ancora scelto, vale quella adatta al dispositivo. Nella leggera: niente animazioni, temi, effetti e suoni (vedi js/novita.js e css/39-leggero.css). */
+try{(function(){var L=localStorage,h=document.documentElement,d=L.getItem("tcj-dispositivo"),tel=false;
+try{tel=matchMedia("(pointer: coarse)").matches||Math.min(screen.width,screen.height)<820}catch(e){}
+var lg=d?d==="telefono":tel;window.TCJ_TEL=tel;window.TCJ_LEGGERO=lg;window.TCJ_NO_INTRO=L.getItem("tcj-intro")==="0";
+if(lg){h.setAttribute("data-leggero","");
+ /* tutte le animazioni del sito rispettano già «riduci il movimento»: nella versione leggera lo chiedo io */
+ var mm=window.matchMedia;if(mm)window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q)){var f=function(){};return{matches:true,media:q,onchange:null,addListener:f,removeListener:f,addEventListener:f,removeEventListener:f,dispatchEvent:function(){return false}};}return mm.call(window,q);};
+}
+ /* il tema del sito scelto resta anche nella versione leggera (telefono): cambia solo l'aspetto, senza animazioni */
+ if(L.getItem("tcj-modulare")==="1")h.classList.add("tcj-mod"); /* navigazione a moduli: js/modulare.js */
+ var t=L.getItem("tcj-tema");if(["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(t)>=0)h.setAttribute("data-tema",t);
+})()}catch(e){}
+</script>
+<script>try{(function(){var L=localStorage,k=L.getItem("tcj-pa-theme"),last=parseInt(L.getItem("tcj-pa-seen")||"0",10),o=JSON.parse(L.getItem("tcj-pa-open")||"[]");if(!k||k!==L.getItem("tcj-sc-cur")||o.indexOf(k)<0||(last&&Date.now()-last>259200000))return;var d={athena:"glaciale",panlan:"oscuro",asonnes:"terrestre"}[k],b=JSON.parse(L.getItem("tcj_bg_"+k)||"{}");document.documentElement.setAttribute("data-pg",k);if(window.TCJ_LEGGERO){}else if(b&&["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(b.t)>=0)document.documentElement.setAttribute("data-tema",b.t);else if(b&&b.t==="attuale")document.documentElement.removeAttribute("data-tema");var c=(b&&b.c)||d;if(c!=="neutro"&&document.documentElement.getAttribute("data-tema")!=="truasilia")document.documentElement.setAttribute("data-el",c);})()}catch(e){}</script>
+<script>/* pagina scheda: sempre neutra, senza tema del sito né navigazione a moduli */document.documentElement.removeAttribute("data-tema");document.documentElement.classList.remove("tcj-mod");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Careless Journey — Scheda dello Slayer</title>
+<script>/* Inserisce nella pagina il contenuto di un file della cartella sezioni/, nel punto esatto in cui viene richiamato */
+function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("beforebegin",h);s.remove();}</script>
+<script src="js/caricamento.js"></script>
+<script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
+   Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
+   nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
+var TCJ_VERSIONE="";
+(function(){
+  var nascita=Date.now(),ultimo=0;
+  function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
+  function avvisa(){
+    if(!document.body){document.addEventListener("DOMContentLoaded",avvisa);return;}
+    if(document.getElementById("tcj-ver-av"))return;
+    var t=document.createElement("div");t.id="tcj-ver-av";t.className="gh-toast on";t.setAttribute("role","status");
+    t.innerHTML='È disponibile una versione nuova del sito. <button type="button" class="bk-btn">Aggiorna</button>';
+    t.querySelector("button").onclick=function(){nuova(Date.now().toString(36));};
+    document.body.appendChild(t);
+  }
+  function controlla(){
+    if(!TCJ_VERSIONE||!window.fetch||Date.now()-ultimo<60000)return;ultimo=Date.now();
+    fetch("versione.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      if(!j||!j.versione||j.versione===TCJ_VERSIONE)return;
+      var gia=null;try{gia=sessionStorage.getItem("tcj-ver-agg");}catch(e){}
+      if(Date.now()-nascita<5000&&gia!==j.versione){try{sessionStorage.setItem("tcj-ver-agg",j.versione);}catch(e){}nuova(j.versione);return;}
+      avvisa();
+    }).catch(function(){});
+  }
+  if(/[?&]v=/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}
+  controlla();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)controlla();});
+})();</script>
+<script>/* Fogli di stile che non arrivano (connessione che cade, o il sito che si sta aggiornando su GitHub proprio in quel momento):
+   senza di loro la pagina si vede bianca, con il carattere di base e le immagini enormi. Qui ogni foglio del sito che non si carica
+   viene richiesto di nuovo da solo (fino a 2 volte); se manca ancora il foglio principale compare l'avviso «Ricarica». */
+(function(){
+  var tent={},base=location.origin;
+  function pulito(u){return u.replace(/([?&])r=[^&]*&?/,"$1").replace(/[?&]$/,"");}
+  function riprova(l){
+    var u=pulito(l.href);if((tent[u]||0)>=2)return;tent[u]=(tent[u]||0)+1;
+    var c=document.createElement("link");c.rel="stylesheet";c.href=u+(u.indexOf("?")<0?"?":"&")+"r="+Date.now();
+    if(l.id)c.setAttribute("data-di",l.id);l.parentNode.insertBefore(c,l.nextSibling);
+  }
+  function rotto(l){if(l.href.indexOf(base)!==0)return false;try{return !l.sheet||!l.sheet.cssRules;}catch(e){return false;}}
+  window.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="LINK"&&/stylesheet/.test(t.rel)&&t.href.indexOf(base)===0)riprova(t);},true);
+  function controlla(ultima){
+    [].forEach.call(document.querySelectorAll('link[rel="stylesheet"]'),function(l){if(rotto(l))riprova(l);});
+    if(!ultima)return;
+    var ok=getComputedStyle(document.documentElement).getPropertyValue("--tcj-ok").trim();
+    if(ok||document.getElementById("tcj-css-av"))return;
+    var d=document.createElement("div");d.id="tcj-css-av";
+    d.setAttribute("style","position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#14100a;color:#f3e3bd;border:1px solid #c8a84b;border-radius:10px;padding:10px 14px;font:15px Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:92vw");
+    d.innerHTML='La pagina non si \u00e8 caricata del tutto. <button type="button" style="margin-left:8px;background:#c8a84b;color:#14100a;border:0;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer">Ricarica</button>';
+    d.querySelector("button").onclick=function(){location.replace(location.pathname+"?v="+Date.now().toString(36)+location.hash);};
+    document.body.appendChild(d);
+  }
+  window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
+})();</script>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap&family=Michroma&family=Exo+2:ital,wght@0,400;0,500;0,700;1,400&family=Rajdhani:wght@500;600;700&family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700;900&family=Oswald:wght@400;500;600&family=Gloria+Hallelujah&family=Patrick+Hand&family=Great+Vibes&family=Dancing+Script:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Marcellus&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cabin+Sketch:wght@400;700&family=Metamorphous&family=Uncial+Antiqua&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/01-base.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/02-mappe-continenti.css" id="cj-styles">
+<link rel="stylesheet" href="css/03-hero-animazioni.css" id="hero-anim-css">
+<script src="js/master-cache.js"></script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/04-master-icone.css">')</script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/05-plancia-galleria.css">')</script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/06-master-animazioni.css">')</script>
+<link rel="stylesheet" href="css/19-manuale.css">
+<link rel="stylesheet" href="css/39-leggero.css">
+<link rel="stylesheet" href="css/40-novita.css">
+<!-- Dati del sito (solo valori: statistiche, testi, tabelle) -->
+<script src="dati/corone-immagini.js"></script>
+<script>tcjGruppo("ritratti", ["dati/ritratti-giocatori.js"])</script>
+<script src="dati/sigillo-e-ranghi.js"></script>
+<script src="dati/behemoth.js"></script>
+<script src="dati/manuale.js"></script>
+<script src="dati/plancia.js"></script>
+<script src="dati/behemoth-combattimento.js"></script>
+<script src="dati/continenti.js"></script>
+<script src="dati/terra.js"></script>
+</head>
+<body>
+<script src="sezioni/simboli-svg.js"></script>
+
+<script src="js/novita.js"></script>
+<div class="stars"></div>
+<div class="pwo" id="pwo">
+  <div class="lock">
+  <div class="lock-shackle"></div>
+  <div class="pwbox">
+    <div class="pwtit">🔒 Accesso Master</div>
+    <div class="pwsub">La Zona Master si apre con il <b>token del Master</b>. Incollalo qui: resterà solo su questo dispositivo.</div>
+    <input type="password" class="pwinp" id="pwi" placeholder="github_pat_…" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')chkpw()">
+    <button class="pwbtn" onclick="chkpw()">Accedi</button>
+    <div class="pwerr" id="pwe"></div>
+    <div class="pwcanc" onclick="closepw()">Annulla</div>
+  </div>
+  </div>
+</div>
+<script src="sezioni/sblocco-master.js"></script>
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><svg class="gsun-i" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg> TCJ</a>
+    <ul class="nav-links"><li><a href="index.html">← Torna al sito completo</a></li></ul>
+    <button class="sk-btn" type="button" onclick="skOpen()" title="Cerca nel compendio (Ctrl+K)">⌕ Cerca</button><div class="sl-dd" id="sl-dd"><button class="sl-btn" id="sl-btn" type="button" aria-haspopup="true" aria-expanded="false" onclick="slToggle(event)">⚔ Slayer ▾</button><div class="sl-menu" id="sl-menu" hidden></div></div><button class="master-btn" id="mbtn" onclick="openpw()">🔒 Master</button>
+  </div>
+</nav>
+<canvas class="fx-side l" id="fx-l" aria-hidden="true"></canvas><canvas class="fx-side r" id="fx-r" aria-hidden="true"></canvas>
+<div id="pgun" aria-hidden="true" onclick="pgSkip()"><canvas id="pgun-cv"></canvas><div id="pgun-wp"></div><div id="pgun-skip">Tocca o premi Esc per saltare</div></div>
+<div class="sk-ov" id="sk-ov" onclick="if(event.target===this)skClose()"><div class="sk-panel"><input class="sk-inp" id="sk-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Cerca un Behemoth, un'arma, una cella…" oninput="skRender(this.value)"><div class="sk-list" id="sk-list"></div><div class="sk-hint">↑↓ per scorrere · Invio per aprire · Esc per chiudere</div></div></div>
+
+<link rel="stylesheet" href="css/22-gruppo.css">
+<script src="sezioni/gruppo.js"></script>
+<script src="sezioni/scheda.js"></script>
+<script src="js/cornici-ritratto.js"></script>
+<script src="js/area-giocatori.js"></script>
+<script src="js/mael-ritratti.js"></script>
+<script src="js/sblocco-zone.js"></script>
+<script src="js/maelstrom-qualita.js"></script>
+<link rel="stylesheet" href="css/27-maelstrom-qualita.css">
+
+
+
+<footer style="background:var(--bg);border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;position:relative;z-index:1">
+  <div style="font-family:'Cinzel Decorative',serif;font-size:1rem;color:var(--gold3);margin-bottom:.5rem"><svg class="gsun-i" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg> The Careless Journey</div>
+  <div style="font-size:.85rem;color:var(--text2);font-style:italic">Un viaggio che non è sicuro, non è giusto, e non è pensato per premiare l'imprudenza.</div>
+</footer>
+
+<script>tcjMasterSezione()</script>
+
+<link rel="stylesheet" href="css/11-plancia-drop.css">
+<link rel="stylesheet" href="css/11-plancia-combattimento.css">
+
+<script src="js/contenuti-e-master.js"></script>
+<script src="js/npc-armi.js"></script>
+<script src="js/plancia-combattimento.js"></script>
+<script src="js/suoni.js"></script>
+
+<link rel="stylesheet" href="css/12-schermo-intero.css" id="bfs-css">
+<script src="js/schermo-intero.js"></script>
+<link rel="stylesheet" href="css/13-mappe-politiche.css" id="polmap-css">
+<link rel="stylesheet" href="css/17-mappe-effetti.css">
+<link rel="stylesheet" href="css/18-sync-giocatori.css">
+<link rel="stylesheet" href="css/14-isola-vecchia.css" id="vr-css">
+<div class="mae-ov" id="beh-ov" role="dialog" aria-modal="true" aria-labelledby="beh-n" hidden>
+ <div class="mae-box">
+  <button type="button" class="mae-x" id="beh-x" aria-label="Chiudi la scheda">✕</button>
+  <div class="mae-ph beh-ph" id="beh-ph"><img id="beh-img" alt="" decoding="async"><div class="mae-fb" aria-hidden="true"><svg viewBox="0 0 1739 3364"><use href="#gsun"/></svg><span id="beh-ini"></span></div></div>
+  <div class="mae-tx">
+   <div class="mae-role" id="beh-r"></div>
+   <h3 class="mae-name" id="beh-n"></h3>
+   <div class="beh-tags" id="beh-t"></div>
+   <div id="beh-body"></div>
+   <div class="mae-nav"><button type="button" id="beh-prev">‹ Precedente</button><span id="beh-pos"></span><button type="button" id="beh-next">Successivo ›</button></div>
+  </div>
+ </div>
+</div>
+<link rel="stylesheet" href="css/16-behemoth-schede.css" id="beh-css">
+<script src="js/beh-scheda-dati.js"></script>
+<script src="js/behemoth-schede.js" id="beh-js"></script>
+<script>tcjSoloMaster('<script src="js/master-icone.js"><\/script>')</script>
+<div class="plp-ov" id="plp-ov" role="dialog" aria-modal="true" aria-labelledby="plp-t" hidden>
+ <div class="plp-box">
+  <div class="plp-top"><div class="plp-t" id="plp-t">Scegli un Behemoth</div><button type="button" class="plp-x" id="plp-x" aria-label="Chiudi">✕</button></div>
+  <input type="search" class="plp-q" id="plp-q" placeholder="Cerca per nome…" aria-label="Cerca un Behemoth">
+  <div class="plp-f" id="plp-f" role="group" aria-label="Filtri"></div>
+  <div class="plp-grid" id="plp-grid"></div>
+  <div class="plp-none" id="plp-none" hidden>Nessun Behemoth corrisponde.</div>
+ </div>
+</div>
+<script>tcjSoloMaster('<script src="js/plancia-galleria.js"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-animazioni.js"><\/script>')</script>
+<script src="js/conferma.js"></script>
+<script src="js/sync-giocatori.js"></script>
+<script src="js/gruppo.js"></script>
+<link rel="stylesheet" href="css/43-stiva.css">
+<script src="js/scegli-behemoth.js"></script>
+<script src="js/stiva.js"></script>
+<link rel="stylesheet" href="css/47-sessioni.css">
+<link rel="stylesheet" href="css/49-scegli-behemoth.css">
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/48-master-telegram.css">')</script>
+<link rel="stylesheet" href="css/28-diretta-schede.css">
+<script src="js/diretta-schede.js"></script>
+<link rel="stylesheet" href="css/25-area-modifica.css">
+<script src="js/area-modifica.js"></script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/24-master-mael.css">')</script>
+<script>tcjSoloMaster('<script src="js/master-mael.js"><\/script>')</script>
+<script src="js/master-accesso.js"></script>
+<script>tcjSoloMaster('<script src="js/master-dati.js"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-stiva.js"><\/script>')</script>
+<script src="js/tengwar.js"></script>
+<script>tcjGruppo("lingue", ["js/lingue.js", "js/traduttore.js"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
+<script src="js/sessioni.js"></script>
+<script>tcjSoloMaster('<script src="js/master-sessioni.js"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-telegram.js"><\/script>')</script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/20-master-libreria.css">')</script>
+<script>tcjSoloMaster('<script src="js/master-traduttore.js"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-libreria.js"><\/script>')</script>
+<link rel="stylesheet" href="css/21-incontri.css">
+<script src="js/incontri.js"></script>
+<script>tcjSoloMaster('<script src="js/master-incontri.js"><\/script>')</script>
+<script src="js/risparmio.js"></script>
+<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css">
+<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js"></script>
+</body>
+</html>
