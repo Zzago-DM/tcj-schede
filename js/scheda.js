@@ -20,6 +20,7 @@
   var ARMI3D = {athena:{f:"armi3d/lancia-athena.html",n:"Lancia di Athena"},panlan:{f:"armi3d/spada-panlan.html",n:"Spada di Pan Lan"},asonnes:{f:"armi3d/lame-asonnes.html",n:"Lame a Catena di Asonnes"}};
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
   /* 72 fotogrammi (uno ogni 5°) senza sfondo: g/ grandi (computer), p/ piccoli (telefono) */
+  var ARMI_V = "2";   /* da cambiare quando si ritoccano i modelli in armi3d/ */
   var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
   var GIRO_V = "3";   /* da cambiare ogni volta che si rifanno i fotogrammi: così telefoni e browser non tengono quelli vecchi */
   var GIRO3D = { panlan: 1, athena: 1, asonnes: 1 };   /* tutti con lo sfondo del gioco; asonnes col cappuccio disegnato in 3D (strumenti/giro360) */
@@ -154,12 +155,22 @@
     var c = document.querySelector('#scheda [data-pz="arma1"]'); if(!c) return;
     var a = ARMI3D[pg()], v = c.querySelector(".ss-arma-vista");
     if(!a){ if(v) v.remove(); return; }
-    if(v && v.getAttribute("data-k") === pg()) return;
+    var modo = "ripiano"; try { modo = localStorage.getItem("tcj-ss-arma-modo") || "ripiano"; } catch(e){}
+    if(v && v.getAttribute("data-k") === pg() && v.getAttribute("data-m") === modo) return;
     if(!v){ v = document.createElement("div"); v.className = "ss-arma-vista"; var dopo = c.querySelector("#sc-wcat") || c.querySelector("#sc-arma"); if(dopo) dopo.parentNode.insertBefore(v, dopo.nextSibling); else c.appendChild(v); }
-    v.setAttribute("data-k", pg());
-    v.innerHTML = '<iframe src="' + a.f + '?mini" title="' + a.n + ' in 3D" loading="lazy"></iframe><button type="button" class="ss-arma-gr" title="Ingrandisci" aria-label="Vedi l\'arma più grande">⤢</button>';
-    v.querySelector(".ss-arma-gr").addEventListener("click", function(){ apriVista(a.n, '<iframe src="' + a.f + '" title="' + a.n + ' in 3D"></iframe>'); });
+    v.setAttribute("data-k", pg()); v.setAttribute("data-m", modo); v.classList.toggle("ripiano", modo === "ripiano");
+    /* «ripiano»: l'arma ferma, appoggiata su una mensola; toccandola si apre grande e si gira. «In 3D»: gira già qui dentro */
+    v.innerHTML = '<iframe src="' + a.f + '?v=' + ARMI_V + '&mini' + (modo === "ripiano" ? "&ripiano" : "") + '" title="' + a.n + (modo === "ripiano" ? " sul ripiano" : " in 3D") + '" loading="lazy"></iframe>'
+      + (modo === "ripiano" ? '<button type="button" class="ss-arma-tocca" aria-label="Apri ' + a.n + ' in grande e falla girare"></button>' : '')
+      + '<div class="ss-arma-modi" role="group" aria-label="Come mostrare l\'arma"><button type="button" data-m="ripiano" aria-pressed="' + (modo === "ripiano") + '">🪵 Ripiano</button><button type="button" data-m="3d" aria-pressed="' + (modo === "3d") + '">🔄 In 3D</button></div>'
+      + '<button type="button" class="ss-arma-gr" title="Ingrandisci" aria-label="Vedi l\'arma più grande">⤢</button>';
+    function grande(){ apriVista(a.n, '<iframe src="' + a.f + '?v=' + ARMI_V + '" title="' + a.n + ' in 3D"></iframe>'); }
+    v.querySelector(".ss-arma-gr").addEventListener("click", grande);
+    var t = v.querySelector(".ss-arma-tocca"); if(t) t.addEventListener("click", grande);
+    v.querySelector(".ss-arma-modi").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return;
+      try { localStorage.setItem("tcj-ss-arma-modo", b.getAttribute("data-m")); } catch(er){} arma(); });
   }
+
 
   /* ---------- pulsanti per gli altri siti della campagna, sotto il titolo ---------- */
   /* ogni sito della campagna ha il colore di un Aether: sito completo Terrestre (verde), scheda Oscuro (viola),
