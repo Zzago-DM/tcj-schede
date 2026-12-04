@@ -90,9 +90,10 @@
   function luceArma(forza){
     var s = $("sc-natt-s"), c = s && s.value && EL_C[s.value] ? s.value : null;   /* l'elemento del Nucleo d'attacco: l'arma ne mostra gli effetti */
     var fr = document.querySelectorAll(".ss-arma-vista iframe, #ss-3d iframe");
-    if(!forza && c === luceUltima && !fr.length) return;
-    luceUltima = c;
-    fr.forEach(function(f){ try { f.contentWindow.postMessage({ tcjElemento: c }, "*"); } catch(e){} if(!f._ssL){ f._ssL = 1; f.addEventListener("load", function(){ setTimeout(function(){ try { f.contentWindow.postMessage({ tcjElemento: luceUltima }, "*"); } catch(e){} }, 300); }); } });
+    var nuovo = c !== luceUltima; luceUltima = c;
+    fr.forEach(function(f){
+      /* si manda solo quando l'elemento cambia o il modello è nuovo: rimandarlo di continuo faceva ripartire gli effetti ogni secondo */
+      if(nuovo || forza || f._ssE !== c){ f._ssE = c; try { f.contentWindow.postMessage({ tcjElemento: c }, "*"); } catch(e){} } if(!f._ssL){ f._ssL = 1; f.addEventListener("load", function(){ setTimeout(function(){ f._ssE = luceUltima; try { f.contentWindow.postMessage({ tcjElemento: luceUltima }, "*"); } catch(e){} }, 300); }); } });
   }
 
   /* ================= ❤ vita bassa ================= */
