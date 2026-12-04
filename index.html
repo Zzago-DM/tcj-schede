@@ -85,9 +85,6 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="css/02-mappe-continenti.css" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css" id="hero-anim-css">
 <script src="js/master-cache.js"></script>
-<script>tcjSoloMaster('<link rel="stylesheet" href="css/04-master-icone.css">')</script>
-<script>tcjSoloMaster('<link rel="stylesheet" href="css/05-plancia-galleria.css">')</script>
-<script>tcjSoloMaster('<link rel="stylesheet" href="css/06-master-animazioni.css">')</script>
 <link rel="stylesheet" href="css/19-manuale.css">
 <link rel="stylesheet" href="css/39-leggero.css">
 <link rel="stylesheet" href="css/40-novita.css">
@@ -107,25 +104,11 @@ var TCJ_VERSIONE="";
 
 <script src="js/novita.js"></script>
 <div class="stars"></div>
-<div class="pwo" id="pwo">
-  <div class="lock">
-  <div class="lock-shackle"></div>
-  <div class="pwbox">
-    <div class="pwtit">🔒 Accesso Master</div>
-    <div class="pwsub">La Zona Master si apre con il <b>token del Master</b>. Incollalo qui: resterà solo su questo dispositivo.</div>
-    <input type="password" class="pwinp" id="pwi" placeholder="github_pat_…" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')chkpw()">
-    <button class="pwbtn" onclick="chkpw()">Accedi</button>
-    <div class="pwerr" id="pwe"></div>
-    <div class="pwcanc" onclick="closepw()">Annulla</div>
-  </div>
-  </div>
-</div>
-<script src="sezioni/sblocco-master.js"></script>
 <nav>
   <div class="nav-inner">
     <a href="index.html" class="nav-logo"><svg class="gsun-i" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg> TCJ</a>
     <ul class="nav-links"><li><a href="index.html">← Torna al sito completo</a></li></ul>
-    <button class="sk-btn" type="button" onclick="skOpen()" title="Cerca nel compendio (Ctrl+K)">⌕ Cerca</button><div class="sl-dd" id="sl-dd"><button class="sl-btn" id="sl-btn" type="button" aria-haspopup="true" aria-expanded="false" onclick="slToggle(event)">⚔ Slayer ▾</button><div class="sl-menu" id="sl-menu" hidden></div></div><button class="master-btn" id="mbtn" onclick="openpw()">🔒 Master</button>
+    <button class="sk-btn" type="button" onclick="skOpen()" title="Cerca nel compendio (Ctrl+K)">⌕ Cerca</button><div class="sl-dd" id="sl-dd"><button class="sl-btn" id="sl-btn" type="button" aria-haspopup="true" aria-expanded="false" onclick="slToggle(event)">⚔ Slayer ▾</button><div class="sl-menu" id="sl-menu" hidden></div></div>
   </div>
 </nav>
 <canvas class="fx-side l" id="fx-l" aria-hidden="true"></canvas><canvas class="fx-side r" id="fx-r" aria-hidden="true"></canvas>
@@ -148,8 +131,6 @@ var TCJ_VERSIONE="";
   <div style="font-family:'Cinzel Decorative',serif;font-size:1rem;color:var(--gold3);margin-bottom:.5rem"><svg class="gsun-i" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg> The Careless Journey</div>
   <div style="font-size:.85rem;color:var(--text2);font-style:italic">Un viaggio che non è sicuro, non è giusto, e non è pensato per premiare l'imprudenza.</div>
 </footer>
-
-<script>tcjMasterSezione()</script>
 
 <link rel="stylesheet" href="css/11-plancia-drop.css">
 <link rel="stylesheet" href="css/11-plancia-combattimento.css">
@@ -181,7 +162,6 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="css/16-behemoth-schede.css" id="beh-css">
 <script src="js/beh-scheda-dati.js"></script>
 <script src="js/behemoth-schede.js" id="beh-js"></script>
-<script>tcjSoloMaster('<script src="js/master-icone.js"><\/script>')</script>
 <div class="plp-ov" id="plp-ov" role="dialog" aria-modal="true" aria-labelledby="plp-t" hidden>
  <div class="plp-box">
   <div class="plp-top"><div class="plp-t" id="plp-t">Scegli un Behemoth</div><button type="button" class="plp-x" id="plp-x" aria-label="Chiudi">✕</button></div>
@@ -191,8 +171,6 @@ var TCJ_VERSIONE="";
   <div class="plp-none" id="plp-none" hidden>Nessun Behemoth corrisponde.</div>
  </div>
 </div>
-<script>tcjSoloMaster('<script src="js/plancia-galleria.js"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-animazioni.js"><\/script>')</script>
 <script src="js/conferma.js"></script>
 <script src="js/sync-giocatori.js"></script>
 <script src="js/gruppo.js"></script>
@@ -201,27 +179,15 @@ var TCJ_VERSIONE="";
 <script src="js/stiva.js"></script>
 <link rel="stylesheet" href="css/47-sessioni.css">
 <link rel="stylesheet" href="css/49-scegli-behemoth.css">
-<script>tcjSoloMaster('<link rel="stylesheet" href="css/48-master-telegram.css">')</script>
 <link rel="stylesheet" href="css/28-diretta-schede.css">
 <script src="js/diretta-schede.js"></script>
 <link rel="stylesheet" href="css/25-area-modifica.css">
 <script src="js/area-modifica.js"></script>
-<script>tcjSoloMaster('<link rel="stylesheet" href="css/24-master-mael.css">')</script>
-<script>tcjSoloMaster('<script src="js/master-mael.js"><\/script>')</script>
-<script src="js/master-accesso.js"></script>
-<script>tcjSoloMaster('<script src="js/master-dati.js"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-stiva.js"><\/script>')</script>
 <script src="js/tengwar.js"></script>
 <script>tcjGruppo("lingue", ["js/lingue.js", "js/traduttore.js"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
 <script src="js/sessioni.js"></script>
-<script>tcjSoloMaster('<script src="js/master-sessioni.js"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-telegram.js"><\/script>')</script>
-<script>tcjSoloMaster('<link rel="stylesheet" href="css/20-master-libreria.css">')</script>
-<script>tcjSoloMaster('<script src="js/master-traduttore.js"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-libreria.js"><\/script>')</script>
 <link rel="stylesheet" href="css/21-incontri.css">
 <script src="js/incontri.js"></script>
-<script>tcjSoloMaster('<script src="js/master-incontri.js"><\/script>')</script>
 <script src="js/risparmio.js"></script>
 <link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css">
 <script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js"></script>

@@ -43,6 +43,13 @@ for f in ['nave-esplora','stiva-modulare','nave-alloggi','nave-mensa','nave-macc
     via(r'<script src="js/%s\.js\?v=[0-9a-f]+"></script>\s*' % f)
 via(r'<script src="dati/viaggi\.js\?v=[0-9a-f]+"></script>\s*')
 via(r"<script>tcjSoloMaster\('<script src=\"js/master-reliquie\.js\?v=[0-9a-f]+\"><\\/script>'\)</script>\s*")
+# niente Zona Master: né la sezione, né il pulsante «Master» con la sua finestra d'accesso, né i suoi programmi
+via(r"<script>tcjSoloMaster\('.*?'\)</script>[ \t]*\n?")
+via(r'<script>tcjMasterSezione\(\)</script>\s*')
+via(r'<div class="pwo" id="pwo">.*?(?=<script src="sezioni/sblocco-master)')
+via(r'<script src="sezioni/sblocco-master\.js(\?v=[0-9a-f]+)?"></script>\s*')
+via(r'<script src="js/master-accesso\.js(\?v=[0-9a-f]+)?"></script>\s*')
+via(r'<button class="master-btn" id="mbtn"[^>]*>[^<]*</button>')
 # menu in alto: niente sezioni del mondo, solo il ritorno al sito
 s = re.sub(r'<ul class="nav-links">.*?</ul>', '<ul class="nav-links"><li><a href="index.html">← Torna al sito completo</a></li></ul>', s, count=1, flags=re.S)
 s = s.replace('<a href="#hero" class="nav-logo">', '<a href="index.html" class="nav-logo">', 1)
