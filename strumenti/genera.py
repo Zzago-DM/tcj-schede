@@ -22,7 +22,7 @@ s = s.replace("<head>\n", "<head>\n<script>window.TCJ_PAGINA_SCHEDA=true;</scrip
 via(r'<div id="intro">.*?</div>\s*<button id="introSkip"[^>]*>[^<]*</button>\s*</div>\s*')
 via(r"<script>/\* nella versione leggera l'animazione d'apertura.*?</script>\s*")
 # sezioni del mondo che qui non servono
-for f in ["hero", "mondo", "timeline", "mael", "behemoth", "manuale", "calendario", "corone", "npc", "incontri", "nave"]:
+for f in ["hero", "mondo", "timeline", "mael", "behemoth", "manuale", "calendario", "corone", "npc", "nave"]:   # «incontri» resta: il registro si apre dalla scheda (note private di ogni giocatore)
     via(r'<script src="sezioni/%s\.js\?v=[0-9a-f]+"></script>\s*' % f)
 via(r'<link rel="stylesheet" href="css/07-mappa\.css\?v=[0-9a-f]+">\s*<script src="sezioni/mappa\.js\?v=[0-9a-f]+"></script>\s*<script src="js/maelstrom-mappa\.js\?v=[0-9a-f]+"></script>\s*')
 via(r'<!-- ===== Viste dettagliate dei continenti.*?\]\)</script>\s*')
@@ -63,6 +63,6 @@ s = s.replace("<head>\n", '<head>\n<base href="https://zzago-dm.github.io/carele
 QUI = "https://zzago-dm.github.io/tcj-schede/"
 import hashlib
 def ver(f): return hashlib.md5((R / f).read_bytes()).hexdigest()[:8]   # cambia quando cambia il file: niente versioni vecchie in memoria
-s = s.replace("</body>", '<link rel="stylesheet" href="%scss/scheda.css?v=%s">\n<script src="%sjs/scheda.js?v=%s"></script>\n<script src="%sjs/funzioni.js?v=%s"></script>\n</body>' % (QUI, ver("css/scheda.css"), QUI, ver("js/scheda.js"), QUI, ver("js/funzioni.js")), 1)
+s = s.replace("</body>", '<link rel="stylesheet" href="%scss/scheda.css?v=%s">\n<script src="%sjs/scheda.js?v=%s"></script>\n<script src="%sjs/funzioni.js?v=%s"></script>\n<script src="%sjs/aggiunte.js?v=%s"></script>\n</body>' % (QUI, ver("css/scheda.css"), QUI, ver("js/scheda.js"), QUI, ver("js/funzioni.js"), QUI, ver("js/aggiunte.js")), 1)
 (R / "index.html").write_text(s, encoding="utf-8")
 print("index.html creata:", len(s), "caratteri")

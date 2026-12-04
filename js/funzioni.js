@@ -26,7 +26,7 @@
     ["lotta", "⚔", "Lotta", ["pv","stati","malus","arma1","abilita","nuclei","arma2","equip"]],
     ["pg", "📊", "Personaggio", ["licenza","livello","statistiche","competenze","celle","corone"]],
     ["zaino", "🎒", "Zaino", ["inventario","stivag","salvataggi"]],
-    ["diario", "📔", "Diario", ["diario","note"]],
+    ["diario", "📔", "Diario", ["diario","note","incontri"]],
     ["gruppo", "👥", "Gruppo", []]
   ];
   var LOTTA = PAGINE[0][3];

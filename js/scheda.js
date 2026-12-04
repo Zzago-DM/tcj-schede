@@ -15,7 +15,7 @@
   });
   var NOMI = {licenza:"🪪 Licenza dello Slayer",livello:"⭐ Livello e rango",pv:"❤ Punti Vita",malus:"📝 Altri malus e note",stati:"🌀 Stati alterati",
     statistiche:"📊 Statistiche",competenze:"🎯 Competenze",arma1:"⚔ Arma principale",abilita:"✨ Abilità dell'arma",nuclei:"🔮 Nuclei",arma2:"🏹 Arma secondaria",
-    equip:"🎒 Equipaggiamento",diario:"📔 Diario della serata",stivag:"🧳 Stiva del gruppo",inventario:"📦 Inventario",celle:"💎 Celle",corone:"👑 Corone Aetheriche",note:"📜 Note personali",salvataggi:"☁ Salvataggi"};
+    equip:"🎒 Equipaggiamento",diario:"📔 Diario della serata",incontri:"🤝 Incontri",stivag:"🧳 Stiva del gruppo",inventario:"📦 Inventario",celle:"💎 Celle",corone:"👑 Corone Aetheriche",note:"📜 Note personali",salvataggi:"☁ Salvataggi"};
   /* armi in 3D (cartella armi3d/) */
   var ARMI3D = {athena:{f:"armi3d/lancia-athena.html",n:"Lancia di Athena"},panlan:{f:"armi3d/spada-panlan.html",n:"Spada di Pan Lan"},asonnes:{f:"armi3d/lame-asonnes.html",n:"Lame a Catena di Asonnes"}};
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
@@ -164,12 +164,13 @@
   /* ---------- pulsanti per gli altri siti della campagna, sotto il titolo ---------- */
   /* ogni sito della campagna ha il colore di un Aether: sito completo Terrestre (verde), scheda Oscuro (viola),
      traduttore Glaciale, manuale Radiante, tavolo in oro come sul sito. Ardente (rosso) e Folgorante (giallo) sono liberi per i prossimi siti. */
+  /* il sito completo è Terrestre; gli altri a coppie di Aether: Radiante / Oscuro, Glaciale / Ardente */
   var SITI = [
     ["🏰","Sito completo","https://zzago-dm.github.io/careless-journey/","ss-terra"],
+    ["📖","Manuale dello Slayer","https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf","ss-radiante"],
     ["📜","Scheda dello Slayer","","ss-oscuro ss-qui"],
     ["🗝","Traduttore delle lingue","https://zzago-dm.github.io/tcj-traduttore/","ss-ghiaccio"],
-    ["📖","Manuale dello Slayer","https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf","ss-radiante"],
-    ["⚔","Tavolo · Owlbear Rodeo","https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker","ss-oro"]
+    ["⚔","Tavolo · Owlbear Rodeo","https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker","ss-fuoco"]
   ];
   function siti(){
     var sc = document.getElementById("scheda"); if(!sc || document.querySelector(".ss-siti")) return;
