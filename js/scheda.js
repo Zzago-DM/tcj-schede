@@ -21,7 +21,7 @@
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
   /* 72 fotogrammi (uno ogni 5°) senza sfondo: g/ grandi (computer), p/ piccoli (telefono) */
   var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
-  var GIRO3D = { panlan: 1, athena: 1 };
+  var GIRO3D = { panlan: 1, athena: 1, asonnes: 1 };   /* asonnes: per ora con lo sfondo del gioco */
 
   /* ---------- chi può vedere cosa ----------
      Master (token salvato sul dispositivo): tutte le schede, come con l'accesso Master del sito.
