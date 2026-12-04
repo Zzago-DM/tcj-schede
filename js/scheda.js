@@ -21,6 +21,7 @@
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
   /* 72 fotogrammi (uno ogni 5°) senza sfondo: g/ grandi (computer), p/ piccoli (telefono) */
   var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
+  var GIRO_V = "3";   /* da cambiare ogni volta che si rifanno i fotogrammi: così telefoni e browser non tengono quelli vecchi */
   var GIRO3D = { panlan: 1, athena: 1, asonnes: 1 };   /* tutti con lo sfondo del gioco; asonnes col cappuccio disegnato in 3D (strumenti/giro360) */
 
   /* ---------- chi può vedere cosa ----------
@@ -110,7 +111,7 @@
   function giro(k, box){
     var dim = matchMedia("(max-width:760px)").matches ? "p" : "g", N = 72, fot = new Array(N), pronti = 0, ang = 0, auto = true, raf = 0;
     var img = box.querySelector("img"), car = box.querySelector(".ss-giro-car");
-    function url(i){ return GIRO_URL + k + "/" + dim + "/" + ("0" + i).slice(-2) + ".webp"; }
+    function url(i){ return GIRO_URL + k + "/" + dim + "/" + ("0" + i).slice(-2) + ".webp?v=" + GIRO_V; }
     function vicino(i){ for(var d = 0; d < N; d++){ var a = fot[(i + d) % N], b = fot[(i - d + N) % N]; if(a && a.ok) return a; if(b && b.ok) return b; } return null; }
     function mostra(){ var i = ((Math.round(ang) % N) + N) % N, f = vicino(i); if(f && img.src !== f.src) img.src = f.src; }
     function carica(i){ if(fot[i]) return; var im = new Image(); fot[i] = im; im.onload = function(){ im.ok = true; pronti++; if(car){ if(pronti >= 18){ car.remove(); car = null; } else car.textContent = "Carico la vista… " + Math.round(pronti / 18 * 100) + "%"; } mostra(); }; im.src = url(i); }
