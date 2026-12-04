@@ -61,6 +61,8 @@ s = re.sub(r'var TCJ_VERSIONE="[^"]*";', 'var TCJ_VERSIONE="";', s, count=1)
 s = s.replace("<head>\n", '<head>\n<base href="https://zzago-dm.github.io/careless-journey/">\n', 1)
 # stile e script propri della pagina scheda (in questa repository), in fondo
 QUI = "https://zzago-dm.github.io/tcj-schede/"
-s = s.replace("</body>", '<link rel="stylesheet" href="%scss/scheda.css">\n<script src="%sjs/scheda.js"></script>\n<script src="%sjs/funzioni.js"></script>\n</body>' % (QUI, QUI, QUI), 1)
+import hashlib
+def ver(f): return hashlib.md5((R / f).read_bytes()).hexdigest()[:8]   # cambia quando cambia il file: niente versioni vecchie in memoria
+s = s.replace("</body>", '<link rel="stylesheet" href="%scss/scheda.css?v=%s">\n<script src="%sjs/scheda.js?v=%s"></script>\n<script src="%sjs/funzioni.js?v=%s"></script>\n</body>' % (QUI, ver("css/scheda.css"), QUI, ver("js/scheda.js"), QUI, ver("js/funzioni.js")), 1)
 (R / "index.html").write_text(s, encoding="utf-8")
 print("index.html creata:", len(s), "caratteri")
