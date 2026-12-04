@@ -9,13 +9,13 @@
   if(!window.TCJ_PAGINA_SCHEDA) return;
   /* qui mancano le sezioni del mondo (catalogo, manuale, mappe, Plancia...): le funzioni che all'apertura le costruiscono
      non devono fermare il resto (tra cui la scheda), quindi se non trovano la loro sezione non fanno niente */
-  ["buildBeh","mnQuandoVicino","buildTR","loadMN","mlLoad","initMapClicks","buildNpcQtyBtns","plAdd","tcjManuale","htlBuild","wmRoute","wmHoverInit","mlInit","calRender"].forEach(function(n){
+  ["buildBeh","mnQuandoVicino","buildTR","loadMN","mlLoad","initMapClicks","buildNpcQtyBtns","plAdd","tcjManuale","htlBuild","wmRoute","wmHoverInit","mlInit","calRender","closepw"].forEach(function(n){
     var f = window[n]; if(typeof f !== "function") return;
     window[n] = function(){ try { return f.apply(this, arguments); } catch(e){} };
   });
   var NOMI = {licenza:"🪪 Licenza dello Slayer",livello:"⭐ Livello e rango",pv:"❤ Punti Vita",malus:"📝 Altri malus e note",stati:"🌀 Stati alterati",
     statistiche:"📊 Statistiche",competenze:"🎯 Competenze",arma1:"⚔ Arma principale",abilita:"✨ Abilità dell'arma",nuclei:"🔮 Nuclei",arma2:"🏹 Arma secondaria",
-    equip:"🎒 Equipaggiamento",stivag:"🧳 Stiva del gruppo",inventario:"📦 Inventario",celle:"💎 Celle",corone:"👑 Corone Aetheriche",note:"📜 Note personali",salvataggi:"☁ Salvataggi"};
+    equip:"🎒 Equipaggiamento",diario:"📔 Diario della serata",stivag:"🧳 Stiva del gruppo",inventario:"📦 Inventario",celle:"💎 Celle",corone:"👑 Corone Aetheriche",note:"📜 Note personali",salvataggi:"☁ Salvataggi"};
   /* armi in 3D (cartella armi3d/) */
   var ARMI3D = {athena:{f:"armi3d/lancia-athena.html",n:"Lancia di Athena"},panlan:{f:"armi3d/spada-panlan.html",n:"Spada di Pan Lan"},asonnes:{f:"armi3d/lame-asonnes.html",n:"Lame a Catena di Asonnes"}};
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
@@ -51,7 +51,7 @@
       var k = c.getAttribute("data-pz");
       var t = document.createElement("div"); t.className = "ss-tit"; t.textContent = NOMI[k] || k; c.insertBefore(t, c.firstChild);
       var b = document.createElement("div"); b.className = "ss-bar";
-      b.innerHTML = '<button type="button" data-ss="gr" title="Ingrandisci" aria-label="Ingrandisci il riquadro">⤢</button><button type="button" data-ss="ch" title="Chiudi o riapri" aria-label="Chiudi o riapri il riquadro">–</button>';
+      b.innerHTML = '<button type="button" data-ss="mv" class="ss-cmp" title="Trascina per spostare" aria-label="Sposta il riquadro">⠿</button><button type="button" data-ss="lg" class="ss-cmp" title="Largo o stretto" aria-label="Allarga o stringi il riquadro">⇔</button><button type="button" data-ss="gr" title="Ingrandisci" aria-label="Ingrandisci il riquadro">⤢</button><button type="button" data-ss="ch" title="Chiudi o riapri" aria-label="Chiudi o riapri il riquadro">–</button>';
       c.appendChild(b);
     });
     applicaChiusi();
@@ -75,17 +75,20 @@
     c.classList.remove("ss-chiusa");
     segnaposto = document.createComment("riquadro"); c.parentNode.insertBefore(segnaposto, c);
     ov.appendChild(c); ov.classList.add("on"); inPrimo = c; document.body.style.overflow = "hidden";
+    document.dispatchEvent(new CustomEvent("ss-grande", { detail: c }));   /* js/funzioni.js aggiunge l'approfondimento */
     var bt = c.querySelector(":scope>.ss-bar [data-ss=gr]"); if(bt){ bt.textContent = "✕"; bt.title = "Rimpicciolisci"; }
   }
   function rimetti(){
     if(!inPrimo) return;
+    document.dispatchEvent(new CustomEvent("ss-piccolo", { detail: inPrimo }));
     segnaposto.parentNode.insertBefore(inPrimo, segnaposto); segnaposto.remove();
     var bt = inPrimo.querySelector(":scope>.ss-bar [data-ss=gr]"); if(bt){ bt.textContent = "⤢"; bt.title = "Ingrandisci"; }
     inPrimo = null; ov.classList.remove("on"); document.body.style.overflow = ""; applicaChiusi();
   }
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest(".ss-bar button");
-    if(b){ e.preventDefault(); e.stopPropagation(); var c = b.closest("[data-pz]"); if(b.getAttribute("data-ss") === "gr") ingrandisci(c); else chiudiApri(c); return; }
+    if(b){ var tipo = b.getAttribute("data-ss"); if(tipo === "mv" || tipo === "lg") return;   /* spostare e allargare: js/funzioni.js */
+      e.preventDefault(); e.stopPropagation(); var c = b.closest("[data-pz]"); if(tipo === "gr") ingrandisci(c); else chiudiApri(c); return; }
     var ch = e.target.closest && e.target.closest(".sc-card.ss-chiusa");
     if(ch && !inPrimo){ chiudiApri(ch); }
   }, true);
@@ -173,7 +176,7 @@
   function stivaRiquadro(){
     if(!window.STV || document.querySelector('#scheda [data-pz="stivag"]')) return;
     var wr = document.querySelector('#scheda .sc-wrap'); if(!wr) return;
-    var c = document.createElement("div"); c.className = "sc-card sc-full"; c.setAttribute("data-pz", "stivag");
+    var c = document.createElement("div"); c.className = "sc-card sc-full"; c.setAttribute("data-pz", "stivag"); c.style.order = "999";
     c.innerHTML = '<div class="sc-lbl">🧳 Stiva del gruppo</div><div class="ss-st-stato" id="ss-st-stato"></div><div id="ss-st-corpo"></div>'
       + '<button type="button" class="ss-arma3d ss-st-apri" onclick="stvApri()">⇄ Apri gli scambi con la stiva</button>';
     wr.appendChild(c);   /* in fondo alla scheda */
