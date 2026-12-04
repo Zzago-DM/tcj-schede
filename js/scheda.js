@@ -19,7 +19,9 @@
   /* armi in 3D (cartella armi3d/) */
   var ARMI3D = {athena:{f:"armi3d/lancia-athena.html",n:"Lancia di Athena"},panlan:{f:"armi3d/spada-panlan.html",n:"Spada di Pan Lan"},asonnes:{f:"armi3d/lame-asonnes.html",n:"Lame a Catena di Asonnes"}};
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
-  var GIRO3D = {};
+  /* 72 fotogrammi (uno ogni 5°) senza sfondo: g/ grandi (computer), p/ piccoli (telefono) */
+  var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
+  var GIRO3D = { panlan: 1, athena: 1 };
 
   /* ---------- chi può vedere cosa ----------
      Master (token salvato sul dispositivo): tutte le schede, come con l'accesso Master del sito.
@@ -103,6 +105,27 @@
     if(sotto) vista.querySelector(".ss-3d-sotto").appendChild(sotto);
     vista.classList.add("on"); document.body.style.overflow = "hidden";
   }
+  /* vista a 360°: si trascina col dito o col mouse, gira piano da sola finché non la si tocca.
+     Prima arrivano 18 fotogrammi (uno ogni 20°), poi gli altri: si può già girare mentre caricano. */
+  function giro(k, box){
+    var dim = matchMedia("(max-width:760px)").matches ? "p" : "g", N = 72, fot = new Array(N), pronti = 0, ang = 0, auto = true, raf = 0;
+    var img = box.querySelector("img"), car = box.querySelector(".ss-giro-car");
+    function url(i){ return GIRO_URL + k + "/" + dim + "/" + ("0" + i).slice(-2) + ".webp"; }
+    function vicino(i){ for(var d = 0; d < N; d++){ var a = fot[(i + d) % N], b = fot[(i - d + N) % N]; if(a && a.ok) return a; if(b && b.ok) return b; } return null; }
+    function mostra(){ var i = ((Math.round(ang) % N) + N) % N, f = vicino(i); if(f && img.src !== f.src) img.src = f.src; }
+    function carica(i){ if(fot[i]) return; var im = new Image(); fot[i] = im; im.onload = function(){ im.ok = true; pronti++; if(car){ if(pronti >= 18){ car.remove(); car = null; } else car.textContent = "Carico la vista… " + Math.round(pronti / 18 * 100) + "%"; } mostra(); }; im.src = url(i); }
+    for(var i = 0; i < N; i += 4) carica(i);
+    setTimeout(function(){ for(var j = 0; j < N; j++) carica(j); }, 400);
+    function gira(){ if(!box.isConnected){ cancelAnimationFrame(raf); return; } if(auto){ ang += 0.12; mostra(); } raf = requestAnimationFrame(gira); }
+    raf = requestAnimationFrame(gira);
+    var x0 = null, a0 = 0;
+    box.addEventListener("pointerdown", function(e){ auto = false; x0 = e.clientX; a0 = ang; try { box.setPointerCapture(e.pointerId); } catch(er){} box.classList.add("presa"); });
+    box.addEventListener("pointermove", function(e){ if(x0 == null) return; ang = a0 - (e.clientX - x0) / 6; mostra(); });
+    function lascia(){ x0 = null; box.classList.remove("presa"); }
+    box.addEventListener("pointerup", lascia); box.addEventListener("pointercancel", lascia);
+    box.addEventListener("keydown", function(e){ if(e.key === "ArrowLeft" || e.key === "ArrowRight"){ e.preventDefault(); auto = false; ang += e.key === "ArrowLeft" ? 2 : -2; mostra(); } });
+    box.focus({ preventScroll: true });
+  }
   function chiudiVista(){ if(!vista) return; vista.classList.remove("on"); vista.innerHTML = ""; if(!inPrimo) document.body.style.overflow = ""; }
 
   /* ritratto → vista a 360° */
@@ -114,11 +137,12 @@
     fb.addEventListener("click", function(e){ e.preventDefault(); var f = document.getElementById("pa-portrait-file"); if(f) f.click(); });
     w.parentNode.insertBefore(fb, w.nextSibling);
     w.addEventListener("click", function(e){
-      var img = document.getElementById("pa-portrait"); if(!img || !img.getAttribute("src")) return;   /* senza ritratto resta il caricamento della foto */
+      var img = document.getElementById("pa-portrait"), g = GIRO3D[pg()];
+      if(!g && (!img || !img.getAttribute("src"))) return;   /* senza ritratto e senza vista a 360° resta il caricamento della foto */
       e.preventDefault(); e.stopPropagation();
-      var g = GIRO3D[pg()];
-      var corpo = g ? '<iframe src="' + g + '" title="Vista a 360°"></iframe>'
-        : '<div class="ss-3d-vuoto"><img src="' + img.src + '" alt=""><p>Qui girerà ' + nomePg() + ' a 360°: la vista arriva appena ci sono i video dei personaggi.</p><button type="button" data-ss="foto" class="ss-arma3d" style="width:auto;padding:.45rem 1rem">Cambia ritratto</button></div>';
+      if(g){ apriVista(nomePg() + " · vista a 360°", '<div class="ss-giro" tabindex="0" aria-label="Trascina per far girare il personaggio"><img alt="' + nomePg() + '" draggable="false"><div class="ss-giro-car">Carico la vista…</div></div>');
+        vista.querySelector(".ss-3d-sotto").innerHTML = '<p class="ss-giro-aiuto">Trascina a destra o a sinistra per farlo girare · frecce della tastiera</p>'; giro(pg(), vista.querySelector(".ss-giro")); return; }
+      var corpo = '<div class="ss-3d-vuoto"><img src="' + img.src + '" alt=""><p>Qui girerà ' + nomePg() + ' a 360°: la vista arriva appena ci sono i video dei personaggi.</p><button type="button" data-ss="foto" class="ss-arma3d" style="width:auto;padding:.45rem 1rem">Cambia ritratto</button></div>';
       apriVista(nomePg() + " · vista a 360°", corpo);
     }, true);
   }
