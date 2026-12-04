@@ -14,7 +14,7 @@
   if(!window.TCJ_PAGINA_SCHEDA) return;
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  function card(k){ return document.querySelector('#scheda .sc-wrap [data-pz="' + k + '"]'); }
+  function card(k){ return document.querySelector('#scheda .sc-wrap [data-pz="' + k + '"]') || document.querySelector('#ss-ov [data-pz="' + k + '"]'); }   /* anche quando è ingrandito */
   function suono(n){ try { if(typeof sfxPlay === "function") sfxPlay(n); } catch(e){} }
   var EL_C = { glaciale:"#7ec8e3", ardente:"#e05a20", folgorante:"#f0d020", terrestre:"#5fae50", radiante:"#d4a8ff", oscuro:"#9a72e0" };
 
@@ -80,6 +80,12 @@
     var pv = parseInt(($("sc-pv") || {}).value, 10), max = parseInt(($("sc-pvmax") || {}).value, 10);
     var basso = !isNaN(pv) && !isNaN(max) && max > 0 && pv / max < 0.25;
     if(c.classList.contains("ss-pvbasso") !== basso) c.classList.toggle("ss-pvbasso", basso);
+    var pc = !isNaN(pv) && !isNaN(max) && max > 0 ? Math.max(0, Math.round(pv / max * 100)) : null;
+    var et = c.querySelector(".ss-pvpc");
+    if(!et){ et = document.createElement("span"); et.className = "ss-pvpc"; et.setAttribute("aria-live", "polite"); var lb = c.querySelector(".sc-lbl"); if(lb) lb.appendChild(et); }
+    var t = pc == null ? "" : pc + "%"; if(et.textContent !== t) et.textContent = t;
+    var big = c.querySelector(".ss-piu-big");   /* vista ingrandita: si aggiorna con danni e cure */
+    if(big){ var h = pc == null ? "—" : pc + '%<small> della vita</small>'; if(big.innerHTML !== h) big.innerHTML = h; big.classList.toggle("basso", basso); }
   }
 
   /* ================= 🌀 stati: pallini dei turni e regola del Manuale ================= */
@@ -139,6 +145,8 @@
   }
 
   /* ================= 👑 costellazione delle corone ================= */
+  /* colori presi dalle immagini delle Corone (media/corone/1…12.webp) */
+  var COLORI_CORONE = ["#6f7cff","#e6e6ee","#f0c53a","#9b7cf0","#f0a030","#8fe6f0","#c8ccdc","#e08ad8","#f08a3a","#ff9e50","#d04ae8","#36e0e0"];
   var STELLE = [[0.08,0.62],[0.17,0.38],[0.27,0.55],[0.33,0.22],[0.44,0.4],[0.5,0.12],[0.57,0.46],[0.66,0.26],[0.72,0.6],[0.82,0.36],[0.9,0.55],[0.95,0.18]];
   function costellazione(){
     var c = card("corone"), g = $("cr-grid"); if(!c || !g) return;
@@ -156,14 +164,20 @@
     var has = boxes.map(function(b){ return b.classList.contains("has"); });
     var firma = has.join(""); if(box._f === firma) return; box._f = firma;
     var W = 600, H = 210, h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Costellazione delle Corone Aetheriche: ' + has.filter(Boolean).length + ' su ' + boxes.length + '">';
-    h += '<defs><radialGradient id="ss-st-g"><stop offset="0" stop-color="#fff6d8"/><stop offset=".35" stop-color="#e8c870"/><stop offset="1" stop-color="#e8c870" stop-opacity="0"/></radialGradient></defs>';
+    var col = function(i){ return COLORI_CORONE[i] || "#e8c870"; };
+    h += '<defs>' + STELLE.map(function(_, i){ return '<radialGradient id="ss-st-g' + i + '"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="' + col(i) + '"/><stop offset="1" stop-color="' + col(i) + '" stop-opacity="0"/></radialGradient>'; }).join("");
     for(var i = 0; i < boxes.length - 1 && i < STELLE.length - 1; i++){
       var a = STELLE[i], b = STELLE[i + 1], on = has[i] && has[i + 1];
-      h += '<line class="ss-cl' + (on ? " on" : "") + '" x1="' + a[0] * W + '" y1="' + a[1] * H + '" x2="' + b[0] * W + '" y2="' + b[1] * H + '"/>';
+      if(on) h += '<linearGradient id="ss-cl-g' + i + '" gradientUnits="userSpaceOnUse" x1="' + a[0] * W + '" y1="' + a[1] * H + '" x2="' + b[0] * W + '" y2="' + b[1] * H + '"><stop offset="0" stop-color="' + col(i) + '"/><stop offset="1" stop-color="' + col(i + 1) + '"/></linearGradient>';
+    }
+    h += '</defs>';
+    for(var j = 0; j < boxes.length - 1 && j < STELLE.length - 1; j++){
+      var a2 = STELLE[j], b2 = STELLE[j + 1], on2 = has[j] && has[j + 1];
+      h += '<line class="ss-cl' + (on2 ? " on" : "") + '"' + (on2 ? ' stroke="url(#ss-cl-g' + j + ')"' : "") + ' x1="' + a2[0] * W + '" y1="' + a2[1] * H + '" x2="' + b2[0] * W + '" y2="' + b2[1] * H + '"/>';
     }
     boxes.forEach(function(bx, i){ if(i >= STELLE.length) return; var p = STELLE[i], nome = bx.getAttribute("title") || ("Corona " + (i + 1)), on = has[i];
-      h += '<g class="ss-st' + (on ? " on" : "") + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(nome) + (on ? ", conquistata" : ", non ancora") + '" style="--d:' + (i * 0.37 % 2.4).toFixed(2) + 's"><title>' + esc(nome) + '</title>'
-        + (on ? '<circle class="ss-st-a" cx="' + p[0] * W + '" cy="' + p[1] * H + '" r="22" fill="url(#ss-st-g)"/>' : '')
+      h += '<g class="ss-st' + (on ? " on" : "") + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(nome) + (on ? ", conquistata" : ", non ancora") + '" style="--d:' + (i * 0.37 % 2.4).toFixed(2) + 's;--sc:' + col(i) + '"><title>' + esc(nome) + '</title>'
+        + (on ? '<circle class="ss-st-a" cx="' + p[0] * W + '" cy="' + p[1] * H + '" r="24" fill="url(#ss-st-g' + i + ')"/>' : '')
         + '<circle class="ss-st-c" cx="' + p[0] * W + '" cy="' + p[1] * H + '" r="' + (on ? 5.5 : 3.2) + '"/>'
         + '<text x="' + p[0] * W + '" y="' + (p[1] * H + (p[1] > 0.5 ? 26 : -14)) + '" text-anchor="middle">' + esc(nome.replace(/^Corona (del(l')?|della|dei|di)?\s*/i, "")) + '</text></g>'; });
     box.innerHTML = h + '</svg>';
