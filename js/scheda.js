@@ -20,7 +20,7 @@
   var ARMI3D = {athena:{f:"armi3d/lancia-athena.html",n:"Lancia di Athena"},panlan:{f:"armi3d/spada-panlan.html",n:"Spada di Pan Lan"},asonnes:{f:"armi3d/lame-asonnes.html",n:"Lame a Catena di Asonnes"}};
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
   /* 72 fotogrammi (uno ogni 5°) senza sfondo: g/ grandi (computer), p/ piccoli (telefono) */
-  var ARMI_V = "3";   /* da cambiare quando si ritoccano i modelli in armi3d/ */
+  var ARMI_V = "4";   /* da cambiare quando si ritoccano i modelli in armi3d/ */
   var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
   var GIRO_V = "3";   /* da cambiare ogni volta che si rifanno i fotogrammi: così telefoni e browser non tengono quelli vecchi */
   var GIRO3D = { panlan: 1, athena: 1, asonnes: 1 };   /* tutti con lo sfondo del gioco; asonnes col cappuccio disegnato in 3D (strumenti/giro360) */
