@@ -22,9 +22,14 @@
   function esagono(){
     var c = card("statistiche"); if(!c || typeof SC_STATS === "undefined") return;
     var box = c.querySelector(".ss-esa");
-    if(!box){ box = document.createElement("div"); box.className = "ss-esa"; var bar = c.querySelector(":scope > .ss-bar"); c.insertBefore(box, bar); }
+    if(!box){ box = document.createElement("div"); box.className = "ss-esa"; var bar = c.querySelector(":scope > .ss-bar"); c.insertBefore(box, bar);
+      box.innerHTML = '<div class="ss-esa-svg"></div><div class="ss-esa-comp" aria-live="polite"></div>';
+      /* toccando una caratteristica sull'esagono compaiono le competenze che si basano su quella */
+      box.addEventListener("click", function(e){ var g = e.target.closest("[data-s]"); if(!g) return; STAT_SEL = STAT_SEL === g.getAttribute("data-s") ? "" : g.getAttribute("data-s"); box._f = null; esagono(); suono("tick"); });
+      box.addEventListener("keydown", function(e){ if(e.key !== "Enter" && e.key !== " ") return; var g = e.target.closest("[data-s]"); if(!g) return; e.preventDefault(); g.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    }
     var v = SC_STATS.map(function(s){ var n = parseInt(($("scv-" + s.id) || {}).value, 10); return isNaN(n) ? 0 : n; });
-    var firma = v.join(","); if(box._f === firma) return; box._f = firma;
+    var firma = v.join(",") + "|" + STAT_SEL + "|" + compFirma(); if(box._f === firma) return; box._f = firma;
     var max = Math.max(20, Math.max.apply(null, v)), cx = 110, cy = 100, R = 72, n = SC_STATS.length;
     function pt(i, r){ var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
     var h = '<svg viewBox="0 -4 220 214" role="img" aria-label="Statistiche: ' + SC_STATS.map(function(s, i){ return s.nm + " " + v[i]; }).join(", ") + '">';
@@ -32,9 +37,23 @@
     SC_STATS.forEach(function(_, i){ var p = pt(i, R); h += '<line class="ss-esa-g" x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '"/>'; });
     h += '<polygon class="ss-esa-v" points="' + v.map(function(x, i){ return pt(i, R * Math.max(0.04, x / max)).join(","); }).join(" ") + '"/>';
     v.forEach(function(x, i){ var p = pt(i, R * Math.max(0.04, x / max)); h += '<circle class="ss-esa-p" cx="' + p[0] + '" cy="' + p[1] + '" r="3.2"/>'; });
-    SC_STATS.forEach(function(s, i){ var p = pt(i, R + 17); h += '<text x="' + p[0] + '" y="' + (p[1] + 4) + '" text-anchor="middle"><tspan class="ss-esa-n">' + s.id + '</tspan> <tspan class="ss-esa-x">' + (v[i] || "—") + '</tspan></text>'; });
-    box.innerHTML = h + '</svg>';
+    SC_STATS.forEach(function(s, i){ var p = pt(i, R + 17), q = pt(i, R * Math.max(0.04, v[i] / max));
+      h += '<g class="ss-esa-l' + (STAT_SEL === s.id ? " sel" : "") + '" data-s="' + s.id + '" tabindex="0" role="button" aria-pressed="' + (STAT_SEL === s.id) + '" aria-label="' + s.nm + ': mostra le competenze">'
+        + '<rect x="' + (p[0] - 30) + '" y="' + (p[1] - 11) + '" width="60" height="20" rx="10"/>'
+        + '<text x="' + p[0] + '" y="' + (p[1] + 4) + '" text-anchor="middle"><tspan class="ss-esa-n">' + s.id + '</tspan> <tspan class="ss-esa-x">' + (v[i] || "—") + '</tspan></text></g>'; });
+    box.querySelector(".ss-esa-svg").innerHTML = h + '</svg>';
+    var pc = box.querySelector(".ss-esa-comp");
+    if(!STAT_SEL){ pc.innerHTML = '<p class="ss-esa-aiuto">Tocca una caratteristica sull\'esagono per vedere le competenze che si basano su di essa.</p>'; return; }
+    var st = SC_STATS.filter(function(x){ return x.id === STAT_SEL; })[0];
+    var righe = [].slice.call(document.querySelectorAll("#sc-comps-grid .sc-comp-row")).filter(function(r){ var sp = r.querySelectorAll(":scope > span"); return sp[2] && sp[2].textContent.trim() === STAT_SEL; });
+    pc.innerHTML = '<div class="ss-esa-ct">' + esc(st ? st.nm : STAT_SEL) + ' <small>· ' + righe.length + (righe.length === 1 ? " competenza" : " competenze") + '</small></div>'
+      + (righe.length ? '<ul>' + righe.map(function(r){ var sp = r.querySelectorAll(":scope > span"), d = r.querySelector("[id^=scd-]"), on = !!(d && d.classList.contains("on")), b = bonus(r);
+          return '<li class="' + (on ? "on" : "") + '"><span>' + (on ? "●" : "○") + " " + esc(sp[1] ? sp[1].textContent : "") + '</span><em>' + (b === -99 ? "—" : (b >= 0 ? "+" : "−") + Math.abs(b)) + '</em></li>'; }).join("") + '</ul>'
+        : '<p class="ss-esa-aiuto">Nessuna competenza si basa su questa caratteristica.</p>');
   }
+
+  var STAT_SEL = "";
+  function compFirma(){ return [].map.call(document.querySelectorAll("#sc-comps-grid .sc-comp-row"), function(r){ var d = r.querySelector("[id^=scd-]"), i = r.querySelector("input[id^=scmod-]"); return (d && d.classList.contains("on") ? 1 : 0) + (i ? i.value : ""); }).join(","); }
 
   /* ================= 🎯 filtri delle competenze ================= */
   var FILTRO = { solo: false, ord: "nome" };

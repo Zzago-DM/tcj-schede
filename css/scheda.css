@@ -400,3 +400,30 @@ section#incontri>.si>:not(.inc-win){display:none!important}
 .ss-arma-modi button{font-size:.7rem;padding:.2rem .55rem;min-height:30px;border-radius:14px;border:1px solid var(--ss-bordo);background:rgba(0,0,0,.5);color:var(--text2);cursor:pointer}
 .ss-arma-modi button[aria-pressed=true]{color:var(--gold);border-color:rgba(var(--gold-rgb),.6)}
 .ss-arma-gr{z-index:2}
+
+/* 📊 statistiche: l'esagono a sinistra, i valori a destra */
+#scheda [data-pz=statistiche]{display:grid;grid-template-columns:minmax(260px,42%) 1fr;column-gap:1.4rem;align-items:start}
+#scheda [data-pz=statistiche]>.sc-lbl,#scheda [data-pz=statistiche]>.ss-tit{grid-column:1/-1}
+#scheda [data-pz=statistiche]>.ss-esa{grid-column:1;grid-row:3;margin:0;flex-direction:column;align-items:center}
+#scheda [data-pz=statistiche]>.sc-stat-row{grid-column:2;grid-row:3;grid-template-columns:1fr!important;display:grid}
+.ss-esa-svg{width:100%;display:flex;justify-content:center}
+.ss-esa-l{cursor:pointer;outline:none}
+.ss-esa-l rect{fill:transparent;stroke:transparent;transition:all .2s}
+.ss-esa-l:hover rect,.ss-esa-l:focus rect{fill:rgba(var(--gold-rgb),.08);stroke:rgba(var(--gold-rgb),.35)}
+.ss-esa-l.sel rect{fill:rgba(var(--gold-rgb),.18);stroke:var(--gold)}
+.ss-esa-l.sel .ss-esa-n{fill:var(--gold)}
+.ss-esa-comp{width:100%;margin-top:.3rem}
+.ss-esa-aiuto{font-size:.8rem;color:var(--text2);font-style:italic;text-align:center;margin:.2rem 0}
+.ss-esa-ct{font-family:"Cinzel",serif;font-size:.8rem;letter-spacing:.08em;color:var(--gold);margin-bottom:.3rem}
+.ss-esa-ct small{color:var(--text2);font-family:inherit;letter-spacing:0}
+.ss-esa-comp ul{list-style:none;margin:0;padding:0;animation:ss-apri .2s ease-out}
+.ss-esa-comp li{display:flex;justify-content:space-between;gap:.5rem;padding:.25rem .2rem;border-bottom:1px solid rgba(255,255,255,.05);font-size:.88rem;color:var(--text2)}
+.ss-esa-comp li.on{color:var(--text)}
+.ss-esa-comp li em{font-style:normal;color:var(--gold2,#e2c27a);font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  #scheda [data-pz=statistiche]{grid-template-columns:1fr}
+  #scheda [data-pz=statistiche]>.ss-esa,#scheda [data-pz=statistiche]>.sc-stat-row{grid-column:1;grid-row:auto}
+}
+/* 🎯 competenze: il bonus competenza accanto al titolo */
+#scheda .sc-comp-head{justify-content:flex-start!important;gap:1rem;align-items:center;flex-wrap:wrap;padding-right:5rem}
+#scheda .sc-comp-head .sc-lbl{margin:0}
