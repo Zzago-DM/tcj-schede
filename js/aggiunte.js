@@ -1,7 +1,7 @@
 /* Sito della scheda — aggiunte alle singole sezioni (dicembre 2026):
    📊 Statistiche: esagono che mostra a colpo d'occhio dove il personaggio è forte.
    🎯 Competenze: filtri «solo quelle in cui sono competente» e «dal bonus più alto».
-   ⚔ Arma: il bagliore del modello 3D prende il colore dell'elemento del Nucleo d'attacco.
+   ⚔ Arma: effetti dell'elemento del Nucleo d'attacco sul modello 3D (braci, brina, archi elettrici, polvere, luci, fumo).
    ❤ Punti Vita: sotto il 25% la barra diventa rossa e pulsa.
    🌀 Stati alterati: pallini dei turni rimasti (calano da soli quando il Master chiude il turno) e ⓘ con la regola del Manuale.
    🔮 Nuclei: sfere come nella stiva, più grandi, con l'effetto scritto sotto.
@@ -43,7 +43,9 @@
         + '<text x="' + p[0] + '" y="' + (p[1] + 4) + '" text-anchor="middle"><tspan class="ss-esa-n">' + s.id + '</tspan> <tspan class="ss-esa-x">' + (v[i] || "—") + '</tspan></text></g>'; });
     box.querySelector(".ss-esa-svg").innerHTML = h + '</svg>';
     var pc = box.querySelector(".ss-esa-comp");
-    if(!STAT_SEL){ pc.innerHTML = '<p class="ss-esa-aiuto">Tocca una caratteristica sull\'esagono per vedere le competenze che si basano su di essa.</p>'; return; }
+    c.classList.toggle("ss-esa-aperto", !!STAT_SEL);   /* aperto: valori a sinistra, esagono al centro, competenze a destra */
+    box.querySelector(".ss-esa-svg").insertAdjacentHTML("beforeend", STAT_SEL ? "" : '<p class="ss-esa-aiuto">Tocca una caratteristica sull\'esagono per vedere le competenze legate.</p>');
+    if(!STAT_SEL){ pc.innerHTML = ""; return; }
     var st = SC_STATS.filter(function(x){ return x.id === STAT_SEL; })[0];
     var righe = [].slice.call(document.querySelectorAll("#sc-comps-grid .sc-comp-row")).filter(function(r){ var sp = r.querySelectorAll(":scope > span"); return sp[2] && sp[2].textContent.trim() === STAT_SEL; });
     pc.innerHTML = '<div class="ss-esa-ct">' + esc(st ? st.nm : STAT_SEL) + ' <small>· ' + righe.length + (righe.length === 1 ? " competenza" : " competenze") + '</small></div>'
@@ -86,11 +88,11 @@
   /* ================= ⚔ luce dell'arma dal Nucleo d'attacco ================= */
   var luceUltima = null;
   function luceArma(forza){
-    var s = $("sc-natt-s"), c = s && s.value ? (EL_C[s.value] || null) : null;
+    var s = $("sc-natt-s"), c = s && s.value && EL_C[s.value] ? s.value : null;   /* l'elemento del Nucleo d'attacco: l'arma ne mostra gli effetti */
     var fr = document.querySelectorAll(".ss-arma-vista iframe, #ss-3d iframe");
     if(!forza && c === luceUltima && !fr.length) return;
     luceUltima = c;
-    fr.forEach(function(f){ try { f.contentWindow.postMessage({ tcjLuce: c }, "*"); } catch(e){} if(!f._ssL){ f._ssL = 1; f.addEventListener("load", function(){ setTimeout(function(){ try { f.contentWindow.postMessage({ tcjLuce: luceUltima }, "*"); } catch(e){} }, 300); }); } });
+    fr.forEach(function(f){ try { f.contentWindow.postMessage({ tcjElemento: c }, "*"); } catch(e){} if(!f._ssL){ f._ssL = 1; f.addEventListener("load", function(){ setTimeout(function(){ try { f.contentWindow.postMessage({ tcjElemento: luceUltima }, "*"); } catch(e){} }, 300); }); } });
   }
 
   /* ================= ❤ vita bassa ================= */
