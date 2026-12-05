@@ -472,3 +472,6 @@ html.ss-master-on #pa-gate,html.ss-master-on #pa-body,html.ss-master-on .ss-lott
 .ss-master .plc-top,.ss-master .plc-grid{grid-template-columns:1fr}
 .ss-master .plc-wide .plc-atks{display:flex}
 .ss-master .npc-griglia{grid-template-columns:1fr!important}
+/* barra dell'iniziativa in alto: la barra degli strumenti (che resta attaccata in alto) scende sotto di lei */
+html[data-gi-pos=alto] .ss-tools{top:126px}
+@media(max-width:760px){html[data-gi-pos=alto] .ss-tools,html[data-gi-pos=sx] .ss-tools,html[data-gi-pos=dx] .ss-tools{top:122px}}
