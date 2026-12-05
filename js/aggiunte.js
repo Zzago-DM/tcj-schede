@@ -466,33 +466,50 @@
       window.ssMostraTiro(nome, formula, riga, tot, '<div class="ss-es-dn">' + righe.map(function(r){ return "<div>" + esc(r) + "</div>"; }).join("") + "</div>", crit ? "su" : "", righe.join("\n"), nome + ": " + tot + " danni (" + formula + ")");
   }
 
-  /* il riquadro */
+  /* il riquadro: il testo delle abilità resta (come sul sito completo) e accanto a ogni abilità c'è il suo tiro */
+  var RL = ["Lv 1–5", "Lv 6–10", "Lv 11–15", "Lv 16–20", "Lv 21–30"];
+  function riga(t){ return esc(t); }
   function disegna(){
     var box = $("sc-winfo"); if(!box) return;
-    var D = dati();
-    if(!D){ var h0 = '<div class="sc-wempty">Scegli la categoria dell’arma principale per avere qui i tiri dei danni.</div>'; if(box._h !== h0){ box._h = h0; box.innerHTML = h0; } return; }
-    var o = opz(), npc = lotta() === "npc", E = effetti(D, o);
+    var D = dati(), W = D && typeof WD !== "undefined" ? WD.filter(function(w){ return w.n === D.arma; })[0] : null;
+    if(!D || !W){ var h0 = '<div class="sc-wempty">Scegli la categoria dell’arma principale per vederne qui abilità, danni e cariche, con i tiri.</div>'; if(box._h !== h0){ box._h = h0; box.innerHTML = h0; } return; }
+    var o = opz(), npc = lotta() === "npc", E = effetti(D, o), AB = ABIL[D.arma] || [];
     var b = function(a, testo, on, extra){ return '<button type="button" class="ss-dn-b' + (on ? " on" : "") + '" data-a="' + a + '"' + (extra || "") + '>' + testo + '</button>'; };
+    var tiro = function(x, etichetta){ return x.nodmg ? '<span class="ss-dn-no">niente danni</span>' : b("ab:" + x.id, "🎲 " + esc(etichetta || "Tira"), false, ' title="' + esc(x.n) + '"'); };
+    var ri = Math.max(0, ["novizio","cacciatore","discepolo","maestro","fenice"].indexOf(((typeof scGv === "function") ? scGv("sc-rango") : "") || ""));
     var h = '<div class="ss-dn' + (npc ? " npc" : "") + '">';
+    /* testa: arma, dadi per livello, tiri dell'attacco base */
+    h += '<div class="sc-wh"><b>' + esc(W.n) + '</b><span>' + esc(W.t) + '</span></div>';
+    h += '<div class="sc-wtr">' + W.tr.map(function(d, i){ return '<div class="' + (D.n && i === [1,2,3,4,6].indexOf(D.n) ? "on" : "") + '"><small>' + RL[i] + '</small>' + esc(d) + '</div>'; }).join("") + '</div>';
+    h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
+      + (npc ? b("princ", "🎲 " + esc(D.arma), false) + b("sup", "🎲 " + esc(D.sup.n) + " " + D.sup.colpi + "D" + D.sup.f, false)
+             : D.A.tipi.map(function(t){ return b("t:" + t, "🎲 Colpo " + TIPI[t].n.toLowerCase(), false); }).join("")) + '</div>';
+    /* scelte che valgono per tutti i tiri */
     h += '<div class="ss-dn-opz">';
     if(!npc){
-      h += '<div class="ss-dn-g"><small>Elemento</small>' + b("el:1", "Opposto +25%", o.el === 1) + b("el:0", "Neutro", o.el === 0) + b("el:-1", "Stesso −25%", o.el === -1) + '</div>';
+      h += '<span class="ss-dn-g"><small>Elemento</small>' + b("el:1", "Opposto +25%", o.el === 1) + b("el:0", "Neutro", o.el === 0) + b("el:-1", "Stesso −25%", o.el === -1) + '</span>';
       var cond = E.fre ? [] : D.celle.filter(function(c){ return !c.tipo; });
-      if(cond.length) h += '<div class="ss-dn-g"><small>Il Behemoth è…</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</div>';
-      h += '<div class="ss-dn-g">' + (D.A.tipi.indexOf("sto") >= 0 ? b("testa", "Sulla testa", o.testa) : "") + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</div>';
-      if((ABIL[D.arma] || []).some(function(x){ return x.quad; })) h += '<div class="ss-dn-g"><small>Rincorsa</small>' + [1, 2, 3, 4, 5, 6].map(function(n){ return b("quad:" + n, String(n), (o.quad || 6) === n); }).join("") + '</div>';
-    } else h += '<div class="ss-dn-g">' + b("crit", "💥 Critico", o.crit) + '</div>';
+      if(cond.length) h += '<span class="ss-dn-g"><small>Il Behemoth è…</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</span>';
+      h += '<span class="ss-dn-g">' + (D.A.tipi.indexOf("sto") >= 0 || AB.some(function(x){ return x.tipo === "sto"; }) ? b("testa", "Sulla testa", o.testa) : "") + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
+    } else h += '<span class="ss-dn-g">' + b("crit", "💥 Critico", o.crit) + '</span>';
     var cel = npc || E.fre ? [] : D.celle.filter(function(c){ return c.tipo; });
-    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + " · FOR " + segno(E.bFOR) + (npc ? "" : " · DES " + segno(E.bDES)) + (npc ? " · celle spente contro NPC" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p>';
-    h += '</div><div class="ss-dn-tiri">';
-    if(npc){
-      h += b("princ", "🎲 " + esc(D.arma), false) + b("sup", "🎲 " + esc(D.sup.n) + " · " + D.sup.colpi + "D" + D.sup.f, false);
-      h += (ABIL[D.arma] || []).filter(function(x){ return !x.nodmg; }).map(function(x){ return b("ab:" + x.id, "✨ " + esc(x.n), false, ' title="' + esc(x.nota || "") + '"'); }).join("");
-    } else {
-      h += D.A.tipi.map(function(t){ return b("t:" + t, "🎲 " + TIPI[t].n, false); }).join("");
-      h += (ABIL[D.arma] || []).map(function(x){ return x.nodmg ? '<span class="ss-dn-b no" title="' + esc(x.nota || "") + '">✨ ' + esc(x.n) + ' · niente danni</span>' : b("ab:" + x.id, "✨ " + esc(x.n), false, ' title="' + esc(x.nota || "") + '"'); }).join("");
-    }
-    h += '</div></div>';
+    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + " · FOR " + segno(E.bFOR) + (npc ? "" : " · DES " + segno(E.bDES)) + (npc ? " · contro NPC le celle non contano" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
+    h += '<div class="sc-wch">Cariche: ' + esc(W.ch) + '</div>';
+    if(W.bm) h += '<div class="sc-wsp bm"><div class="ss-dn-tx"><b>Mossa bonus</b>' + (W.bm.d ? '<div>' + riga(W.bm.d) + '</div>' : "") + (W.bm.r || []).map(function(r){ return '<div><i>' + riga(r[0]) + ':</i> ' + riga(r[1]) + '</div>'; }).join("") + '</div></div>';
+    /* le abilità: testo a sinistra, tiri di lato */
+    W.sp.forEach(function(sp){
+      var mie = AB.filter(function(x){ return x.n.indexOf(sp.n) === 0; }), usati = [];
+      var righe = (sp.d ? '<div>' + riga(sp.d) + '</div>' : "") + (sp.r || []).map(function(r){
+        var k = String(r[0]).toLowerCase(), x = mie.filter(function(y){ return /vicino/.test(k) ? /da vicino/.test(y.n) : /lontano/.test(k) ? /da lontano/.test(y.n) : false; })[0];
+        if(x) usati.push(x.id);
+        return '<div class="ss-dn-r"><span><i>' + riga(r[0]) + ':</i> ' + riga(r[1]) + '</span>' + (x ? tiro(x, r[0]) : "") + '</div>';
+      }).join("");
+      var resto = mie.filter(function(x){ return usati.indexOf(x.id) < 0; });
+      var lato = resto.map(function(x){ return tiro(x, x.n.indexOf(" · ") > 0 ? x.n.split(" · ")[1] : "Tira"); }).join("");
+      if(resto.some(function(x){ return x.quad; })) lato += '<span class="ss-dn-q"><small>Quadretti di rincorsa</small>' + [1, 2, 3, 4, 5, 6].map(function(n){ return b("quad:" + n, String(n), (o.quad || 6) === n); }).join("") + '</span>';
+      h += '<div class="sc-wsp"><div class="ss-dn-tx"><b>' + esc(sp.n) + (sp.tp ? " · " + esc(sp.tp) : "") + '</b>' + righe + '</div>' + (lato ? '<div class="ss-dn-lato">' + lato + '</div>' : "") + '</div>';
+    });
+    h += '</div>';
     if(box._h !== h){ box._h = h; box.innerHTML = h; }
   }
   window.wpnRender = function(){
@@ -556,6 +573,9 @@
     var t = document.getElementById("sc-tabs");
     if(on && t && box.previousElementSibling !== t) t.insertAdjacentElement("afterend", box);
     box.hidden = !on;
+    /* in cima alla vista Master: contro chi si combatte (sceglierlo accende lo scontro) */
+    if(on && !box.querySelector(".ss-m-lotta")){ var lb = document.createElement("div"); lb.className = "ss-m-lotta"; box.insertBefore(lb, box.firstChild); }
+    if(on && typeof window.grLottaBar === "function") window.grLottaBar(box.querySelector(".ss-m-lotta"));
     if(on) box.querySelectorAll("#m-plancia, #m-npcgen").forEach(function(sec){ sec.classList.add("open"); var h = sec.querySelector(".msec-head"); if(h) h.setAttribute("aria-expanded", "true"); });
     document.documentElement.classList.toggle("ss-master-on", on);
     try { sessionStorage.setItem("tcj-ss-master", on ? "1" : "0"); } catch(e){}

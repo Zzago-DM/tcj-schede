@@ -475,3 +475,32 @@ html.ss-master-on #pa-gate,html.ss-master-on #pa-body,html.ss-master-on .ss-lott
 /* barra dell'iniziativa in alto: la barra degli strumenti (che resta attaccata in alto) scende sotto di lei */
 html[data-gi-pos=alto] .ss-tools{top:126px}
 @media(max-width:760px){html[data-gi-pos=alto] .ss-tools,html[data-gi-pos=sx] .ss-tools,html[data-gi-pos=dx] .ss-tools{top:122px}}
+/* Abilità Arma (5/12, rifatto): il testo delle abilità resta e accanto a ogni abilità c'è il suo tiro */
+#scheda .sc-winfo .ss-dn{display:block}
+#scheda .ss-dn-base{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.55rem 0 .5rem}
+#scheda .ss-dn-l{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--text2);margin-right:.2rem}
+#scheda .ss-dn-opz{display:flex;flex-wrap:wrap;gap:.2rem 1rem;padding:.5rem .6rem;margin:0 0 .5rem;border:1px dashed rgba(201,168,76,.18);border-radius:8px}
+#scheda .ss-dn-opz .ss-dn-g{margin:0}
+#scheda .ss-dn-opz .ss-dn-g small{width:auto;margin-right:.2rem}
+#scheda .ss-dn-opz .ss-dn-v{width:100%;margin:.1rem 0 0}
+#scheda .sc-winfo .sc-wsp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem .8rem;align-items:start}
+#scheda .ss-dn-tx{min-width:0}
+#scheda .ss-dn-r{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
+#scheda .ss-dn-r>span{min-width:0}
+#scheda .ss-dn-r .ss-dn-b,#scheda .ss-dn-lato .ss-dn-b{flex:0 0 auto;white-space:nowrap;color:var(--text);border-color:rgba(var(--gold-rgb),.45)}
+#scheda .ss-dn-lato{display:flex;flex-direction:column;gap:.3rem;align-items:stretch;min-width:120px}
+#scheda .ss-dn-q{display:flex;flex-wrap:wrap;gap:.2rem;max-width:150px}
+#scheda .ss-dn-q small{width:100%;font-size:.64rem;color:var(--text2)}
+#scheda .ss-dn-q .ss-dn-b{padding:.2rem .45rem}
+#scheda .ss-dn-no{font-size:.7rem;color:var(--text2);opacity:.7;font-style:italic;white-space:nowrap}
+#scheda .ss-dn.npc .ss-dn-b{border-color:rgba(110,160,250,.45)}
+@media(max-width:760px){#scheda .sc-winfo .sc-wsp{grid-template-columns:1fr}#scheda .ss-dn-lato{flex-direction:row;flex-wrap:wrap}}
+.ss-master .ss-m-lotta{display:flex;justify-content:center;margin:0 0 1rem;padding:.6rem;border:1px solid rgba(200,56,56,.3);border-radius:10px;background:rgba(0,0,0,.2)}
+/* diario: togliere righe, tiri o tutto */
+.ss-dg-fondo{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.ss-dg-fondo .ss-dg-nuova{margin:0}
+.ss-dg-via{padding:.35rem .7rem;border-radius:8px;border:1px solid rgba(220,100,80,.35);background:rgba(200,70,40,.08);color:#e8b0a2;font-size:.78rem;cursor:pointer}
+.ss-dg-lista li{position:relative}
+.ss-dg-x{margin-left:auto;flex:0 0 auto;width:22px;height:22px;border-radius:5px;border:0;background:none;color:var(--text2);opacity:.35;cursor:pointer;font-size:.7rem}
+.ss-dg-lista li:hover .ss-dg-x,.ss-dg-x:focus{opacity:1;color:#e8b0a2}
+@media(hover:none){.ss-dg-x{opacity:.6}}

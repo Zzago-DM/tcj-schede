@@ -246,7 +246,8 @@
     c.innerHTML = '<span class="sc-lbl">Diario della serata <small class="gr-lblsm">· tiri, vita persa e recuperata, appunti · solo su questo dispositivo</small></span>'
       + '<div class="ss-dg-filtri" role="group" aria-label="Cosa mostrare"><button type="button" data-f="" aria-pressed="true">Tutto</button><button type="button" data-f="tiro" aria-pressed="false">🎲 Tiri</button><button type="button" data-f="pv" aria-pressed="false">❤ Vita</button><button type="button" data-f="nota" aria-pressed="false">✎ Appunti</button></div>'
       + '<div class="ss-dg-scrivi"><input type="text" maxlength="300" placeholder="Scrivi un appunto: un nome, un indizio, cosa è successo…" aria-label="Nuovo appunto"><button type="button" class="ss-dg-ok">Aggiungi</button></div>'
-      + '<ol class="ss-dg-lista"></ol><button type="button" class="ss-dg-nuova">🌙 Inizia una nuova serata</button>';
+      + '<ol class="ss-dg-lista"></ol><div class="ss-dg-fondo"><button type="button" class="ss-dg-nuova">🌙 Inizia una nuova serata</button>'
+      + '<button type="button" class="ss-dg-via" data-via="tiro">🗑 Togli i tiri</button><button type="button" class="ss-dg-via" data-via="">🗑 Svuota il diario</button></div>';
     var st = card("stivag"); w.insertBefore(c, st || null);
     var inp = c.querySelector(".ss-dg-scrivi input");
     function aggiungi(){ var v = inp.value.trim(); if(!v) return; nota("nota", v); inp.value = ""; suono("paper"); }
@@ -254,6 +255,17 @@
     inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); aggiungi(); } });
     c.querySelector(".ss-dg-filtri").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return;
       c.setAttribute("data-filtro", b.getAttribute("data-f")); c.querySelectorAll(".ss-dg-filtri button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); disegnaDiario(); });
+    /* cancellare: una riga con ✕, solo i tiri, o tutto il diario */
+    c.addEventListener("click", function(e){
+      var x = e.target.closest(".ss-dg-x");
+      if(x){ var t = +x.getAttribute("data-t"); scrivi(chiaveD(), diario().filter(function(v){ return v.t !== t; })); suono("swish"); disegnaDiario(); return; }
+      var v = e.target.closest(".ss-dg-via"); if(!v) return;
+      var solo = v.getAttribute("data-via"), n = diario().filter(function(y){ return !solo || y.k === solo; }).length;
+      if(!n) return;
+      var vai = function(){ scrivi(chiaveD(), solo ? diario().filter(function(y){ return y.k !== solo; }) : []); suono("swish"); disegnaDiario(); };
+      if(typeof tcjConferma === "function") tcjConferma({ titolo: solo ? "Togliere tutti i tiri?" : "Svuotare il diario?", testo: (solo ? "Spariscono i " + n + " tiri del diario; vita e appunti restano." : "Spariscono tutte le " + n + " righe del diario: tiri, vita e appunti.") + " Solo su questo dispositivo, e non si possono recuperare.", si: "Sì, cancella", attesa: 0 }).then(function(ok){ if(ok) vai(); });
+      else if(confirm("Cancellare?")) vai();
+    });
     c.querySelector(".ss-dg-nuova").addEventListener("click", function(){
       var vai = function(){ nota("serata", "Inizia una nuova serata"); };
       if(typeof tcjConferma === "function") tcjConferma({ titolo: "Nuova serata?", testo: "Le voci di prima restano nel diario, sotto la loro data.", si: "Sì, inizia", attesa: 0 }).then(function(ok){ if(ok) vai(); });
@@ -266,7 +278,7 @@
     var f = c.getAttribute("data-filtro") || "", a = diario().filter(function(x){ return !f || x.k === f; }).slice().reverse(), h = "", g = "";
     a.slice(0, 120).forEach(function(x){
       var gg = giorno(x.t); if(gg !== g){ g = gg; h += '<li class="ss-dg-g">' + esc(gg) + '</li>'; }
-      h += '<li class="ss-dg-' + x.k + '"><time>' + ora(x.t) + '</time><span aria-hidden="true">' + (ICONE[x.k] || "•") + '</span><span>' + esc(x.x) + '</span></li>';
+      h += '<li class="ss-dg-' + x.k + '"><time>' + ora(x.t) + '</time><span aria-hidden="true">' + (ICONE[x.k] || "•") + '</span><span>' + esc(x.x) + '</span><button type="button" class="ss-dg-x" data-t="' + x.t + '" title="Togli questa riga" aria-label="Togli questa riga">✕</button></li>';
     });
     var l = c.querySelector(".ss-dg-lista"); if(l) l.innerHTML = h || '<li class="ss-dg-vuoto">Ancora niente. I tiri e i cambi di vita si scrivono da soli.</li>';
   }
