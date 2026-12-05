@@ -53,9 +53,9 @@ via(r'<button class="master-btn" id="mbtn"[^>]*>[^<]*</button>')
 # menu in alto: niente sezioni del mondo, solo il ritorno al sito
 s = re.sub(r'<ul class="nav-links">.*?</ul>', '<ul class="nav-links"><li><a href="index.html">← Torna al sito completo</a></li></ul>', s, count=1, flags=re.S)
 s = s.replace('<a href="#hero" class="nav-logo">', '<a href="index.html" class="nav-logo">', 1)
-# i file del sito della campagna: si prendono da lì (senza etichette ?v=, così arriva sempre l'ultima versione)
-s = re.sub(r'((?:src|href)="(?:js|css|dati|sezioni|media)/[^"?]+)\?v=[0-9a-f]+"', r'\1"', s)
-s = re.sub(r"((?:js|css|dati|sezioni|media)/[A-Za-z0-9_./-]+)\?v=[0-9a-f]+", r"\1", s)
+# i file del sito della campagna: si prendono da lì
+# le etichette ?v= dei file del sito completo restano: così, quando cambia un file, il browser scarica subito quello nuovo
+# (senza, il sito della scheda poteva tenere per qualche minuto le versioni vecchie). Va rigenerato dopo ogni modifica al sito completo.
 # il controllo «c'è una versione nuova del sito» riguarda la pagina principale: qui non serve
 s = re.sub(r'var TCJ_VERSIONE="[^"]*";', 'var TCJ_VERSIONE="";', s, count=1)
 s = s.replace("<head>\n", '<head>\n<base href="https://zzago-dm.github.io/careless-journey/">\n', 1)
