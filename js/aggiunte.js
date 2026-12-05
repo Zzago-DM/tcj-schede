@@ -401,7 +401,7 @@
     }).filter(Boolean);
     var st = (typeof window.grStatiDi === "function" ? window.grStatiDi(pgK()) : []).filter(function(id){ return STATI_ATT[id]; });
     var a2 = String((($("sc-arma2t") || {}).value) || "").toLowerCase() === "arco";
-    var sup = a2 ? { n: "Arco aetherico", colpi: 1, f: lvl >= 20 ? 20 : lvl >= 15 ? 12 : lvl >= 10 ? 10 : lvl >= 5 ? 8 : 6 }
+    var sup = a2 ? { n: "Arco aetherico", colpi: 1, dadi: 2, f: lvl >= 20 ? 12 : lvl >= 15 ? 10 : lvl >= 10 ? 8 : lvl >= 5 ? 6 : 4 }   /* dal 5/12: 2 dadi, 3 token */
                  : { n: "Pistola aetherica", colpi: lvl >= 20 ? 5 : lvl >= 15 ? 4 : lvl >= 10 ? 3 : lvl >= 5 ? 2 : 1, f: 4 };
     return { arma: arma, A: ARMI[arma], lvl: lvl, n: n, FOR: FOR, DES: DES, DESb: DESb, celle: celle, st: st, sup: sup };
   }
@@ -431,9 +431,17 @@
     if(mod === "b" && !effetti(D, o).fre && D.st.indexOf("frenesia") >= 0 && D.celle.length) righe.push("🚫 In Frenesia le celle non funzionano");
     if(x.sup){
       var W = D.sup, somma = 0, dd = [];
-      for(var j = 0; j < W.colpi; j++){ var v = d(W.f), c = o.crit || v === W.f; if(c) crit = true; dd.push(c ? W.f + "!" : v); somma += c ? W.f : v; }
-      formula = W.colpi + "d" + W.f; riga = dd.join(" + ");
-      righe.push(W.n + " · " + W.colpi + (W.colpi > 1 ? " colpi" : " colpo") + ": [" + dd.join(", ") + "]" + (W.colpi > 1 ? " · se un colpo va a vuoto togli i suoi danni" : ""));
+      if(W.dadi === 2){   /* freccia: 2 dadi; un dado al massimo = critico, tutti e due al massimo */
+        var a1 = d(W.f), a2 = d(W.f); crit = o.crit || a1 === W.f || a2 === W.f; somma = crit ? 2 * W.f : a1 + a2;
+        formula = "2d" + W.f; riga = a1 + " + " + a2;
+        righe.push(W.n + " · 1 freccia: 2D" + W.f + " [" + a1 + ", " + a2 + "]" + (crit ? " → CRITICO " : " = ") + somma);
+        righe.push("🔸 Freccia elementale: 3 token (nessuno se il bersaglio è a meno di 5 quadretti)");
+      } else {
+        for(var j = 0; j < W.colpi; j++){ var v = d(W.f), c = o.crit || v === W.f; if(c) crit = true; dd.push(c ? W.f + "!" : v); somma += c ? W.f : v; }
+        formula = W.colpi + "d" + W.f; riga = dd.join(" + ");
+        righe.push(W.n + " · " + W.colpi + (W.colpi > 1 ? " colpi" : " colpo") + ": [" + dd.join(", ") + "]" + (W.colpi > 1 ? " · se un colpo va a vuoto togli i suoi danni" : ""));
+        righe.push("🔸 Proiettile elementale: 1 token per raffica");
+      }
       tot = somma;
     } else {
       var L = lancia(D.n, A.f); formula = D.n + "d" + A.f; riga = L.join(" + ");
@@ -459,7 +467,7 @@
         if(AB && AB.vicine) righe.push("🔗 3 parti vicine, tutte diverse: " + Math.max(0, tot - 4) + " ciascuna");
       }
       if(AB) righe.unshift("✨ Abilità: costa 3 cariche");
-      else { var mx = o.crit ? A.f : Math.max.apply(null, L), car = mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; righe.push("⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") : "nessuna carica")); }
+      else if(mod !== "p"){ var mx = o.crit ? A.f : Math.max.apply(null, L), car = mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; righe.push("⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") : "nessuna carica")); }   /* le cariche solo contro i Behemoth */
     }
     var testa = (mod === "p" ? "🗡 contro umanoidi · sempre mirato" : lotta() === "beh" ? "🐉 contro un Behemoth" : "🐉 regole contro i Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
     righe.unshift(testa);
@@ -505,7 +513,7 @@
     var BC = bonusColpo(D, o, tipoSc, npc);
     h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
       + b("colpo:" + tipoSc, "🎯 Per colpire · 1D20 " + BC.st + " " + segno(BC.b) + (BC.sv ? " (svantaggio)" : ""), false, ' title="' + (npc ? "CD 13" : "CD = 5 + bonus DES del Behemoth") + '"')
-      + (npc ? b("princ", "🎲 Attacca · colpo mirato", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + D.sup.colpi + "D" + D.sup.f, false)
+      + (npc ? b("princ", "🎲 Attacca · colpo mirato", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + (D.sup.dadi || D.sup.colpi) + "D" + D.sup.f, false)
              : b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false)) + '</div>';
     /* che tipo di attacco: l'arma può fare tutti e tre i tipi; con lo stordente compare «sulla testa», come nel bot */
     if(npc) h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + b("tipo:mir", "Mirato <i>(DES)</i>", true, " disabled") + '<span class="ss-dn-no">contro umanoidi l\'attacco è sempre mirato</span></div>';
