@@ -470,6 +470,8 @@
     }
     var testa = (mod === "p" ? "🗡 contro umanoidi" : lotta() === "beh" ? "🐉 contro un Behemoth" : "🐉 regole contro i Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
     righe.unshift(testa);
+    var bott = !!o.crit;   /* critico forzato col pulsante: va segnato ovunque */
+    if(bott){ righe.splice(1, 0, "⚠ Critico col pulsante"); nome += " ⚠ critico col pulsante"; }
     if(o.crit){ o.crit = false; disegna(); }
     if(typeof window.ssMostraTiro === "function")
       window.ssMostraTiro(nome, formula, riga, tot, '<div class="ss-es-dn">' + righe.map(function(r){ return "<div>" + esc(r) + "</div>"; }).join("") + "</div>", crit ? "su" : "", righe.join("\n"), nome + ": " + tot + " danni (" + formula + ")");
