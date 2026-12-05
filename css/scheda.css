@@ -512,3 +512,46 @@ html[data-gi-pos=alto] .ss-tools{top:126px}
 #scheda .ss-dn-base .ss-dn-b{font-size:.86rem;padding:.4rem .8rem;color:var(--text);border-color:rgba(var(--gold-rgb),.55)}
 #scheda .ss-dn-base [data-a^="colpo:"]{border-color:rgba(126,200,227,.5)!important}
 .ko-ov{top:132px}
+
+/* ===== 🪵 Aspetto «tavolo da gioco» del sito della scheda =====
+   Sfondo: un tavolo di legno scuro con venature, illuminato da una lampada calda al centro.
+   Riquadri: cartoncini e plance appoggiati sul tavolo (carta spessa, angoli morbidi, ombra sotto).
+   Solo CSS e un piccolo disegno SVG come grana della carta: nessuna immagine da scaricare. */
+:root{
+  --tv-legno1:#1d140c; --tv-legno2:#2a1c10; --tv-legno3:#140d07;
+  --tv-carta:#231b12; --tv-carta2:#1b140d;
+  --tv-grana:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .75 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* il tavolo */
+html:root,html:root body{background-color:var(--tv-legno3)!important}
+html:root body{background-image:
+    radial-gradient(ellipse 70% 55% at 50% 38%,rgba(255,190,110,.13),rgba(255,170,80,.05) 45%,transparent 75%),
+    radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%),
+    repeating-linear-gradient(91deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 22px,rgba(0,0,0,.16) 23px,rgba(0,0,0,0) 26px,rgba(0,0,0,0) 61px,rgba(255,200,140,.035) 62px,rgba(0,0,0,0) 64px),
+    repeating-linear-gradient(89.3deg,rgba(255,210,150,.025) 0,rgba(0,0,0,.05) 7px,rgba(255,210,150,.02) 13px,rgba(0,0,0,.06) 19px),
+    linear-gradient(180deg,var(--tv-legno2),var(--tv-legno1) 40%,var(--tv-legno3))!important;
+  background-attachment:fixed!important}
+/* le sezioni non coprono più il tavolo */
+html:root body section,html:root body section#scheda#scheda,html:root body section#gruppo#gruppo{background:transparent!important;background-image:none!important}
+/* il riquadro del Gruppo diventa un tappetino da gioco, con il bordo cucito */
+html:root body section#gruppo#gruppo .si{background-color:rgba(20,14,9,.72)!important;background-image:var(--tv-grana)!important;border:1px solid rgba(255,214,150,.12)!important;border-radius:14px;
+  box-shadow:0 0 0 6px rgba(20,14,9,.55),0 0 0 7px rgba(255,214,150,.08),0 14px 30px rgba(0,0,0,.5)!important;outline:1px dashed rgba(255,214,150,.13);outline-offset:-8px}
+/* i riquadri: cartoncini appoggiati */
+#scheda .sc-card,#scheda .pa-id,#gruppo .gr-card,#gruppo .gc-cassa,#gruppo .gr-ini,#gruppo .gr-turnbar,.ss-master .pl-card,.ss-master .npc-card,.ss-master .sc-card{
+  background-color:var(--tv-carta)!important;
+  background-image:var(--tv-grana),linear-gradient(160deg,rgba(255,235,200,.05),transparent 40%,rgba(0,0,0,.18))!important;
+  border:1px solid rgba(255,214,150,.1)!important;
+  border-radius:10px!important;
+  box-shadow:0 1px 0 rgba(255,230,190,.06) inset,0 8px 18px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.4)!important}
+/* il bordo colorato dell'elemento del personaggio resta, sottile, in cima al cartoncino */
+#scheda .sc-card{border-top:2px solid rgba(var(--gold-rgb),.45)!important}
+/* campi da scrivere: incassati nel cartoncino */
+#scheda .sc-in,#scheda input.sc-in,#scheda textarea.sc-in,#scheda select{background:rgba(10,7,4,.55)!important;border-color:rgba(255,214,150,.12)!important;border-radius:6px}
+/* linguette dei personaggi e strumenti: segnalini di legno chiaro */
+#sc-tabs .sc-tab,.ss-tools button{border-radius:8px!important;background:linear-gradient(180deg,rgba(255,220,170,.08),rgba(0,0,0,.15))!important;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+#sc-tabs .sc-tab.active{box-shadow:0 0 0 1px rgba(var(--gold-rgb),.6),0 4px 12px rgba(0,0,0,.5),0 0 14px rgba(var(--gold-rgb),.25)}
+/* telefono: niente sfondo fisso (pesa sui telefoni), il resto uguale */
+@media(max-width:760px){html:root body{background-attachment:scroll!important}}
+/* dentro i cartoncini: niente fondi blu/freddi del tema, ma toni caldi (i colori dell'elemento restano sui bordi e sui titoli) */
+html:root body section#scheda#scheda,html:root body section#scheda#scheda[data-el],html:root body section#gruppo#gruppo{--bg:#110b06;--bg2:#17100a;--bg3:#1c140d;--ss-card:#231b12;--ss-bg:transparent}
+html:root body #scheda .sc-card input,html:root body #scheda .sc-card textarea,html:root body #scheda .sc-card select{background-color:rgba(10,7,4,.6)!important;border-color:rgba(255,214,150,.13)!important}

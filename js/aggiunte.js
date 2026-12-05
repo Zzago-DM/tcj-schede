@@ -441,12 +441,13 @@
       var dadi = crit ? L.length * A.f : L.reduce(function(a, v){ return a + v; }, 0);
       var tipo = AB ? AB.tipo : x.tipo;
       if(AB && AB.solo){ righe.push(D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO" : "") + " · solo i dadi dell'arma"); tot = dadi; }
-      else if(mod === "p"){
+      else if(false){
         /* contro umanoidi l'attacco è sempre mirato: dadi + DES, senza il modificatore dell'arma, niente celle né elemento */
         var bD = bonus(D.DESb) + (E.bDES - bonus(D.DES)), base = dadi + bD;
         righe.push("Mirato: " + D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO " + dadi : " = " + dadi) + " · DES " + segno(bD) + " = " + base);
         tot = base;
       } else {
+        if(mod === "p") tipo = "mir";   /* contro umanoidi: come contro un Behemoth, ma sempre mirato (5/12) */
         var T = TIPI[tipo], bon = T.st === "FOR" ? E.bFOR : E.bDES, base2 = dadi + bon;
         var P = percentuali(D, o, tipo, AB ? AB.pot : false), parz = perEccesso(base2 * (1 + P.tot / 100));
         var quad = AB && AB.quad ? Math.min(6, o.quad || 6) : 0;
@@ -460,7 +461,7 @@
       if(AB) righe.unshift("✨ Abilità: costa 3 cariche");
       else { var mx = o.crit ? A.f : Math.max.apply(null, L), car = mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; righe.push("⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") : "nessuna carica")); }
     }
-    var testa = (mod === "p" ? "🗡 contro NPC" : lotta() === "beh" ? "🐉 contro un Behemoth" : "🐉 regole contro i Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
+    var testa = (mod === "p" ? "🗡 contro umanoidi · sempre mirato" : lotta() === "beh" ? "🐉 contro un Behemoth" : "🐉 regole contro i Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
     righe.unshift(testa);
     if(o.crit){ o.crit = false; disegna(); }
     if(typeof window.ssMostraTiro === "function")
@@ -471,7 +472,7 @@
      CD = 5 + bonus DES del mostro; contro NPC e Slayer 1D20 + bonus DES SENZA il modificatore dell'arma, CD 13 (Manuale, «Tiri fondamentali»). */
   function bonusColpo(D, o, tipo, npc){
     var E = effetti(D, o), dD = E.bDES - bonus(D.DES);   /* gli stati che tolgono DES */
-    if(npc) return { b: bonus(D.DESb) + dD, st: "DES", sv: D.st.indexOf("sovraesposto") >= 0 };
+    if(npc) tipo = "mir";   /* contro umanoidi: sempre mirato, con il modificatore dell'arma (5/12) */
     var c = TIPI[tipo].c; return { b: c === "FOR" ? E.bFOR : E.bDES, st: c, sv: c === "DES" && D.st.indexOf("sovraesposto") >= 0 };
   }
   function colpire(tipo){
@@ -479,7 +480,7 @@
     var o = opz(), npc = lotta() === "npc", B = bonusColpo(D, o, tipo, npc);
     var a = d(20), b2 = B.sv ? d(20) : null, nat = b2 == null ? a : Math.min(a, b2), tot = nat + B.b;
     var nome = "Per colpire" + (npc ? "" : " · colpo " + TIPI[tipo].n.toLowerCase());
-    var righe = [npc ? "🗡 contro NPC o Slayer: CD 13 · 1D20 + DES (senza il modificatore dell'arma)" : "🐉 contro un Behemoth: CD = 5 + bonus DES del mostro (sulla Plancia)",
+    var righe = [npc ? "🗡 contro umanoidi: CD 13 · colpo mirato, 1D20 + DES" : "🐉 contro un Behemoth: CD = 5 + bonus DES del mostro (sulla Plancia)",
       "1D20 [" + a + (b2 != null ? ", " + b2 + "] svantaggio (sovraesposto) → " + nat : "]") + " " + B.st + " " + segno(B.b) + " = " + tot];
     if(nat === 20) righe.push("✨ 20 naturale"); if(nat === 1) righe.push("💀 1 naturale");
     if(typeof window.ssMostraTiro === "function")
@@ -512,14 +513,14 @@
       + (tipoSc === "sto" ? b("testa", "🎯 Sulla testa · stordimento +50%", o.testa) : "") + '</div>';
     /* scelte che valgono per tutti i tiri */
     h += '<div class="ss-dn-opz">';
-    if(!npc){
+    if(true){
       h += '<span class="ss-dn-g"><small>Elemento</small>' + b("el:1", "Opposto +25%", o.el === 1) + b("el:0", "Neutro", o.el === 0) + b("el:-1", "Stesso −25%", o.el === -1) + '</span>';
       var cond = E.fre ? [] : D.celle.filter(function(c){ return !c.tipo; });
-      if(cond.length) h += '<span class="ss-dn-g"><small>Il Behemoth è…</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</span>';
+      if(cond.length) h += '<span class="ss-dn-g"><small>' + (npc ? "Il bersaglio è…" : "Il Behemoth è…") + '</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</span>';
       h += '<span class="ss-dn-g">' + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
     } else h += '<span class="ss-dn-g">' + b("crit", "💥 Critico", o.crit) + '</span>';
-    var cel = npc || E.fre ? [] : D.celle.filter(function(c){ return c.tipo; });
-    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + (npc ? " · DES " + segno(bonus(D.DESb) + (E.bDES - bonus(D.DES))) + " (senza il modificatore dell'arma)" : " · FOR " + segno(E.bFOR) + " · DES " + segno(E.bDES)) + (npc ? " · contro NPC le celle non contano" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
+    var cel = E.fre ? [] : D.celle.filter(function(c){ return c.tipo && (!npc || c.tipo === "mir"); });
+    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + (npc ? " · DES " + segno(E.bDES) + " · sempre mirato" : " · FOR " + segno(E.bFOR) + " · DES " + segno(E.bDES)) + (E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
     h += '<div class="sc-wch">Cariche: ' + esc(W.ch) + '</div>';
     if(W.bm) h += '<div class="sc-wsp bm"><div class="ss-dn-tx"><b>Mossa bonus</b>' + (W.bm.d ? '<div>' + riga(W.bm.d) + '</div>' : "") + (W.bm.r || []).map(function(r){ return '<div><i>' + riga(r[0]) + ':</i> ' + riga(r[1]) + '</div>'; }).join("") + '</div></div>';
     /* le abilità: testo a sinistra, tiri di lato */
