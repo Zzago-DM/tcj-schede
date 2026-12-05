@@ -302,3 +302,231 @@
   document.addEventListener("ss-grande", function(){ setTimeout(function(){ luceArma(true); }, 400); });
   new MutationObserver(function(m){ if(m.some(function(x){ return [].some.call(x.addedNodes, function(n){ return n.tagName === "IFRAME" || (n.querySelector && n.querySelector("iframe")); }); })) setTimeout(function(){ luceArma(true); }, 600); }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* ================= ⚔ Danni dell'arma: tiri al posto del testo (5/12) =================
+   Il riquadro «Abilità Arma» non mostra più testo: solo i tiri dei danni, con le stesse regole del bot
+   (/attbeh contro i Behemoth, /attply contro NPC). Tengono conto di livello, FOR/DES, celle equipaggiate e stati.
+   Il tipo di combattimento lo sceglie il Master (Behemoth o NPC): se non c'è, valgono le regole contro i Behemoth. */
+(function(){
+  "use strict";
+  const ARMI = {
+    "Spada":           { f: 6, c: [4, 6],  cat: "Bilanciata", des: 1,  tipi: ["mir"] },
+    "Lancia":          { f: 6, c: [4, 6],  cat: "Bilanciata", des: 1,  tipi: ["lac"] },
+    "Martello":        { f: 8, c: [6, 8],  cat: "Pesante",    des: -1, tipi: ["sto"] },
+    "Ascia":           { f: 8, c: [6, 8],  cat: "Pesante",    des: -1, tipi: ["sto", "lac"] },
+    "Pugni Aetherici": { f: 4, c: [3, 99], cat: "Leggera",    des: 2,  tipi: ["mir", "sto"] },
+    "Lame a Catena":   { f: 4, c: [3, 99], cat: "Leggera",    des: 2,  tipi: ["lac", "mir"] }
+  };
+  /* c = caratteristica per colpire, st = caratteristica dei danni (manuale, «I tre tipi di attacco») */
+  const TIPI = { mir: { n: "Mirato", c: "DES", st: "DES" }, lac: { n: "Lacerante", c: "DES", st: "FOR" }, sto: { n: "Stordente", c: "FOR", st: "FOR" } };
+  /* abilità speciali delle armi (manuale, cap. 5). pot = colpo potenziato; nodmg = niente danni; solo = solo i dadi dell'arma;
+     quad = +1 danno per quadretto (max +6); vicine = 3 parti vicine con −4 */
+  const ABIL = {
+    "Spada": [
+      { id: "ondav", n: "Onda Lama · da vicino", tipo: "mir", pot: 1 },
+      { id: "ondal", n: "Onda Lama · da lontano", tipo: "mir", pot: 0, nota: "Colpisci anche senza essere vicino al Behemoth." },
+      { id: "parv", n: "Parata · da vicino", tipo: "mir", pot: 1, nota: "Annulli il danno appena subito e contrattacchi." },
+      { id: "parl", n: "Parata · da lontano", nodmg: 1, nota: "Ignori l'attacco a distanza, come se non ti avesse colpito." },
+      { id: "eco", n: "Eco della Forgia", solo: 1, nota: "Zona 3×3 per 3 round: se all'inizio del suo round il Behemoth è nella zona, subisce questi danni." }
+    ],
+    "Lancia": [
+      { id: "proiv", n: "Proiettile Aetherico · da vicino", tipo: "lac", pot: 1 },
+      { id: "proil", n: "Proiettile Aetherico · da lontano", tipo: "lac", pot: 0, nota: "Colpisci da qualsiasi distanza." },
+      { id: "balzv", n: "Balzo Spericolato · da vicino", nodmg: 1, nota: "Annulli il danno appena subito e ti allontani di 6 quadretti." },
+      { id: "balzl", n: "Balzo Spericolato · da lontano", tipo: "lac", pot: 1, nota: "Ti lanci sul Behemoth e non subisci il danno." },
+      { id: "carica", n: "Carica Rivalsa", tipo: "lac", pot: 1, quad: 1, nota: "Rinunci al movimento del turno." }
+    ],
+    "Martello": [
+      { id: "squarcia", n: "Squarciaterra Rovinoso", tipo: "sto", pot: 1, nota: "Da qualsiasi distanza, purché il Behemoth sia in vista." },
+      { id: "cannone", n: "Cannone Aetherico", tipo: "sto", pot: 0, nota: "Da vicino. Non usa l'attacco del turno (al massimo una volta per turno)." }
+    ],
+    "Ascia": [
+      { id: "mietitura", n: "Mietitura Aetherica", tipo: "sto", pot: 1, nota: "Poi tiro salvezza di DES (CD 13) per riprenderla al volo: se riesci, il tuo prossimo attacco fa +6 stordenti; se no, spendi l'azione bonus per recuperarla." },
+      { id: "lancio", n: "Lancio Rovinoso", tipo: "lac", pot: 1, nota: "Poi tiro salvezza di DES (CD 13) per riprenderla al volo: se riesci, il tuo prossimo attacco fa +6 laceranti; se no, spendi l'azione bonus per recuperarla." }
+    ],
+    "Pugni Aetherici": [
+      { id: "schianto", n: "Schianto Titanico", tipo: "sto", pot: 1, nota: "Da vicino." },
+      { id: "laser", n: "Laser Aetherico", tipo: "mir", pot: 1, nota: "La CD per colpire sale di 2 ogni 5 quadretti di distanza." }
+    ],
+    "Lame a Catena": [
+      { id: "schiantor", n: "Schianto Rovinoso", tipo: "mir", pot: 1, vicine: 1, nota: "A distanza di un movimento, sulla parte che scegli." },
+      { id: "slancio", n: "Slancio Rovinoso", tipo: "lac", pot: 1, nota: "A distanza di un movimento; poi finisci sul lato opposto del mostro." }
+    ]
+  };
+  const CELLE = [
+    { n: "Re del Knockout",     p: [50, 100], quando: "contro un Behemoth stordito" },
+    { n: "Cacciatore di Aether", p: [50, 100], quando: "contro un Behemoth aethercaricato" },
+    { n: "Cacciatore Furioso",  p: [50, 100], quando: "contro un Behemoth infuriato" },
+    { n: "Tempesta di Lame",    p: [20, 50], tipo: "mir" },
+    { n: "Sopraffazione",       p: [20, 50], tipo: "sto" },
+    { n: "Acido",               p: [20, 50], tipo: "lac" }
+  ];
+
+  const STATI_ATT = {
+    frenesia:      { n: "💢 Frenesia", fx: "modificatore FOR +8, celle spente", FOR: 8 },
+    ghiacciato:    { n: "❄️ Ghiacciato", fx: "modificatore DES −3", DES: -3 },
+    ibernato:      { n: "❄️ Ibernato", fx: "modificatore DES −5", DES: -5 },
+    sovraesposto:  { n: "☀️ Sovraesposto", fx: "svantaggio ai tiri di DES", svDES: true },
+    elettrificato: { n: "⚡ Elettrificato", fx: "niente azioni bonus", noBonus: true },
+    fulminato:     { n: "⚡ Fulminato", fx: "niente azioni bonus", noBonus: true },
+    stordito:      { n: "💫 Stordito", fx: "al primo turno non puoi agire, al secondo non puoi muoverti", avviso: true }
+  };
+  var $ = function(i){ return document.getElementById(i); };
+  function esc(t){ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+  function segno(v){ return (v >= 0 ? "+" : "") + v; }
+  function d(n){ var a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % n); }
+  function lancia(n, f){ var L = []; for(var j = 0; j < n; j++) L.push(d(f)); return L; }
+  function intero(x){ var v = parseInt(x, 10); return isNaN(v) ? null : v; }
+  function bonus(v){ return v == null ? 0 : Math.floor((v - 10) / 2); }
+  function perEccesso(x){ return Math.ceil(x - 1e-9); }
+  function pgK(){ try { return scCur; } catch(e){ return ""; } }
+  function lotta(){ return typeof window.grLotta === "function" ? window.grLotta() : ""; }
+
+  /* scelte di chi tira: restano finché non le cambia (per personaggio) */
+  var OPZ = {};
+  function opz(){ var k = pgK(); if(!OPZ[k]){ var o = null; try { o = JSON.parse(localStorage.getItem("tcj-ss-danni-" + k) || "null"); } catch(e){} OPZ[k] = Object.assign({ el: 0, testa: false, fre: false, crit: false, cel: [], quad: 6 }, o || {}); OPZ[k].crit = false; } return OPZ[k]; }
+  function salvaOpz(){ try { var o = Object.assign({}, opz()); delete o.crit; localStorage.setItem("tcj-ss-danni-" + pgK(), JSON.stringify(o)); } catch(e){} }
+
+  function dati(){
+    var arma = ($("sc-wcat") || {}).value; if(!ARMI[arma]) return null;
+    var lvl = intero(($("sc-lvl") || {}).value) || 1;
+    var n = lvl <= 5 ? 1 : lvl <= 10 ? 2 : lvl <= 15 ? 3 : lvl <= 20 ? 4 : 6;
+    var FOR = intero(($("scv-FOR") || {}).value), DESb = intero(($("scv-DES") || {}).value);
+    var DES = DESb == null ? null : DESb + ARMI[arma].des;
+    var celle = [0, 1, 2, 3, 4, 5].map(function(i){
+      var v = String((($("sc-cella-" + i) || {}).value) || "").trim(); if(!v) return null;
+      var m = /^(.*?)\s*\+\s*([36])\s*$/.exec(v), nome = (m ? m[1] : v).toLowerCase(), lv = m ? +m[2] : 3;
+      var c = CELLE.filter(function(x){ return nome.indexOf(x.n.toLowerCase()) === 0 || x.n.toLowerCase().indexOf(nome) === 0; })[0];
+      return c ? { n: c.n, p: c.p[lv === 6 ? 1 : 0], tipo: c.tipo, quando: c.quando } : null;
+    }).filter(Boolean);
+    var st = (typeof window.grStatiDi === "function" ? window.grStatiDi(pgK()) : []).filter(function(id){ return STATI_ATT[id]; });
+    var a2 = String((($("sc-arma2t") || {}).value) || "").toLowerCase() === "arco";
+    var sup = a2 ? { n: "Arco aetherico", colpi: 1, f: lvl >= 20 ? 20 : lvl >= 15 ? 12 : lvl >= 10 ? 10 : lvl >= 5 ? 8 : 6 }
+                 : { n: "Pistola aetherica", colpi: lvl >= 20 ? 5 : lvl >= 15 ? 4 : lvl >= 10 ? 3 : lvl >= 5 ? 2 : 1, f: 4 };
+    return { arma: arma, A: ARMI[arma], lvl: lvl, n: n, FOR: FOR, DES: DES, DESb: DESb, celle: celle, st: st, sup: sup };
+  }
+  function effetti(D, o){
+    var dF = 0, dD = 0; D.st.forEach(function(id){ dF += STATI_ATT[id].FOR || 0; dD += STATI_ATT[id].DES || 0; });
+    var fre = o.fre || D.st.indexOf("frenesia") >= 0;
+    if(o.fre && D.st.indexOf("frenesia") < 0) dF += 8;
+    return { bFOR: bonus(D.FOR) + dF, bDES: bonus(D.DES) + dD, fre: fre };
+  }
+  /* le percentuali contro i Behemoth: colpo potenziato, celle (niente in Frenesia), elemento */
+  function percentuali(D, o, tipo, pot){
+    var L = [], tot = 0;
+    if(pot){ L.push("colpo potenziato +50%"); tot += 50; }
+    if(!effetti(D, o).fre) D.celle.forEach(function(c){ var on = c.tipo ? c.tipo === tipo : o.cel.indexOf(c.n) >= 0; if(on){ L.push(c.n + " +" + c.p + "%"); tot += c.p; } });
+    if(o.el === 1){ L.push("elemento opposto +25%"); tot += 25; }
+    if(o.el === -1){ L.push("stesso elemento −25%"); tot -= 25; }
+    return { L: L, tot: tot };
+  }
+
+  /* un colpo: x = { tipo, ab } oppure { sup: true }. Restituisce testo e totale */
+  function colpo(x){
+    var D = dati(); if(!D) return;
+    var o = opz(), mod = lotta() === "npc" ? "p" : "b", E = effetti(D, o), A = D.A;
+    var AB = x.ab ? (ABIL[D.arma] || []).filter(function(y){ return y.id === x.ab; })[0] : null;
+    var nome = AB ? AB.n : x.sup ? D.sup.n : (TIPI[x.tipo] ? "Colpo " + TIPI[x.tipo].n.toLowerCase() : D.arma);
+    var righe = [], tot = 0, formula = "", crit = false, riga = "";
+    if(mod === "b" && !effetti(D, o).fre && D.st.indexOf("frenesia") >= 0 && D.celle.length) righe.push("🚫 In Frenesia le celle non funzionano");
+    if(x.sup){
+      var W = D.sup, somma = 0, dd = [];
+      for(var j = 0; j < W.colpi; j++){ var v = d(W.f), c = o.crit || v === W.f; if(c) crit = true; dd.push(c ? W.f + "!" : v); somma += c ? W.f : v; }
+      formula = W.colpi + "d" + W.f; riga = dd.join(" + ");
+      righe.push(W.n + " · " + W.colpi + (W.colpi > 1 ? " colpi" : " colpo") + ": [" + dd.join(", ") + "]" + (W.colpi > 1 ? " · se un colpo va a vuoto togli i suoi danni" : ""));
+      tot = somma;
+    } else {
+      var L = lancia(D.n, A.f); formula = D.n + "d" + A.f; riga = L.join(" + ");
+      crit = o.crit || L.some(function(v){ return v === A.f; });
+      var dadi = crit ? L.length * A.f : L.reduce(function(a, v){ return a + v; }, 0);
+      var tipo = AB ? AB.tipo : x.tipo;
+      if(AB && AB.solo){ righe.push(D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO" : "") + " · solo i dadi dell'arma"); tot = dadi; }
+      else if(mod === "p"){
+        var base = dadi + E.bFOR;
+        righe.push(D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO " + dadi : " = " + dadi) + " · FOR " + segno(E.bFOR) + " = " + base);
+        tot = base;
+      } else {
+        var T = TIPI[tipo], bon = T.st === "FOR" ? E.bFOR : E.bDES, base2 = dadi + bon;
+        var P = percentuali(D, o, tipo, AB ? AB.pot : false), parz = perEccesso(base2 * (1 + P.tot / 100));
+        var quad = AB && AB.quad ? Math.min(6, o.quad || 6) : 0;
+        righe.push(T.n + (o.testa && tipo === "sto" ? " sulla testa" : "") + ": " + D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO " + dadi : " = " + dadi) + " · " + T.st + " " + segno(bon) + " = " + base2);
+        if(P.tot) righe.push("✖ " + P.L.join(", ") + " = " + segno(P.tot) + "% → " + parz);
+        if(quad) righe.push("➕ rincorsa (" + quad + " quadretti) +" + quad);
+        tot = parz + quad;
+        if(tipo === "sto" && o.testa) righe.push("🌀 Allo stordimento (testa +50%): " + (perEccesso(base2 * (1 + (P.tot + 50) / 100)) + quad));
+        if(AB && AB.vicine) righe.push("🔗 3 parti vicine, tutte diverse: " + Math.max(0, tot - 4) + " ciascuna");
+      }
+      if(AB) righe.unshift("✨ Abilità: costa 3 cariche");
+      else { var mx = o.crit ? A.f : Math.max.apply(null, L), car = mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; righe.push("⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") : "nessuna carica")); }
+    }
+    var testa = (mod === "p" ? "🗡 contro NPC" : lotta() === "beh" ? "🐉 contro un Behemoth" : "🐉 regole contro i Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
+    righe.unshift(testa);
+    if(o.crit){ o.crit = false; disegna(); }
+    if(typeof window.ssMostraTiro === "function")
+      window.ssMostraTiro(nome, formula, riga, tot, '<div class="ss-es-dn">' + righe.map(function(r){ return "<div>" + esc(r) + "</div>"; }).join("") + "</div>", crit ? "su" : "", righe.join("\n"), nome + ": " + tot + " danni (" + formula + ")");
+  }
+
+  /* il riquadro */
+  function disegna(){
+    var box = $("sc-winfo"); if(!box) return;
+    var D = dati();
+    if(!D){ var h0 = '<div class="sc-wempty">Scegli la categoria dell’arma principale per avere qui i tiri dei danni.</div>'; if(box._h !== h0){ box._h = h0; box.innerHTML = h0; } return; }
+    var o = opz(), npc = lotta() === "npc", E = effetti(D, o);
+    var b = function(a, testo, on, extra){ return '<button type="button" class="ss-dn-b' + (on ? " on" : "") + '" data-a="' + a + '"' + (extra || "") + '>' + testo + '</button>'; };
+    var h = '<div class="ss-dn' + (npc ? " npc" : "") + '">';
+    h += '<div class="ss-dn-opz">';
+    if(!npc){
+      h += '<div class="ss-dn-g"><small>Elemento</small>' + b("el:1", "Opposto +25%", o.el === 1) + b("el:0", "Neutro", o.el === 0) + b("el:-1", "Stesso −25%", o.el === -1) + '</div>';
+      var cond = E.fre ? [] : D.celle.filter(function(c){ return !c.tipo; });
+      if(cond.length) h += '<div class="ss-dn-g"><small>Il Behemoth è…</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</div>';
+      h += '<div class="ss-dn-g">' + (D.A.tipi.indexOf("sto") >= 0 ? b("testa", "Sulla testa", o.testa) : "") + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</div>';
+      if((ABIL[D.arma] || []).some(function(x){ return x.quad; })) h += '<div class="ss-dn-g"><small>Rincorsa</small>' + [1, 2, 3, 4, 5, 6].map(function(n){ return b("quad:" + n, String(n), (o.quad || 6) === n); }).join("") + '</div>';
+    } else h += '<div class="ss-dn-g">' + b("crit", "💥 Critico", o.crit) + '</div>';
+    var cel = npc || E.fre ? [] : D.celle.filter(function(c){ return c.tipo; });
+    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + " · FOR " + segno(E.bFOR) + (npc ? "" : " · DES " + segno(E.bDES)) + (npc ? " · celle spente contro NPC" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p>';
+    h += '</div><div class="ss-dn-tiri">';
+    if(npc){
+      h += b("princ", "🎲 " + esc(D.arma), false) + b("sup", "🎲 " + esc(D.sup.n) + " · " + D.sup.colpi + "D" + D.sup.f, false);
+      h += (ABIL[D.arma] || []).filter(function(x){ return !x.nodmg; }).map(function(x){ return b("ab:" + x.id, "✨ " + esc(x.n), false, ' title="' + esc(x.nota || "") + '"'); }).join("");
+    } else {
+      h += D.A.tipi.map(function(t){ return b("t:" + t, "🎲 " + TIPI[t].n, false); }).join("");
+      h += (ABIL[D.arma] || []).map(function(x){ return x.nodmg ? '<span class="ss-dn-b no" title="' + esc(x.nota || "") + '">✨ ' + esc(x.n) + ' · niente danni</span>' : b("ab:" + x.id, "✨ " + esc(x.n), false, ' title="' + esc(x.nota || "") + '"'); }).join("");
+    }
+    h += '</div></div>';
+    if(box._h !== h){ box._h = h; box.innerHTML = h; }
+  }
+  window.wpnRender = function(){
+    var sel = $("sc-wcat"); if(!sel) return;
+    if(sel.options.length < 2 && typeof WD !== "undefined"){ sel.innerHTML = '<option value="">— scegli la categoria —</option>' + WD.map(function(w){ return '<option value="' + w.n + '">' + w.n + '</option>'; }).join(""); sel.value = sel.dataset.v || ""; }
+    disegna();
+  };
+  document.addEventListener("click", function(e){
+    var x = e.target.closest && e.target.closest("#sc-winfo .ss-dn-b[data-a]"); if(!x) return;
+    e.preventDefault();
+    var a = x.getAttribute("data-a"), o = opz(), p = a.split(":"), v = a.slice(p[0].length + 1);
+    if(p[0] === "t") return colpo({ tipo: v });
+    if(p[0] === "ab") return colpo({ ab: v });
+    if(p[0] === "princ") return colpo({ tipo: "sto" });
+    if(p[0] === "sup") return colpo({ sup: true });
+    if(p[0] === "el") o.el = +v;
+    else if(p[0] === "cel"){ var i = o.cel.indexOf(v); if(i >= 0) o.cel.splice(i, 1); else o.cel.push(v); }
+    else if(p[0] === "quad") o.quad = +v;
+    else if(p[0] === "testa") o.testa = !o.testa;
+    else if(p[0] === "fre") o.fre = !o.fre;
+    else if(p[0] === "crit") o.crit = !o.crit;
+    salvaOpz(); disegna();
+  });
+  /* si aggiorna quando cambiano arma, livello, caratteristiche, celle, personaggio o tipo di combattimento */
+  document.addEventListener("change", function(e){ var t = e.target; if(t && t.id && /^(sc-wcat|sc-lvl|scv-FOR|scv-DES|sc-cella-\d|sc-arma2t)$/.test(t.id)) setTimeout(disegna, 30); }, true);
+  document.addEventListener("input", function(e){ var t = e.target; if(t && t.id && /^(sc-lvl|scv-FOR|scv-DES)$/.test(t.id)) setTimeout(disegna, 30); }, true);
+  window.addEventListener("tcj-lotta", function(){ disegna(); });
+  setInterval(function(){ if(!document.hidden && $("sc-winfo")) disegna(); barra(); }, 3000);
+  /* in modalità combattimento, sopra la scheda: «Combattimento contro 🐉 Behemoth / 🗡 NPC» (lo cambia solo il Master) */
+  function barra(){
+    var w = document.querySelector("#scheda .sc-wrap:not(.am-clone)"); if(!w || typeof window.grLottaBar !== "function") return;
+    var el = document.querySelector("#scheda .ss-lotta-barra");
+    if(!el){ el = document.createElement("div"); el.className = "ss-lotta-barra"; w.parentNode.insertBefore(el, w); }
+    window.grLottaBar(el);
+  }
+  window.addEventListener("tcj-lotta", barra);
+})();

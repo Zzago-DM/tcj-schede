@@ -432,3 +432,21 @@ section#incontri>.si>:not(.inc-win){display:none!important}
 /* 🎯 competenze: il bonus competenza accanto al titolo */
 #scheda .sc-comp-head{justify-content:flex-start!important;gap:1rem;align-items:center;flex-wrap:wrap;padding-right:5rem}
 #scheda .sc-comp-head .sc-lbl{margin:0}
+/* ⚔ danni dell'arma: opzioni a sinistra, tiri di lato */
+#scheda .sc-winfo .ss-dn{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.8fr);gap:.6rem;align-items:start}
+#scheda .ss-dn-g{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:0 0 .4rem}
+#scheda .ss-dn-g small{width:100%;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);opacity:.8}
+#scheda .ss-dn-b{padding:.28rem .55rem;border-radius:8px;border:1px solid rgba(201,168,76,.28);background:rgba(255,255,255,.03);color:var(--text2);font-size:.78rem;cursor:pointer;line-height:1.2;text-align:left}
+#scheda .ss-dn-b:hover{border-color:var(--gold);color:var(--text)}
+#scheda .ss-dn-b.on{background:rgba(201,168,76,.2);border-color:var(--gold);color:var(--gold)}
+#scheda .ss-dn-b.no{opacity:.45;cursor:default;display:block}
+#scheda .ss-dn-tiri{display:flex;flex-direction:column;gap:.3rem;border-left:1px solid rgba(201,168,76,.18);padding-left:.6rem}
+#scheda .ss-dn-tiri .ss-dn-b{font-size:.82rem;padding:.4rem .6rem;color:var(--text)}
+#scheda .ss-dn.npc .ss-dn-tiri .ss-dn-b{border-color:rgba(110,160,250,.4)}
+#scheda .ss-dn-v{margin:.2rem 0 0;font-size:.74rem;color:var(--text2);opacity:.85}
+.ss-es-dn{margin-top:.4rem;font-size:.78rem;line-height:1.35;text-align:left;opacity:.92}
+@media(max-width:760px){#scheda .sc-winfo .ss-dn{grid-template-columns:1fr}#scheda .ss-dn-tiri{border-left:0;padding-left:0}
+  html[data-ss-pag=lotta] #scheda .sc-wrap>[data-lotta="1"]{display:block!important}}
+/* barra «Combattimento contro» nella modalità combattimento */
+.ss-lotta-barra{display:none;margin:0 0 .6rem}
+html.ss-lotta .ss-lotta-barra{display:flex}

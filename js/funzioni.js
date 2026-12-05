@@ -29,7 +29,7 @@
     ["diario", "📔", "Diario", ["diario","note","incontri"]],
     ["gruppo", "👥", "Gruppo", []]
   ];
-  var LOTTA = PAGINE[0][3];
+  var LOTTA = PAGINE[0][3].concat(["statistiche", "celle"]);   /* in combattimento servono anche caratteristiche e celle */
   function segnaPagine(){
     var w = wrap(); if(!w) return;
     w.querySelectorAll(":scope > [data-pz]").forEach(function(c){
@@ -145,6 +145,18 @@
   function numMod(s){ var m = /([+\-−])?\s*(\d+)/.exec(String(s || "")); if(!m) return null; return (m[1] === "-" || m[1] === "−" ? -1 : 1) * parseInt(m[2], 10); }
   function segno(n){ return (n < 0 ? "−" : "+") + Math.abs(n); }
   var esito = null, esitoT = null;
+  /* il riquadro col risultato + quadro del gruppo (e da lì il bot di Telegram) */
+  function mostra(nome, formula, riga, tot, extra, crit, dettaglio){
+    if(!esito){ esito = document.createElement("div"); esito.className = "ss-esito"; esito.setAttribute("role", "status"); esito.setAttribute("aria-live", "polite"); document.body.appendChild(esito);
+      esito.addEventListener("click", function(){ esito.classList.remove("on"); }); }
+    esito.className = "ss-esito on " + (crit || "");
+    esito.innerHTML = '<div class="ss-es-n">' + esc(nome) + ' <small>' + esc(formula) + '</small></div><div class="ss-es-r"><span class="ss-es-d">' + esc(riga) + '</span><b>' + esc(tot) + '</b></div>' + (extra || "");
+    void esito.offsetWidth; esito.classList.add("lancio");
+    clearTimeout(esitoT); esitoT = setTimeout(function(){ esito.classList.remove("on", "lancio"); }, extra && extra.length > 80 ? 11000 : 7000);
+    suono("dice");
+    try { if(typeof window.grTiro === "function") window.grTiro(pg(), nome, tot, formula, crit === "su" || crit === "giu" ? crit : "", dettaglio); } catch(e){}   /* nel quadro del gruppo, sotto il personaggio */
+  }
+  window.ssMostraTiro = function(nome, formula, riga, tot, extra, crit, dettaglio, notaTxt){ mostra(nome, formula, riga, tot, extra, crit, dettaglio); nota("tiro", notaTxt || (nome + ": " + tot + " (" + formula + ")")); };
   function tira(nome, n, f, mod){
     var dadi = [], tot = 0; for(var i = 0; i < n; i++){ var x = d(f); dadi.push(x); tot += x; }
     tot += mod || 0;
@@ -152,13 +164,9 @@
     if(!esito){ esito = document.createElement("div"); esito.className = "ss-esito"; esito.setAttribute("role", "status"); esito.setAttribute("aria-live", "polite"); document.body.appendChild(esito);
       esito.addEventListener("click", function(){ esito.classList.remove("on"); }); }
     var formula = n + "d" + f + (mod ? " " + segno(mod) : "");
-    esito.className = "ss-esito on " + crit;
-    esito.innerHTML = '<div class="ss-es-n">' + esc(nome) + ' <small>' + formula + '</small></div><div class="ss-es-r"><span class="ss-es-d">' + dadi.join(" + ") + (mod ? " " + segno(mod) : "") + '</span><b>' + tot + '</b></div>'
-      + (crit === "su" ? '<div class="ss-es-c">20 naturale!</div>' : crit === "giu" ? '<div class="ss-es-c">1 naturale…</div>' : "");
-    void esito.offsetWidth; esito.classList.add("lancio");
-    clearTimeout(esitoT); esitoT = setTimeout(function(){ esito.classList.remove("on", "lancio"); }, 7000);
-    suono("dice");
-    try { if(typeof window.grTiro === "function") window.grTiro(pg(), nome, tot, formula, crit); } catch(e){}   /* nel quadro del gruppo, sotto il personaggio */
+    mostra(nome, formula, dadi.join(" + ") + (mod ? " " + segno(mod) : ""), tot,
+      crit === "su" ? '<div class="ss-es-c">20 naturale!</div>' : crit === "giu" ? '<div class="ss-es-c">1 naturale…</div>' : "", crit,
+      n > 1 || mod ? dadi.join(" + ") + (mod ? " " + segno(mod) : "") : "");
     nota("tiro", nome + ": " + tot + " (" + formula + (n > 1 || mod ? " → " + dadi.join("+") + (mod ? segno(mod) : "") : "") + ")" + (crit === "su" ? " · 20 naturale" : crit === "giu" ? " · 1 naturale" : ""));
     return tot;
   }
@@ -189,7 +197,6 @@
       var sp = r.querySelectorAll(":scope > span"); b.setAttribute("aria-label", "Tira " + (sp[1] ? sp[1].textContent : ""));
       var inp = r.querySelector("input[id^=scmod-]"); r.insertBefore(b, inp || null);
     });
-    dadiNelTesto($("sc-winfo"));
   }
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest(".ss-d20"); if(b){
@@ -299,10 +306,10 @@
     } else if(k === "arma1" || k === "abilita"){
       var inf = $("sc-winfo");
       h = '<div class="ss-piu-t">' + (k === "arma1" ? "Abilità dell'arma" : "Tiri dell'arma") + '</div>';
-      if(k === "arma1" && inf){ h += '<div class="ss-piu-ab">' + inf.innerHTML + '</div>'; }
+
       var des = statistiche().filter(function(x){ return x.k === "DES"; })[0], cos = statistiche().filter(function(x){ return x.k === "COST"; })[0];
       h += '<div class="ss-piu-row">' + (des ? '<button type="button" class="ss-d20" data-k="DES">🎲 Prova di Destrezza ' + segno(des.mod) + '</button>' : "") + (cos ? '<button type="button" class="ss-d20" data-k="COST">🎲 Prova di Costituzione ' + segno(cos.mod) + '</button>' : "") + '</div>'
-        + '<p class="ss-piu-v">I dadi scritti nelle abilità (per esempio 1D8) si tirano toccandoli.</p>';
+        + '<p class="ss-piu-v">I danni dell’arma e delle abilità si tirano dal riquadro «Abilità Arma».</p>';
     }
     if(!h) return;
     var p = document.createElement("div"); p.className = "ss-piu"; p.innerHTML = h;
