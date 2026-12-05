@@ -510,3 +510,4 @@ html[data-gi-pos=alto] .ss-tools{top:126px}
 #scheda .ss-dn-tipo small{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-right:.2rem}
 #scheda .ss-dn-tipo i{font-style:normal;opacity:.6;font-size:.72em}
 #scheda .ss-dn-base .ss-dn-b{font-size:.86rem;padding:.4rem .8rem;color:var(--text);border-color:rgba(var(--gold-rgb),.55)}
+#scheda .ss-dn-base [data-a^="colpo:"]{border-color:rgba(126,200,227,.5)!important}

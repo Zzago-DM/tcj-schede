@@ -466,6 +466,25 @@
       window.ssMostraTiro(nome, formula, riga, tot, '<div class="ss-es-dn">' + righe.map(function(r){ return "<div>" + esc(r) + "</div>"; }).join("") + "</div>", crit ? "su" : "", righe.join("\n"), nome + ": " + tot + " danni (" + formula + ")");
   }
 
+  /* tiro per colpire: contro un Behemoth 1D20 + bonus del tipo d'attacco (DES con il modificatore dell'arma, FOR per lo stordente),
+     CD = 5 + bonus DES del mostro; contro NPC e Slayer 1D20 + bonus DES SENZA il modificatore dell'arma, CD 13 (Manuale, «Tiri fondamentali»). */
+  function bonusColpo(D, o, tipo, npc){
+    var E = effetti(D, o), dD = E.bDES - bonus(D.DES);   /* gli stati che tolgono DES */
+    if(npc) return { b: bonus(D.DESb) + dD, st: "DES", sv: D.st.indexOf("sovraesposto") >= 0 };
+    var c = TIPI[tipo].c; return { b: c === "FOR" ? E.bFOR : E.bDES, st: c, sv: c === "DES" && D.st.indexOf("sovraesposto") >= 0 };
+  }
+  function colpire(tipo){
+    var D = dati(); if(!D) return;
+    var o = opz(), npc = lotta() === "npc", B = bonusColpo(D, o, tipo, npc);
+    var a = d(20), b2 = B.sv ? d(20) : null, nat = b2 == null ? a : Math.min(a, b2), tot = nat + B.b;
+    var nome = "Per colpire" + (npc ? "" : " · colpo " + TIPI[tipo].n.toLowerCase());
+    var righe = [npc ? "🗡 contro NPC o Slayer: CD 13 · 1D20 + DES (senza il modificatore dell'arma)" : "🐉 contro un Behemoth: CD = 5 + bonus DES del mostro (sulla Plancia)",
+      "1D20 [" + a + (b2 != null ? ", " + b2 + "] svantaggio (sovraesposto) → " + nat : "]") + " " + B.st + " " + segno(B.b) + " = " + tot];
+    if(nat === 20) righe.push("✨ 20 naturale"); if(nat === 1) righe.push("💀 1 naturale");
+    if(typeof window.ssMostraTiro === "function")
+      window.ssMostraTiro(nome, "1d20 " + segno(B.b), String(nat) + " " + segno(B.b), tot, '<div class="ss-es-dn">' + righe.map(function(r){ return "<div>" + esc(r) + "</div>"; }).join("") + "</div>", nat === 20 ? "su" : nat === 1 ? "giu" : "", righe.join("\n"), nome + ": " + tot);
+  }
+
   /* il riquadro: il testo delle abilità resta (come sul sito completo) e accanto a ogni abilità c'è il suo tiro */
   var RL = ["Lv 1–5", "Lv 6–10", "Lv 11–15", "Lv 16–20", "Lv 21–30"];
   function riga(t){ return esc(t); }
@@ -481,7 +500,9 @@
     /* testa: arma, dadi per livello, tiri dell'attacco base */
     h += '<div class="sc-wh"><b>' + esc(W.n) + '</b><span>' + esc(W.t) + '</span></div>';
     h += '<div class="sc-wtr">' + W.tr.map(function(d, i){ return '<div class="' + (D.n && i === [1,2,3,4,6].indexOf(D.n) ? "on" : "") + '"><small>' + RL[i] + '</small>' + esc(d) + '</div>'; }).join("") + '</div>';
+    var BC = bonusColpo(D, o, tipoSc, npc);
     h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
+      + b("colpo:" + tipoSc, "🎯 Per colpire · 1D20 " + BC.st + " " + segno(BC.b) + (BC.sv ? " (svantaggio)" : ""), false, ' title="' + (npc ? "CD 13" : "CD = 5 + bonus DES del Behemoth") + '"')
       + (npc ? b("princ", "🎲 " + esc(D.arma), false) + b("sup", "🎲 " + esc(D.sup.n) + " " + D.sup.colpi + "D" + D.sup.f, false)
              : b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false)) + '</div>';
     /* che tipo di attacco: l'arma può fare tutti e tre i tipi; con lo stordente compare «sulla testa», come nel bot */
@@ -525,6 +546,7 @@
     e.preventDefault();
     var a = x.getAttribute("data-a"), o = opz(), p = a.split(":"), v = a.slice(p[0].length + 1);
     if(p[0] === "t") return colpo({ tipo: v });
+    if(p[0] === "colpo") return colpire(v);
     if(p[0] === "ab") return colpo({ ab: v });
     if(p[0] === "princ") return colpo({ tipo: "sto" });
     if(p[0] === "sup") return colpo({ sup: true });
