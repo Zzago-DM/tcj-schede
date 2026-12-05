@@ -450,3 +450,25 @@ section#incontri>.si>:not(.inc-win){display:none!important}
 /* barra «Combattimento contro» nella modalità combattimento */
 .ss-lotta-barra{display:none;margin:0 0 .6rem}
 html.ss-lotta .ss-lotta-barra{display:flex}
+/* 👑 Master: tasto accanto ai personaggi e vista con Plancia e umanoidi affiancati */
+#sc-tabs .ss-mtab{border-color:rgba(200,56,56,.45);color:#e8a0a0}
+#sc-tabs .ss-mtab.active{background:rgba(200,56,56,.18);border-color:#c83838;color:#fff}
+#sc-tabs .ss-mtab:disabled{opacity:.35;cursor:not-allowed}
+html.ss-master-on #pa-gate,html.ss-master-on #pa-body,html.ss-master-on .ss-lotta-barra,html.ss-master-on .ss-tools,html.ss-master-on .ss-pagine{display:none!important}
+.ss-master{margin:.8rem 0 1rem}
+.ss-master #ms.ss-ms{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start;padding:0;background:none;border:0}
+.ss-master #ms>.msec{display:none!important}
+.ss-master #ms>#m-plancia,.ss-master #ms>#m-npcgen{display:block!important;border-top:0!important;margin:0;min-width:0}
+.ss-master #ms>#m-plancia{order:1}.ss-master #ms>#m-npcgen{order:2}
+.ss-master #ms>#m-telegram{display:block!important;order:3;grid-column:1/-1}
+.ss-master #ms .mq{font-size:.8rem}
+@media(max-width:1000px){.ss-master #ms.ss-ms{grid-template-columns:1fr}}
+.ss-master #m-plancia>.msec-head,.ss-master #m-npcgen>.msec-head{pointer-events:none}
+.ss-master #m-plancia>.msec-head .msec-chev,.ss-master #m-npcgen>.msec-head .msec-chev{display:none}
+/* la Plancia qui sta in mezza pagina: niente scheda «larga» che esce dai lati */
+.ss-master{width:min(1800px,calc(100vw - 2rem));margin-left:calc(50% - min(900px,50vw - 1rem))}
+.ss-master #ms.ss-ms{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.ss-master .pl-card.plc-wide{width:auto;margin-left:0}
+.ss-master .plc-top,.ss-master .plc-grid{grid-template-columns:1fr}
+.ss-master .plc-wide .plc-atks{display:flex}
+.ss-master .npc-griglia{grid-template-columns:1fr!important}

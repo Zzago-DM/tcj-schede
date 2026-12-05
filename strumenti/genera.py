@@ -44,8 +44,20 @@ for f in ['nave-esplora','stiva-modulare','nave-alloggi','nave-mensa','nave-macc
 via(r'<script src="dati/viaggi\.js\?v=[0-9a-f]+"></script>\s*')
 via(r"<script>tcjSoloMaster\('<script src=\"js/master-reliquie\.js\?v=[0-9a-f]+\"><\\/script>'\)</script>\s*")
 # niente Zona Master: né la sezione, né il pulsante «Master» con la sua finestra d'accesso, né i suoi programmi
-via(r"<script>tcjSoloMaster\('.*?'\)</script>[ \t]*\n?")
-via(r'<script>tcjMasterSezione\(\)</script>\s*')
+# della Zona Master resta solo quello che serve alla scheda «👑 Master» (Plancia, umanoidi, foto su Telegram)
+TIENI = ["04-master-icone", "05-plancia-galleria", "06-master-animazioni", "48-master-telegram", "master-icone", "plancia-galleria",
+         "master-animazioni", "master-dati", "master-sessioni", "master-telegram", "master-scontro"]
+def tieni_master(m):
+    t = m.group(0)
+    return t if any(re.search(r'/%s\.(js|css)\?' % re.escape(k), t) for k in TIENI) else ""
+s = re.sub(r"<script>tcjSoloMaster\('.*?'\)</script>[ \t]*\n?", tieni_master, s)
+# al posto della Zona Master: solo le sezioni della Plancia e del Generatore di umanoidi (nascoste finché non si apre «👑 Master»)
+s = re.sub(r'<script>tcjMasterSezione\(\)</script>\s*', """<script>(function(){ if(!TCJ_MASTER || !TCJ_MASTER.html) return;
+  var t = document.createElement("div"); t.innerHTML = TCJ_MASTER.html; var h = "";
+  ["m-plancia", "m-npcgen"].forEach(function(id){ var e = t.querySelector("#" + id); if(e) h += e.outerHTML; });
+  document.write('<div id="ss-master" class="ss-master" hidden><div id="ms" class="ss-ms">' + h + '</div></div>');
+})();</script>
+""", s, count=1)
 via(r'<div class="pwo" id="pwo">.*?(?=<script src="sezioni/sblocco-master)')
 via(r'<script src="sezioni/sblocco-master\.js(\?v=[0-9a-f]+)?"></script>\s*')
 via(r'<script src="js/master-accesso\.js(\?v=[0-9a-f]+)?"></script>\s*')

@@ -85,6 +85,9 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=fc52480b" id="hero-anim-css">
 <script src="js/master-cache.js?v=522e20b5"></script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/04-master-icone.css?v=229c6e9b">')</script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/05-plancia-galleria.css?v=9d3e984e">')</script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/06-master-animazioni.css?v=66458e0d">')</script>
 <link rel="stylesheet" href="css/19-manuale.css?v=00cafc51">
 <link rel="stylesheet" href="css/39-leggero.css?v=8aa18a2b">
 <link rel="stylesheet" href="css/40-novita.css?v=355faf34">
@@ -117,7 +120,7 @@ var TCJ_VERSIONE="";
 
 <script src="sezioni/incontri.js?v=96e0ac76"></script>
 
-<link rel="stylesheet" href="css/22-gruppo.css?v=54ce462f">
+<link rel="stylesheet" href="css/22-gruppo.css?v=5d5f93db">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=199e18be"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
@@ -134,6 +137,11 @@ var TCJ_VERSIONE="";
   <div style="font-size:.85rem;color:var(--text2);font-style:italic">Un viaggio che non è sicuro, non è giusto, e non è pensato per premiare l'imprudenza.</div>
 </footer>
 
+<script>(function(){ if(!TCJ_MASTER || !TCJ_MASTER.html) return;
+  var t = document.createElement("div"); t.innerHTML = TCJ_MASTER.html; var h = "";
+  ["m-plancia", "m-npcgen"].forEach(function(id){ var e = t.querySelector("#" + id); if(e) h += e.outerHTML; });
+  document.write('<div id="ss-master" class="ss-master" hidden><div id="ms" class="ss-ms">' + h + '</div></div>');
+})();</script>
 <link rel="stylesheet" href="css/11-plancia-drop.css?v=5625edaf">
 <link rel="stylesheet" href="css/11-plancia-combattimento.css?v=562fae85">
 
@@ -164,6 +172,7 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="css/16-behemoth-schede.css?v=c1ef1f72" id="beh-css">
 <script src="js/beh-scheda-dati.js?v=5e18b479"></script>
 <script src="js/behemoth-schede.js?v=c6aafe92" id="beh-js"></script>
+<script>tcjSoloMaster('<script src="js/master-icone.js?v=8ad64bb9"><\/script>')</script>
 <div class="plp-ov" id="plp-ov" role="dialog" aria-modal="true" aria-labelledby="plp-t" hidden>
  <div class="plp-box">
   <div class="plp-top"><div class="plp-t" id="plp-t">Scegli un Behemoth</div><button type="button" class="plp-x" id="plp-x" aria-label="Chiudi">✕</button></div>
@@ -173,27 +182,34 @@ var TCJ_VERSIONE="";
   <div class="plp-none" id="plp-none" hidden>Nessun Behemoth corrisponde.</div>
  </div>
 </div>
+<script>tcjSoloMaster('<script src="js/plancia-galleria.js?v=e127121e"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-animazioni.js?v=c6491196"><\/script>')</script>
 <script src="js/conferma.js?v=3974277a"></script>
 <script src="js/sync-giocatori.js?v=683462f2"></script>
-<script src="js/gruppo.js?v=05e8f0d8"></script>
+<script src="js/gruppo.js?v=477b6b74"></script>
 <link rel="stylesheet" href="css/43-stiva.css?v=1fa27021">
 <script src="js/scegli-behemoth.js?v=e7731658"></script>
 <script src="js/stiva.js?v=5847b0c4"></script>
 <link rel="stylesheet" href="css/47-sessioni.css?v=9d76dde2">
 <link rel="stylesheet" href="css/49-scegli-behemoth.css?v=4a26401f">
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/48-master-telegram.css?v=b5c67d07">')</script>
 <link rel="stylesheet" href="css/28-diretta-schede.css?v=c8fa7e22">
 <script src="js/diretta-schede.js?v=3b9d765c"></script>
 <link rel="stylesheet" href="css/25-area-modifica.css?v=700b6a16">
 <script src="js/area-modifica.js?v=1fc94017"></script>
+<script>tcjSoloMaster('<script src="js/master-dati.js?v=cd6401ee"><\/script>')</script>
 <script src="js/tengwar.js?v=fa84f21a"></script>
 <script>tcjGruppo("lingue", ["js/lingue.js?v=d5186924", "js/traduttore.js?v=18113094"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
 <script src="js/sessioni.js?v=ca151313"></script>
+<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=cb5a4d72"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-telegram.js?v=11ae4d2e"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-scontro.js?v=4432b60f"><\/script>')</script>
 <link rel="stylesheet" href="css/21-incontri.css?v=ca3fc3b6">
 <script src="js/incontri.js?v=fea1ffd4"></script>
 <script src="js/risparmio.js?v=7a45fb6b"></script>
-<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=569bca2c">
+<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=bffc94cf">
 <script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=3756c37f"></script>
 <script src="https://zzago-dm.github.io/tcj-schede/js/funzioni.js?v=79c4f12e"></script>
-<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=7913d3f1"></script>
+<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=c32ebcec"></script>
 </body>
 </html>

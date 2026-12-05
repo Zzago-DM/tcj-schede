@@ -530,3 +530,43 @@
   }
   window.addEventListener("tcj-lotta", barra);
 })();
+
+/* ================= 👑 Master: Plancia Behemoth e umanoidi accanto, foto su Telegram (5/12) =================
+   Un pulsante «👑 Master» accanto ad Athena, Pan Lan e Asonnes. Lo usa solo il Master (con il suo token):
+   per i player resta spento. Mostra la Plancia dei Behemoth e il Generatore di umanoidi uno accanto all'altro
+   (con «⚔ Aggiungi allo scontro» e i tiri), e sotto «Mostra su Telegram» (personaggi e cartella). */
+(function(){
+  "use strict";
+  var M = typeof TCJ_MASTER !== "undefined" && !!TCJ_MASTER;
+  var box = document.getElementById("ss-master");
+  function tasto(){
+    var t = document.getElementById("sc-tabs"); if(!t) return;
+    var b = t.querySelector(".ss-mtab");
+    if(!b){
+      b = document.createElement("button"); b.type = "button"; b.className = "sc-tab ss-mtab";
+      b.innerHTML = '<span aria-hidden="true">👑</span> Master';
+      if(!M){ b.disabled = true; b.title = "Solo per il Master"; }
+      t.appendChild(b);
+    }
+    b.classList.toggle("active", document.documentElement.classList.contains("ss-master-on"));
+    b.setAttribute("aria-pressed", String(document.documentElement.classList.contains("ss-master-on")));
+  }
+  function apri(on){
+    if(!M || !box) return;
+    var t = document.getElementById("sc-tabs");
+    if(on && t && box.previousElementSibling !== t) t.insertAdjacentElement("afterend", box);
+    box.hidden = !on;
+    if(on) box.querySelectorAll("#m-plancia, #m-npcgen").forEach(function(sec){ sec.classList.add("open"); var h = sec.querySelector(".msec-head"); if(h) h.setAttribute("aria-expanded", "true"); });
+    document.documentElement.classList.toggle("ss-master-on", on);
+    try { sessionStorage.setItem("tcj-ss-master", on ? "1" : "0"); } catch(e){}
+    tasto();
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("#sc-tabs button, #sc-tabs .sc-tab"); if(!b) return;
+    if(b.classList.contains("ss-mtab")){ e.preventDefault(); e.stopPropagation(); apri(!document.documentElement.classList.contains("ss-master-on")); }
+    else if(document.documentElement.classList.contains("ss-master-on")) apri(false);
+  }, true);
+  tasto();
+  new MutationObserver(tasto).observe(document.getElementById("sc-tabs") || document.body, { childList: true });
+  window.addEventListener("load", function(){ tasto(); try { if(sessionStorage.getItem("tcj-ss-master") === "1") apri(true); } catch(e){} });
+})();
