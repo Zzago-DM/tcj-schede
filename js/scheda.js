@@ -23,7 +23,8 @@
   var ARMI_V = "6";   /* da cambiare quando si ritoccano i modelli in armi3d/ */
   var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
   var GIRO_V = "4";   /* da cambiare ogni volta che si rifanno i fotogrammi: così telefoni e browser non tengono quelli vecchi */
-  var GIRO3D = { panlan: 1, athena: 1, asonnes: 1 };   /* tutti con lo sfondo del gioco; asonnes col cappuccio disegnato in 3D (strumenti/giro360) */
+  /* il numero è il verso: nei video Athena gira al contrario degli altri due, così tutti girano come Athena (mouse a destra → senso antiorario) */
+  var GIRO3D = { panlan: -1, athena: 1, asonnes: -1 };   /* tutti con lo sfondo del gioco; asonnes col cappuccio disegnato in 3D (strumenti/giro360) */
 
   /* ---------- chi può vedere cosa ----------
      Master (token salvato sul dispositivo): tutte le schede, come con l'accesso Master del sito.
@@ -110,6 +111,7 @@
   /* vista a 360°: si trascina col dito o col mouse, gira piano da sola finché non la si tocca.
      Prima arrivano 18 fotogrammi (uno ogni 20°), poi gli altri: si può già girare mentre caricano. */
   function giro(k, box){
+    var verso = GIRO3D[k] || 1;
     var dim = matchMedia("(max-width:760px)").matches ? "p" : "g", N = 72, fot = new Array(N), pronti = 0, ang = 0, auto = true, raf = 0;
     var img = box.querySelector("img"), car = box.querySelector(".ss-giro-car");
     function url(i){ return GIRO_URL + k + "/" + dim + "/" + ("0" + i).slice(-2) + ".webp?v=" + GIRO_V; }
@@ -118,14 +120,14 @@
     function carica(i){ if(fot[i]) return; var im = new Image(); fot[i] = im; im.onload = function(){ im.ok = true; pronti++; if(car){ if(pronti >= 18){ car.remove(); car = null; } else car.textContent = "Carico la vista… " + Math.round(pronti / 18 * 100) + "%"; } mostra(); }; im.src = url(i); }
     for(var i = 0; i < N; i += 4) carica(i);
     setTimeout(function(){ for(var j = 0; j < N; j++) carica(j); }, 400);
-    function gira(){ if(!box.isConnected){ cancelAnimationFrame(raf); return; } if(auto){ ang += 0.12; mostra(); } raf = requestAnimationFrame(gira); }
+    function gira(){ if(!box.isConnected){ cancelAnimationFrame(raf); return; } if(auto){ ang += 0.12 * verso; mostra(); } raf = requestAnimationFrame(gira); }
     raf = requestAnimationFrame(gira);
     var x0 = null, a0 = 0;
     box.addEventListener("pointerdown", function(e){ auto = false; x0 = e.clientX; a0 = ang; try { box.setPointerCapture(e.pointerId); } catch(er){} box.classList.add("presa"); });
-    box.addEventListener("pointermove", function(e){ if(x0 == null) return; ang = a0 - (e.clientX - x0) / 6; mostra(); });
+    box.addEventListener("pointermove", function(e){ if(x0 == null) return; ang = a0 - (e.clientX - x0) / 6 * verso; mostra(); });
     function lascia(){ x0 = null; box.classList.remove("presa"); }
     box.addEventListener("pointerup", lascia); box.addEventListener("pointercancel", lascia);
-    box.addEventListener("keydown", function(e){ if(e.key === "ArrowLeft" || e.key === "ArrowRight"){ e.preventDefault(); auto = false; ang += e.key === "ArrowLeft" ? 2 : -2; mostra(); } });
+    box.addEventListener("keydown", function(e){ if(e.key === "ArrowLeft" || e.key === "ArrowRight"){ e.preventDefault(); auto = false; ang += (e.key === "ArrowLeft" ? 2 : -2) * verso; mostra(); } });
     box.focus({ preventScroll: true });
   }
   function chiudiVista(){ if(!vista) return; vista.classList.remove("on"); vista.innerHTML = ""; if(!inPrimo) document.body.style.overflow = ""; }
