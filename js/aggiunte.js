@@ -442,8 +442,9 @@
       var tipo = AB ? AB.tipo : x.tipo;
       if(AB && AB.solo){ righe.push(D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO" : "") + " · solo i dadi dell'arma"); tot = dadi; }
       else if(mod === "p"){
-        var base = dadi + E.bFOR;
-        righe.push(D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO " + dadi : " = " + dadi) + " · FOR " + segno(E.bFOR) + " = " + base);
+        /* contro umanoidi l'attacco è sempre mirato: dadi + DES, senza il modificatore dell'arma, niente celle né elemento */
+        var bD = bonus(D.DESb) + (E.bDES - bonus(D.DES)), base = dadi + bD;
+        righe.push("Mirato: " + D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO " + dadi : " = " + dadi) + " · DES " + segno(bD) + " = " + base);
         tot = base;
       } else {
         var T = TIPI[tipo], bon = T.st === "FOR" ? E.bFOR : E.bDES, base2 = dadi + bon;
@@ -503,10 +504,11 @@
     var BC = bonusColpo(D, o, tipoSc, npc);
     h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
       + b("colpo:" + tipoSc, "🎯 Per colpire · 1D20 " + BC.st + " " + segno(BC.b) + (BC.sv ? " (svantaggio)" : ""), false, ' title="' + (npc ? "CD 13" : "CD = 5 + bonus DES del Behemoth") + '"')
-      + (npc ? b("princ", "🎲 " + esc(D.arma), false) + b("sup", "🎲 " + esc(D.sup.n) + " " + D.sup.colpi + "D" + D.sup.f, false)
+      + (npc ? b("princ", "🎲 Attacca · colpo mirato", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + D.sup.colpi + "D" + D.sup.f, false)
              : b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false)) + '</div>';
     /* che tipo di attacco: l'arma può fare tutti e tre i tipi; con lo stordente compare «sulla testa», come nel bot */
-    if(!npc) h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("tipo:" + t, TIPI[t].n + ' <i>(' + TIPI[t].st + ')</i>', tipoSc === t); }).join("")
+    if(npc) h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + b("tipo:mir", "Mirato <i>(DES)</i>", true, " disabled") + '<span class="ss-dn-no">contro umanoidi l\'attacco è sempre mirato</span></div>';
+    else h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("tipo:" + t, TIPI[t].n + ' <i>(' + TIPI[t].st + ')</i>', tipoSc === t); }).join("")
       + (tipoSc === "sto" ? b("testa", "🎯 Sulla testa · stordimento +50%", o.testa) : "") + '</div>';
     /* scelte che valgono per tutti i tiri */
     h += '<div class="ss-dn-opz">';
@@ -517,7 +519,7 @@
       h += '<span class="ss-dn-g">' + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
     } else h += '<span class="ss-dn-g">' + b("crit", "💥 Critico", o.crit) + '</span>';
     var cel = npc || E.fre ? [] : D.celle.filter(function(c){ return c.tipo; });
-    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + " · FOR " + segno(E.bFOR) + (npc ? "" : " · DES " + segno(E.bDES)) + (npc ? " · contro NPC le celle non contano" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
+    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + (npc ? " · DES " + segno(bonus(D.DESb) + (E.bDES - bonus(D.DES))) + " (senza il modificatore dell'arma)" : " · FOR " + segno(E.bFOR) + " · DES " + segno(E.bDES)) + (npc ? " · contro NPC le celle non contano" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
     h += '<div class="sc-wch">Cariche: ' + esc(W.ch) + '</div>';
     if(W.bm) h += '<div class="sc-wsp bm"><div class="ss-dn-tx"><b>Mossa bonus</b>' + (W.bm.d ? '<div>' + riga(W.bm.d) + '</div>' : "") + (W.bm.r || []).map(function(r){ return '<div><i>' + riga(r[0]) + ':</i> ' + riga(r[1]) + '</div>'; }).join("") + '</div></div>';
     /* le abilità: testo a sinistra, tiri di lato */
@@ -548,7 +550,7 @@
     if(p[0] === "t") return colpo({ tipo: v });
     if(p[0] === "colpo") return colpire(v);
     if(p[0] === "ab") return colpo({ ab: v });
-    if(p[0] === "princ") return colpo({ tipo: "sto" });
+    if(p[0] === "princ") return colpo({ tipo: "mir" });
     if(p[0] === "sup") return colpo({ sup: true });
     if(p[0] === "el") o.el = +v;
     else if(p[0] === "cel"){ var i = o.cel.indexOf(v); if(i >= 0) o.cel.splice(i, 1); else o.cel.push(v); }
