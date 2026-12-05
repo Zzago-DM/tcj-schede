@@ -20,7 +20,7 @@
   var ARMI3D = {athena:{f:"armi3d/lancia-athena.html",n:"Lancia di Athena"},panlan:{f:"armi3d/spada-panlan.html",n:"Spada di Pan Lan"},asonnes:{f:"armi3d/lame-asonnes.html",n:"Lame a Catena di Asonnes"}};
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
   /* 72 fotogrammi (uno ogni 5°) senza sfondo: g/ grandi (computer), p/ piccoli (telefono) */
-  var ARMI_V = "6";   /* da cambiare quando si ritoccano i modelli in armi3d/ */
+  var ARMI_V = "7";   /* da cambiare quando si ritoccano i modelli in armi3d/ */
   var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
   var GIRO_V = "4";   /* da cambiare ogni volta che si rifanno i fotogrammi: così telefoni e browser non tengono quelli vecchi */
   /* il numero è il verso: nei video Athena gira al contrario degli altri due, così tutti girano come Athena (mouse a destra → senso antiorario) */
@@ -170,10 +170,10 @@
     if(v && v.getAttribute("data-k") === pg() && v.getAttribute("data-m") === modo) return;
     if(!v){ v = document.createElement("div"); v.className = "ss-arma-vista"; var dopo = c.querySelector("#sc-wcat") || c.querySelector("#sc-arma"); if(dopo) dopo.parentNode.insertBefore(v, dopo.nextSibling); else c.appendChild(v); }
     v.setAttribute("data-k", pg()); v.setAttribute("data-m", modo); v.classList.toggle("ripiano", modo === "ripiano");
-    /* «ripiano»: l'arma ferma, appoggiata su una mensola; toccandola si apre grande e si gira. «In 3D»: gira già qui dentro */
-    v.innerHTML = '<iframe src="' + a.f + '?v=' + ARMI_V + '&mini' + (modo === "ripiano" ? "&ripiano" : "") + '" title="' + a.n + (modo === "ripiano" ? " sul ripiano" : " in 3D") + '" loading="lazy"></iframe>'
+    /* «a muro» (modo «ripiano»): l'arma ferma, appesa a una parete; toccandola si apre grande e si gira. «In 3D»: gira già qui dentro */
+    v.innerHTML = '<iframe src="' + a.f + '?v=' + ARMI_V + '&mini' + (modo === "ripiano" ? "&ripiano" : "") + '" title="' + a.n + (modo === "ripiano" ? " appesa al muro" : " in 3D") + '" loading="lazy"></iframe>'
       + (modo === "ripiano" ? '<button type="button" class="ss-arma-tocca" aria-label="Apri ' + a.n + ' in grande e falla girare"></button>' : '')
-      + '<div class="ss-arma-modi" role="group" aria-label="Come mostrare l\'arma"><button type="button" data-m="ripiano" aria-pressed="' + (modo === "ripiano") + '">🪵 Ripiano</button><button type="button" data-m="3d" aria-pressed="' + (modo === "3d") + '">🔄 In 3D</button></div>'
+      + '<div class="ss-arma-modi" role="group" aria-label="Come mostrare l\'arma"><button type="button" data-m="ripiano" aria-pressed="' + (modo === "ripiano") + '">🧱 A muro</button><button type="button" data-m="3d" aria-pressed="' + (modo === "3d") + '">🔄 In 3D</button></div>'
       + '<button type="button" class="ss-arma-gr" title="Ingrandisci" aria-label="Vedi l\'arma più grande">⤢</button>';
     function grande(){ apriVista(a.n, '<iframe src="' + a.f + '?v=' + ARMI_V + '" title="' + a.n + ' in 3D"></iframe>'); }
     v.querySelector(".ss-arma-gr").addEventListener("click", grande);
