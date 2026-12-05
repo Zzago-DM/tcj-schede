@@ -15,7 +15,7 @@ for k in ks:
     a=c[...,3:]/255
     # il pelo del colletto resta davanti alla parte bassa del cappuccio
     hsv=cv2.cvtColor(base.astype(np.uint8),cv2.COLOR_RGB2HSV).astype(int)
-    pelo=((hsv[...,2]>115)&(hsv[...,1]<120)&((hsv[...,0]<=25)|(hsv[...,0]>=160))).astype(np.uint8)
+    pelo=((hsv[...,2]>115)&(hsv[...,1]<120)&(hsv[...,1]>=38)&((hsv[...,0]<=25)|(hsv[...,0]>=160))).astype(np.uint8)
     pelo=cv2.morphologyEx(pelo,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)).astype(np.float32)
     pelo[:215]=0
     # il viso (pelle) resta sempre davanti al cappuccio: dove la testa è girata e il cappuccio finirebbe sulla guancia

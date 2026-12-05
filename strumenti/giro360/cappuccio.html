@@ -61,7 +61,7 @@ function costruisci(){
     const a = j * (NP + 1) + i, b = a + NP + 1;
     const y = y0 + (j + 0.5) / NT * (y1 - y0), phi = -Math.PI + (i + 0.5) / NP * 2 * Math.PI;
     if (Math.abs(phi) < apertura(y) * deg) continue;              // il buco per il viso
-    if (y > 0.86 && Math.cos(phi) < -0.2) continue;               // dietro finisce sotto il pelo del colletto
+    if (y > 1.08 && Math.cos(phi) < -0.2) continue;               // dietro scende un po' di più: copre la punta dei capelli, il pelo resta davanti
     if (y > 0.92 && Math.abs(phi) < 115 * deg) continue;          // davanti ai lati del collo, idem
     idx.push(a, b, a + 1, a + 1, b, b + 1);
   }

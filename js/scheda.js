@@ -22,7 +22,7 @@
   /* 72 fotogrammi (uno ogni 5°) senza sfondo: g/ grandi (computer), p/ piccoli (telefono) */
   var ARMI_V = "6";   /* da cambiare quando si ritoccano i modelli in armi3d/ */
   var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
-  var GIRO_V = "3";   /* da cambiare ogni volta che si rifanno i fotogrammi: così telefoni e browser non tengono quelli vecchi */
+  var GIRO_V = "4";   /* da cambiare ogni volta che si rifanno i fotogrammi: così telefoni e browser non tengono quelli vecchi */
   var GIRO3D = { panlan: 1, athena: 1, asonnes: 1 };   /* tutti con lo sfondo del gioco; asonnes col cappuccio disegnato in 3D (strumenti/giro360) */
 
   /* ---------- chi può vedere cosa ----------
