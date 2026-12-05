@@ -426,7 +426,7 @@
     var D = dati(); if(!D) return;
     var o = opz(), mod = lotta() === "npc" ? "p" : "b", E = effetti(D, o), A = D.A;
     var AB = x.ab ? (ABIL[D.arma] || []).filter(function(y){ return y.id === x.ab; })[0] : null;
-    var nome = AB ? AB.n : x.sup ? D.sup.n : (TIPI[x.tipo] ? "Colpo " + TIPI[x.tipo].n.toLowerCase() : D.arma);
+    var nome = AB ? AB.n : x.sup ? D.sup.n : mod === "p" ? "Attacco con " + D.arma.toLowerCase() : (TIPI[x.tipo] ? "Colpo " + TIPI[x.tipo].n.toLowerCase() : D.arma);
     var righe = [], tot = 0, formula = "", crit = false, riga = "";
     if(mod === "b" && !effetti(D, o).fre && D.st.indexOf("frenesia") >= 0 && D.celle.length) righe.push("🚫 In Frenesia le celle non funzionano");
     if(x.sup){
@@ -449,13 +449,12 @@
       var dadi = crit ? L.length * A.f : L.reduce(function(a, v){ return a + v; }, 0);
       var tipo = AB ? AB.tipo : x.tipo;
       if(AB && AB.solo){ righe.push(D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO" : "") + " · solo i dadi dell'arma"); tot = dadi; }
-      else if(false){
-        /* contro umanoidi l'attacco è sempre mirato: dadi + DES, senza il modificatore dell'arma, niente celle né elemento */
-        var bD = bonus(D.DESb) + (E.bDES - bonus(D.DES)), base = dadi + bD;
-        righe.push("Mirato: " + D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO " + dadi : " = " + dadi) + " · DES " + segno(bD) + " = " + base);
+      else if(mod === "p"){
+        /* contro umanoidi (Manuale, cap. 21): danni = dadi dell'arma + FOR; niente celle, niente elemento, niente modificatori dell'arma */
+        var base = dadi + E.bFOR;
+        righe.push(D.n + "D" + A.f + " [" + L.join(", ") + "]" + (crit ? " → CRITICO " + dadi : " = " + dadi) + " · FOR " + segno(E.bFOR) + " = " + base);
         tot = base;
       } else {
-        if(mod === "p") tipo = "mir";   /* contro umanoidi: come contro un Behemoth, ma sempre mirato (5/12) */
         var T = TIPI[tipo], bon = T.st === "FOR" ? E.bFOR : E.bDES, base2 = dadi + bon;
         var P = percentuali(D, o, tipo, AB ? AB.pot : false), parz = perEccesso(base2 * (1 + P.tot / 100));
         var quad = AB && AB.quad ? Math.min(6, o.quad || 6) : 0;
@@ -469,7 +468,7 @@
       if(AB) righe.unshift("✨ Abilità: costa 3 cariche");
       else if(mod !== "p"){ var mx = o.crit ? A.f : Math.max.apply(null, L), car = mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; righe.push("⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") : "nessuna carica")); }   /* le cariche solo contro i Behemoth */
     }
-    var testa = (mod === "p" ? "🗡 contro umanoidi · sempre mirato" : lotta() === "beh" ? "🐉 contro un Behemoth" : "🐉 regole contro i Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
+    var testa = (mod === "p" ? "🗡 contro umanoidi" : lotta() === "beh" ? "🐉 contro un Behemoth" : "🐉 regole contro i Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
     righe.unshift(testa);
     if(o.crit){ o.crit = false; disegna(); }
     if(typeof window.ssMostraTiro === "function")
@@ -480,7 +479,7 @@
      CD = 5 + bonus DES del mostro; contro NPC e Slayer 1D20 + bonus DES SENZA il modificatore dell'arma, CD 13 (Manuale, «Tiri fondamentali»). */
   function bonusColpo(D, o, tipo, npc){
     var E = effetti(D, o), dD = E.bDES - bonus(D.DES);   /* gli stati che tolgono DES */
-    if(npc) tipo = "mir";   /* contro umanoidi: sempre mirato, con il modificatore dell'arma (5/12) */
+    if(npc) return { b: bonus(D.DESb) + dD, st: "DES", sv: D.st.indexOf("sovraesposto") >= 0 };   /* contro umanoidi: DES senza il modificatore dell'arma, qualunque tipo */
     var c = TIPI[tipo].c; return { b: c === "FOR" ? E.bFOR : E.bDES, st: c, sv: c === "DES" && D.st.indexOf("sovraesposto") >= 0 };
   }
   function colpire(tipo){
@@ -488,7 +487,7 @@
     var o = opz(), npc = lotta() === "npc", B = bonusColpo(D, o, tipo, npc);
     var a = d(20), b2 = B.sv ? d(20) : null, nat = b2 == null ? a : Math.min(a, b2), tot = nat + B.b;
     var nome = "Per colpire" + (npc ? "" : " · colpo " + TIPI[tipo].n.toLowerCase());
-    var righe = [npc ? "🗡 contro umanoidi: CD 13 · colpo mirato, 1D20 + DES" : "🐉 contro un Behemoth: CD = 5 + bonus DES del mostro (sulla Plancia)",
+    var righe = [npc ? "🗡 contro umanoidi: CD 13 · 1D20 + DES (senza il modificatore dell'arma)" : "🐉 contro un Behemoth: CD = 5 + bonus DES del mostro (sulla Plancia)",
       "1D20 [" + a + (b2 != null ? ", " + b2 + "] svantaggio (sovraesposto) → " + nat : "]") + " " + B.st + " " + segno(B.b) + " = " + tot];
     if(nat === 20) righe.push("✨ 20 naturale"); if(nat === 1) righe.push("💀 1 naturale");
     if(typeof window.ssMostraTiro === "function")
@@ -504,7 +503,7 @@
     if(!D || !W){ var h0 = '<div class="sc-wempty">Scegli la categoria dell’arma principale per vederne qui abilità, danni e cariche, con i tiri.</div>'; if(box._h !== h0){ box._h = h0; box.innerHTML = h0; } return; }
     var o = opz(), npc = lotta() === "npc", E = effetti(D, o), AB = ABIL[D.arma] || [], tipoSc = TIPI[o.tipo] ? o.tipo : (D.A.tipi[0] || "mir");
     var b = function(a, testo, on, extra){ return '<button type="button" class="ss-dn-b' + (on ? " on" : "") + '" data-a="' + a + '"' + (extra || "") + '>' + testo + '</button>'; };
-    var tiro = function(x, etichetta){ return x.nodmg ? '<span class="ss-dn-no">niente danni</span>' : b("ab:" + x.id, "🎲 " + esc(etichetta || "Tira"), false, ' title="' + esc(x.n) + '"'); };
+    var tiro = function(x, etichetta){ return npc ? '<span class="ss-dn-no">solo contro i Behemoth</span>' : x.nodmg ? '<span class="ss-dn-no">niente danni</span>' : b("ab:" + x.id, "🎲 " + esc(etichetta || "Tira"), false, ' title="' + esc(x.n) + '"'); };
     var ri = Math.max(0, ["novizio","cacciatore","discepolo","maestro","fenice"].indexOf(((typeof scGv === "function") ? scGv("sc-rango") : "") || ""));
     var h = '<div class="ss-dn' + (npc ? " npc" : "") + '">';
     /* testa: arma, dadi per livello, tiri dell'attacco base */
@@ -513,22 +512,22 @@
     var BC = bonusColpo(D, o, tipoSc, npc);
     h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
       + b("colpo:" + tipoSc, "🎯 Per colpire · 1D20 " + BC.st + " " + segno(BC.b) + (BC.sv ? " (svantaggio)" : ""), false, ' title="' + (npc ? "CD 13" : "CD = 5 + bonus DES del Behemoth") + '"')
-      + (npc ? b("princ", "🎲 Attacca · colpo mirato", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + (D.sup.dadi || D.sup.colpi) + "D" + D.sup.f, false)
+      + (npc ? b("princ", "🎲 Attacca", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + (D.sup.dadi || D.sup.colpi) + "D" + D.sup.f, false)
              : b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false)) + '</div>';
     /* che tipo di attacco: l'arma può fare tutti e tre i tipi; con lo stordente compare «sulla testa», come nel bot */
-    if(npc) h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + b("tipo:mir", "Mirato <i>(DES)</i>", true, " disabled") + '<span class="ss-dn-no">contro umanoidi l\'attacco è sempre mirato</span></div>';
+    if(npc) h += '<div class="ss-dn-tipo"><span class="ss-dn-no">contro umanoidi: per colpire DES, danni + FOR, niente celle né modificatori dell\'arma</span></div>';
     else h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("tipo:" + t, TIPI[t].n + ' <i>(' + TIPI[t].st + ')</i>', tipoSc === t); }).join("")
       + (tipoSc === "sto" ? b("testa", "🎯 Sulla testa · stordimento +50%", o.testa) : "") + '</div>';
     /* scelte che valgono per tutti i tiri */
     h += '<div class="ss-dn-opz">';
-    if(true){
+    if(!npc){
       h += '<span class="ss-dn-g"><small>Elemento</small>' + b("el:1", "Opposto +25%", o.el === 1) + b("el:0", "Neutro", o.el === 0) + b("el:-1", "Stesso −25%", o.el === -1) + '</span>';
       var cond = E.fre ? [] : D.celle.filter(function(c){ return !c.tipo; });
       if(cond.length) h += '<span class="ss-dn-g"><small>' + (npc ? "Il bersaglio è…" : "Il Behemoth è…") + '</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</span>';
       h += '<span class="ss-dn-g">' + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
-    } else h += '<span class="ss-dn-g">' + b("crit", "💥 Critico", o.crit) + '</span>';
-    var cel = E.fre ? [] : D.celle.filter(function(c){ return c.tipo && (!npc || c.tipo === "mir"); });
-    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + (npc ? " · DES " + segno(E.bDES) + " · sempre mirato" : " · FOR " + segno(E.bFOR) + " · DES " + segno(E.bDES)) + (E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
+    } else h += '<span class="ss-dn-g">' + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
+    var cel = npc || E.fre ? [] : D.celle.filter(function(c){ return c.tipo; });
+    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + " · FOR " + segno(E.bFOR) + (npc ? "" : " · DES " + segno(E.bDES)) + (npc ? " · niente celle contro umanoidi" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
     h += '<div class="sc-wch">Cariche: ' + esc(W.ch) + '</div>';
     if(W.bm) h += '<div class="sc-wsp bm"><div class="ss-dn-tx"><b>Mossa bonus</b>' + (W.bm.d ? '<div>' + riga(W.bm.d) + '</div>' : "") + (W.bm.r || []).map(function(r){ return '<div><i>' + riga(r[0]) + ':</i> ' + riga(r[1]) + '</div>'; }).join("") + '</div></div>';
     /* le abilità: testo a sinistra, tiri di lato */
@@ -559,7 +558,7 @@
     if(p[0] === "t") return colpo({ tipo: v });
     if(p[0] === "colpo") return colpire(v);
     if(p[0] === "ab") return colpo({ ab: v });
-    if(p[0] === "princ") return colpo({ tipo: "mir" });
+    if(p[0] === "princ") return colpo({ tipo: "lac" });
     if(p[0] === "sup") return colpo({ sup: true });
     if(p[0] === "el") o.el = +v;
     else if(p[0] === "cel"){ var i = o.cel.indexOf(v); if(i >= 0) o.cel.splice(i, 1); else o.cel.push(v); }
