@@ -158,6 +158,7 @@
     void esito.offsetWidth; esito.classList.add("lancio");
     clearTimeout(esitoT); esitoT = setTimeout(function(){ esito.classList.remove("on", "lancio"); }, 7000);
     suono("dice");
+    try { if(typeof window.grTiro === "function") window.grTiro(pg(), nome, tot, formula, crit); } catch(e){}   /* nel quadro del gruppo, sotto il personaggio */
     nota("tiro", nome + ": " + tot + " (" + formula + (n > 1 || mod ? " → " + dadi.join("+") + (mod ? segno(mod) : "") : "") + ")" + (crit === "su" ? " · 20 naturale" : crit === "giu" ? " · 1 naturale" : ""));
     return tot;
   }
