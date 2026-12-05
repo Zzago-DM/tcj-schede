@@ -473,7 +473,7 @@
     var box = $("sc-winfo"); if(!box) return;
     var D = dati(), W = D && typeof WD !== "undefined" ? WD.filter(function(w){ return w.n === D.arma; })[0] : null;
     if(!D || !W){ var h0 = '<div class="sc-wempty">Scegli la categoria dell’arma principale per vederne qui abilità, danni e cariche, con i tiri.</div>'; if(box._h !== h0){ box._h = h0; box.innerHTML = h0; } return; }
-    var o = opz(), npc = lotta() === "npc", E = effetti(D, o), AB = ABIL[D.arma] || [];
+    var o = opz(), npc = lotta() === "npc", E = effetti(D, o), AB = ABIL[D.arma] || [], tipoSc = TIPI[o.tipo] ? o.tipo : (D.A.tipi[0] || "mir");
     var b = function(a, testo, on, extra){ return '<button type="button" class="ss-dn-b' + (on ? " on" : "") + '" data-a="' + a + '"' + (extra || "") + '>' + testo + '</button>'; };
     var tiro = function(x, etichetta){ return x.nodmg ? '<span class="ss-dn-no">niente danni</span>' : b("ab:" + x.id, "🎲 " + esc(etichetta || "Tira"), false, ' title="' + esc(x.n) + '"'); };
     var ri = Math.max(0, ["novizio","cacciatore","discepolo","maestro","fenice"].indexOf(((typeof scGv === "function") ? scGv("sc-rango") : "") || ""));
@@ -483,14 +483,17 @@
     h += '<div class="sc-wtr">' + W.tr.map(function(d, i){ return '<div class="' + (D.n && i === [1,2,3,4,6].indexOf(D.n) ? "on" : "") + '"><small>' + RL[i] + '</small>' + esc(d) + '</div>'; }).join("") + '</div>';
     h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
       + (npc ? b("princ", "🎲 " + esc(D.arma), false) + b("sup", "🎲 " + esc(D.sup.n) + " " + D.sup.colpi + "D" + D.sup.f, false)
-             : ["mir", "lac", "sto"].map(function(t){ return b("t:" + t, "🎲 Colpo " + TIPI[t].n.toLowerCase(), false); }).join("")) + '</div>';   /* l'arma può fare tutti e tre i tipi di danno */
+             : b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false)) + '</div>';
+    /* che tipo di attacco: l'arma può fare tutti e tre i tipi; con lo stordente compare «sulla testa», come nel bot */
+    if(!npc) h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("tipo:" + t, TIPI[t].n + ' <i>(' + TIPI[t].st + ')</i>', tipoSc === t); }).join("")
+      + (tipoSc === "sto" ? b("testa", "🎯 Sulla testa · stordimento +50%", o.testa) : "") + '</div>';
     /* scelte che valgono per tutti i tiri */
     h += '<div class="ss-dn-opz">';
     if(!npc){
       h += '<span class="ss-dn-g"><small>Elemento</small>' + b("el:1", "Opposto +25%", o.el === 1) + b("el:0", "Neutro", o.el === 0) + b("el:-1", "Stesso −25%", o.el === -1) + '</span>';
       var cond = E.fre ? [] : D.celle.filter(function(c){ return !c.tipo; });
       if(cond.length) h += '<span class="ss-dn-g"><small>Il Behemoth è…</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</span>';
-      h += '<span class="ss-dn-g">' + b("testa", "Sulla testa (stordente)", o.testa) + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
+      h += '<span class="ss-dn-g">' + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
     } else h += '<span class="ss-dn-g">' + b("crit", "💥 Critico", o.crit) + '</span>';
     var cel = npc || E.fre ? [] : D.celle.filter(function(c){ return c.tipo; });
     h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + " · FOR " + segno(E.bFOR) + (npc ? "" : " · DES " + segno(E.bDES)) + (npc ? " · contro NPC le celle non contano" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
@@ -529,6 +532,7 @@
     else if(p[0] === "cel"){ var i = o.cel.indexOf(v); if(i >= 0) o.cel.splice(i, 1); else o.cel.push(v); }
     else if(p[0] === "quad") o.quad = +v;
     else if(p[0] === "testa") o.testa = !o.testa;
+    else if(p[0] === "tipo"){ o.tipo = v; if(v !== "sto") o.testa = false; }
     else if(p[0] === "fre") o.fre = !o.fre;
     else if(p[0] === "crit") o.crit = !o.crit;
     salvaOpz(); disegna();

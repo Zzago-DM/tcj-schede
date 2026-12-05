@@ -506,3 +506,7 @@ html[data-gi-pos=alto] .ss-tools{top:126px}
 @media(hover:none){.ss-dg-x{opacity:.6}}
 .ss-nuova-ver{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483600;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--gold,#c9a84c);background:rgba(20,14,8,.96);color:var(--gold,#c9a84c);font-family:"Cinzel",serif;font-size:.8rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.6)}
 #sc-abil,#scheda textarea#sc-abil{display:none!important}
+#scheda .ss-dn-tipo{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:0 0 .5rem}
+#scheda .ss-dn-tipo small{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-right:.2rem}
+#scheda .ss-dn-tipo i{font-style:normal;opacity:.6;font-size:.72em}
+#scheda .ss-dn-base .ss-dn-b{font-size:.86rem;padding:.4rem .8rem;color:var(--text);border-color:rgba(var(--gold-rgb),.55)}
