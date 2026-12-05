@@ -73,6 +73,15 @@
     if(i >= 0) a.splice(i, 1); else a.push(k);
     salvaChiusi(a); applicaChiusi();
   }
+  /* doppio clic (o doppio tocco) su un riquadro: si apre in grande, come col pulsante ⤢.
+     Non scatta su campi, pulsanti e menu, così il doppio clic per selezionare una parola continua a funzionare */
+  document.addEventListener("dblclick", function(e){
+    var t = e.target; if(!t.closest) return;
+    if(t.closest("input,textarea,select,button,a,label,[contenteditable],iframe,.ss-bar,#ss-ov,#ss-3d")) return;
+    var c = t.closest("#scheda .sc-wrap > [data-pz]"); if(!c || document.documentElement.classList.contains("ss-componi")) return;
+    e.preventDefault(); try { var sel = getSelection(); if(sel) sel.removeAllRanges(); } catch(er){}
+    ingrandisci(c);
+  });
   function ingrandisci(c){
     if(inPrimo){ rimetti(); return; }
     if(!ov){ ov = document.createElement("div"); ov.id = "ss-ov"; document.body.appendChild(ov);
