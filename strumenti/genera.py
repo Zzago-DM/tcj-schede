@@ -76,5 +76,9 @@ QUI = "https://zzago-dm.github.io/tcj-schede/"
 import hashlib
 def ver(f): return hashlib.md5((R / f).read_bytes()).hexdigest()[:8]   # cambia quando cambia il file: niente versioni vecchie in memoria
 s = s.replace("</body>", '<link rel="stylesheet" href="%scss/scheda.css?v=%s">\n<script src="%sjs/scheda.js?v=%s"></script>\n<script src="%sjs/funzioni.js?v=%s"></script>\n<script src="%sjs/aggiunte.js?v=%s"></script>\n</body>' % (QUI, ver("css/scheda.css"), QUI, ver("js/scheda.js"), QUI, ver("js/funzioni.js"), QUI, ver("js/aggiunte.js")), 1)
+# controllo delle versioni: la pagina sa qual è la sua versione e, se online ce n'è una nuova, si aggiorna da sola
+VERS = hashlib.md5(s.encode("utf-8")).hexdigest()[:10]
+s = s.replace("</head>", '<script>window.SS_VER="%s";</script>\n</head>' % VERS, 1)
+(R / "versione.json").write_text('{"v":"%s"}\n' % VERS, encoding="utf-8")
 (R / "index.html").write_text(s, encoding="utf-8")
 print("index.html creata:", len(s), "caratteri")

@@ -259,3 +259,29 @@
   /* la Modifica area (js/area-modifica.js) sposta i riquadri: rimetto le barre a quelli nuovi */
   new MutationObserver(function(){ nascondiAltri(); if(document.querySelector("#scheda .sc-wrap [data-pz]:not(:has(>.ss-bar))")) barre(); }).observe(document.getElementById("scheda") || document.body, { childList: true, subtree: true });
 })();
+
+/* ===== versione nuova del sito della scheda (5/12) =====
+   GitHub tiene la pagina in memoria fino a 10 minuti: ogni tanto (e quando si torna sulla pagina) controllo versione.json.
+   Se è cambiata: ricarico subito se nessuno sta scrivendo, altrimenti un avviso con «Aggiorna». */
+(function(){
+  if(!window.SS_VER) return;
+  var avviso = null, ultimo = 0;
+  function scrive(){ var a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable); }
+  function nuova(){
+    if(!scrive() && !document.querySelector(".tcj-tok-ov, .tcj-conf, .sb-ov")){ location.reload(); return; }
+    if(avviso) return;
+    avviso = document.createElement("button"); avviso.type = "button"; avviso.className = "ss-nuova-ver";
+    avviso.textContent = "✨ C'è una versione nuova della scheda · Aggiorna";
+    avviso.addEventListener("click", function(){ location.reload(); });
+    document.body.appendChild(avviso);
+  }
+  function controlla(){
+    if(Date.now() - ultimo < 60000) return; ultimo = Date.now();
+    fetch("https://zzago-dm.github.io/tcj-schede/versione.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if(j && j.v && j.v !== window.SS_VER) nuova(); }).catch(function(){});
+  }
+  setTimeout(controlla, 15000);
+  setInterval(function(){ if(!document.hidden) controlla(); }, 180000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) controlla(); });
+})();

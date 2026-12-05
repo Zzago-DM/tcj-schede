@@ -483,14 +483,14 @@
     h += '<div class="sc-wtr">' + W.tr.map(function(d, i){ return '<div class="' + (D.n && i === [1,2,3,4,6].indexOf(D.n) ? "on" : "") + '"><small>' + RL[i] + '</small>' + esc(d) + '</div>'; }).join("") + '</div>';
     h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
       + (npc ? b("princ", "🎲 " + esc(D.arma), false) + b("sup", "🎲 " + esc(D.sup.n) + " " + D.sup.colpi + "D" + D.sup.f, false)
-             : D.A.tipi.map(function(t){ return b("t:" + t, "🎲 Colpo " + TIPI[t].n.toLowerCase(), false); }).join("")) + '</div>';
+             : ["mir", "lac", "sto"].map(function(t){ return b("t:" + t, "🎲 Colpo " + TIPI[t].n.toLowerCase(), false); }).join("")) + '</div>';   /* l'arma può fare tutti e tre i tipi di danno */
     /* scelte che valgono per tutti i tiri */
     h += '<div class="ss-dn-opz">';
     if(!npc){
       h += '<span class="ss-dn-g"><small>Elemento</small>' + b("el:1", "Opposto +25%", o.el === 1) + b("el:0", "Neutro", o.el === 0) + b("el:-1", "Stesso −25%", o.el === -1) + '</span>';
       var cond = E.fre ? [] : D.celle.filter(function(c){ return !c.tipo; });
       if(cond.length) h += '<span class="ss-dn-g"><small>Il Behemoth è…</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</span>';
-      h += '<span class="ss-dn-g">' + (D.A.tipi.indexOf("sto") >= 0 || AB.some(function(x){ return x.tipo === "sto"; }) ? b("testa", "Sulla testa", o.testa) : "") + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
+      h += '<span class="ss-dn-g">' + b("testa", "Sulla testa (stordente)", o.testa) + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
     } else h += '<span class="ss-dn-g">' + b("crit", "💥 Critico", o.crit) + '</span>';
     var cel = npc || E.fre ? [] : D.celle.filter(function(c){ return c.tipo; });
     h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + " · FOR " + segno(E.bFOR) + (npc ? "" : " · DES " + segno(E.bDES)) + (npc ? " · contro NPC le celle non contano" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
