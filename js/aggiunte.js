@@ -36,7 +36,8 @@
     [0.25, 0.5, 0.75, 1].forEach(function(f){ h += '<polygon class="ss-esa-g" points="' + SC_STATS.map(function(_, i){ return pt(i, R * f).join(","); }).join(" ") + '"/>'; });
     SC_STATS.forEach(function(_, i){ var p = pt(i, R); h += '<line class="ss-esa-g" x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '"/>'; });
     h += '<polygon class="ss-esa-v" points="' + v.map(function(x, i){ return pt(i, R * Math.max(0.04, x / max)).join(","); }).join(" ") + '"/>';
-    v.forEach(function(x, i){ var p = pt(i, R * Math.max(0.04, x / max)); h += '<circle class="ss-esa-p" cx="' + p[0] + '" cy="' + p[1] + '" r="3.2"/>'; });
+    v.forEach(function(x, i){ var p = pt(i, R * Math.max(0.04, x / max)), s = SC_STATS[i];   /* anche il pallino apre le competenze */
+      h += '<g class="ss-esa-pt' + (STAT_SEL === s.id ? " sel" : "") + '" data-s="' + s.id + '"><circle class="ss-esa-hit" cx="' + p[0] + '" cy="' + p[1] + '" r="10"/><circle class="ss-esa-p" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (STAT_SEL === s.id ? 4.6 : 3.2) + '"/></g>'; });
     SC_STATS.forEach(function(s, i){ var p = pt(i, R + 17), q = pt(i, R * Math.max(0.04, v[i] / max));
       h += '<g class="ss-esa-l' + (STAT_SEL === s.id ? " sel" : "") + '" data-s="' + s.id + '" tabindex="0" role="button" aria-pressed="' + (STAT_SEL === s.id) + '" aria-label="' + s.nm + ': mostra le competenze">'
         + '<rect x="' + (p[0] - 30) + '" y="' + (p[1] - 11) + '" width="60" height="20" rx="10"/>'

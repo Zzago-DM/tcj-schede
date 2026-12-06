@@ -289,6 +289,7 @@ html.ss-componi .ss-bar{opacity:1}
 .ss-esa-g{fill:none;stroke:rgba(var(--gold-rgb),.18);stroke-width:1}
 .ss-esa-v{fill:rgba(var(--gold-rgb),.22);stroke:var(--gold);stroke-width:2;stroke-linejoin:round;transition:all .4s}
 .ss-esa-p{fill:#f3dc9a}
+.ss-esa-pt{cursor:pointer}.ss-esa-hit{fill:transparent}.ss-esa-pt:hover .ss-esa-p,.ss-esa-pt.sel .ss-esa-p{fill:#fff3c4;stroke:#c9a44a;stroke-width:1.4}
 .ss-esa text{font-family:"Cinzel",serif;font-size:11px;fill:var(--text2)}
 .ss-esa .ss-esa-x{fill:#ecdcb8;font-weight:700}
 
