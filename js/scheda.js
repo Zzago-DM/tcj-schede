@@ -184,11 +184,11 @@
 
 
   /* ---------- pulsanti per gli altri siti della campagna, sotto il titolo ---------- */
-  /* ogni sito della campagna ha il colore di un Aether: sito completo Terrestre (verde), scheda Oscuro (viola),
-     traduttore Glaciale, manuale Radiante, tavolo in oro come sul sito. Ardente (rosso) e Folgorante (giallo) sono liberi per i prossimi siti. */
-  /* il sito completo è Terrestre; gli altri a coppie di Aether: Radiante / Oscuro, Glaciale / Ardente */
+  /* colori dei pulsanti: sito completo in oro (il colore del sito), mappa 3D Terrestre (verde), scheda Oscuro (viola),
+     traduttore Glaciale, manuale Radiante, tavolo Ardente. Folgorante (giallo) è libero per i prossimi siti. */
   var SITI = [
-    ["🏰","Sito completo","https://zzago-dm.github.io/careless-journey/","ss-terra"],
+    ["🏰","Sito completo","https://zzago-dm.github.io/careless-journey/","ss-oro"],
+    ["🗺","Mappa 3D","https://zzago-dm.github.io/mappa_espansa/","ss-terra"],
     ["📖","Manuale dello Slayer","https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf","ss-radiante"],
     ["📜","Scheda dello Slayer","","ss-oscuro ss-qui"],
     ["🗝","Traduttore delle lingue","https://zzago-dm.github.io/tcj-traduttore/","ss-ghiaccio"],
