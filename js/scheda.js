@@ -28,11 +28,33 @@
 
   /* ---------- chi può vedere cosa ----------
      Master (token salvato sul dispositivo): tutte le schede, come con l'accesso Master del sito.
-     Giocatore: solo la scheda (o le schede) che ha aperto col suo codice; le altre spariscono da linguette e menu. */
+     Giocatore: la propria scheda (la prima aperta, per sempre) e quelle aperte col codice finché la pagina è aperta;
+     le altre spariscono da linguette e menu. */
   var MASTER = false;
   try { MASTER = !!(JSON.parse(localStorage.getItem("tcjgh_master") || "null") || {}).token; } catch(e){}
   if(MASTER){ try { mOpen = true; } catch(e){ window.mOpen = true; } }   /* mOpen è dichiarato con let nel sito: va assegnato così */
-  function mie(){ try { return paOpenList().filter(function(k){ return SC_CHARS.some(function(c){ return c.k === k; }); }); } catch(e){ return []; } }
+  /* La prima scheda aperta su questo dispositivo è «la sua» (tcj-ss-mia): resta aperta per sempre, senza scadenza.
+     Le altre schede aperte con il loro codice valgono finché la pagina resta aperta: alla chiusura l'accesso si toglie
+     e la volta dopo serve di nuovo il codice. Il Master continua a vedere tutte le schede. */
+  var MIA = null; try { MIA = localStorage.getItem("tcj-ss-mia"); } catch(e){}
+  function valida(k){ return SC_CHARS.some(function(c){ return c.k === k; }); }
+  function scriviAperte(l){ try { localStorage.setItem("tcj-pa-open", JSON.stringify(l)); } catch(e){} }
+  function tieniMia(soloMia){
+    if(MASTER) return false;
+    var l = []; try { l = paOpenList().filter(valida); } catch(e){}
+    if(!valida(MIA)){ MIA = l.length ? l[0] : null; if(MIA) try { localStorage.setItem("tcj-ss-mia", MIA); } catch(e){} }
+    if(!MIA) return false;
+    var n = soloMia ? [MIA] : (l.indexOf(MIA) < 0 ? l.concat([MIA]) : l);
+    if(n.join() === l.join()) return false;
+    scriviAperte(n); return true;
+  }
+  if(tieniMia(true)){ try { scBuild(); } catch(e){} }                 /* all'apertura: solo la propria scheda */
+  window.addEventListener("pagehide", function(){ tieniMia(true); });   /* alla chiusura: via l'accesso alle altre */
+  if(typeof window.paSetOpen === "function"){ var _so = window.paSetOpen; window.paSetOpen = function(k, on){
+    if(!on && k === MIA && !MASTER) return;                            /* la propria scheda non si chiude */
+    var r = _so.apply(this, arguments); if(on && !MIA) tieniMia(false); return r; }; }
+  if(typeof window.paExpire === "function"){ var _ex = window.paExpire; window.paExpire = function(){ var r = _ex.apply(this, arguments); if(tieniMia(false)) r = false; return r; }; }
+  function mie(){ try { return paOpenList().filter(valida); } catch(e){ return []; } }
   function permesso(k){ if(MASTER) return true; var m = mie(); return !m.length || m.indexOf(k) >= 0; }   /* nessuna aperta: si sceglie il personaggio per mettere il codice */
   function nascondiAltri(){
     if(MASTER) return;
@@ -40,6 +62,7 @@
     document.querySelectorAll('.sl-item,.al-door').forEach(function(t){ var m = /\('(\w+)'\)/.exec(t.getAttribute("onclick") || ""); if(m){ var ok = permesso(m[1]); if(t.hidden === ok) t.hidden = !ok; } });
     var tabs = document.getElementById("sc-tabs"); if(tabs){ var una = mie().length === 1; if(tabs.classList.contains("ss-una") !== una) tabs.classList.toggle("ss-una", una); }
     var m = mie(); try { if(m.length && m.indexOf(scCur) < 0 && typeof scSwitch === "function") scSwitch(m[0]); } catch(e){}
+    try { var lb = document.getElementById("pa-lockbtn"); if(lb && MIA && scCur === MIA && lb.style.display !== "none") lb.style.display = "none"; } catch(e){}   /* la propria scheda resta sempre aperta */
   }
   ["slPick", "alPick"].forEach(function(f){ var o = window[f]; if(typeof o === "function") window[f] = function(k){ if(!permesso(k)) return; return o.apply(this, arguments); }; });
 

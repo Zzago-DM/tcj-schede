@@ -17,7 +17,10 @@ if(lg){h.setAttribute("data-leggero","");
  var t=L.getItem("tcj-tema");if(["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(t)>=0)h.setAttribute("data-tema",t);
 })()}catch(e){}
 </script>
-<script>try{(function(){var L=localStorage,k=L.getItem("tcj-pa-theme"),last=parseInt(L.getItem("tcj-pa-seen")||"0",10),o=JSON.parse(L.getItem("tcj-pa-open")||"[]");if(!k||k!==L.getItem("tcj-sc-cur")||o.indexOf(k)<0||(last&&Date.now()-last>259200000))return;var d={athena:"glaciale",panlan:"oscuro",asonnes:"terrestre"}[k],b=JSON.parse(L.getItem("tcj_bg_"+k)||"{}");document.documentElement.setAttribute("data-pg",k);if(window.TCJ_LEGGERO){}else if(b&&["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(b.t)>=0)document.documentElement.setAttribute("data-tema",b.t);else if(b&&b.t==="attuale")document.documentElement.removeAttribute("data-tema");var c=(b&&b.c)||d;if(c!=="neutro"&&document.documentElement.getAttribute("data-tema")!=="truasilia")document.documentElement.setAttribute("data-el",c);})()}catch(e){}</script>
+<script>/* sfondo del sito (colore dell'elemento): è del dispositivo e non cambia con la scheda dello Slayer (vedi sfPref in js/area-giocatori.js) */
+try{(function(){var L=localStorage,h=document.documentElement,o=JSON.parse(L.getItem("tcj-sfondo")||"null");
+if(!o){var k=L.getItem("tcj-pa-theme");if(!k)return;var b=JSON.parse(L.getItem("tcj_bg_"+k)||"{}");o={c:(b&&b.c)||{athena:"glaciale",panlan:"oscuro",asonnes:"terrestre"}[k]||"neutro"};}
+if(o.c&&o.c!=="neutro"&&h.getAttribute("data-tema")!=="truasilia")h.setAttribute("data-el",o.c);})()}catch(e){}</script>
 <script>/* pagina scheda: sempre neutra, senza tema del sito né navigazione a moduli */document.documentElement.removeAttribute("data-tema");document.documentElement.classList.remove("tcj-mod");</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -80,7 +83,7 @@ var TCJ_VERSIONE="";
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
 <link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
-<link rel="stylesheet" href="css/01-base.css?v=929e2c74">
+<link rel="stylesheet" href="css/01-base.css?v=ac9bc3cb">
 
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=fc52480b" id="hero-anim-css">
@@ -88,7 +91,7 @@ var TCJ_VERSIONE="";
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/04-master-icone.css?v=229c6e9b">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/05-plancia-galleria.css?v=9d3e984e">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/06-master-animazioni.css?v=66458e0d">')</script>
-<link rel="stylesheet" href="css/19-manuale.css?v=00cafc51">
+<link rel="stylesheet" href="css/19-manuale.css?v=ebfdada6">
 <link rel="stylesheet" href="css/39-leggero.css?v=8aa18a2b">
 <link rel="stylesheet" href="css/40-novita.css?v=355faf34">
 <!-- Dati del sito (solo valori: statistiche, testi, tabelle) -->
@@ -96,12 +99,12 @@ var TCJ_VERSIONE="";
 <script>tcjGruppo("ritratti", ["dati/ritratti-giocatori.js?v=30d3f434"])</script>
 <script src="dati/sigillo-e-ranghi.js?v=dc254a47"></script>
 <script src="dati/behemoth.js?v=63f7e5ad"></script>
-<script src="dati/manuale.js?v=2c3b8b7b"></script>
+<script src="dati/manuale.js?v=a780af72"></script>
 <script src="dati/plancia.js?v=ec12896b"></script>
 <script src="dati/behemoth-combattimento.js?v=0e986c41"></script>
 <script src="dati/continenti.js?v=e1883e2d"></script>
 <script src="dati/terra.js?v=5e606a2f"></script>
-<script>window.SS_VER="276fe75dd4";</script>
+<script>window.SS_VER="10900e968b";</script>
 </head>
 <body>
 <script src="sezioni/simboli-svg.js?v=68cb87ff"></script>
@@ -121,11 +124,11 @@ var TCJ_VERSIONE="";
 
 <script src="sezioni/incontri.js?v=96e0ac76"></script>
 
-<link rel="stylesheet" href="css/22-gruppo.css?v=83aee5ef">
+<link rel="stylesheet" href="css/22-gruppo.css?v=b6ff1fb2">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=199e18be"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=35ae34d7"></script>
+<script src="js/area-giocatori.js?v=5147aac6"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
 <script src="js/sblocco-zone.js?v=c8c202a6"></script>
 <script src="js/maelstrom-qualita.js?v=e91b462a"></script>
@@ -187,7 +190,7 @@ var TCJ_VERSIONE="";
 <script src="js/sync-giocatori.js?v=683462f2"></script>
 <script src="js/sync-siti.js?v=71a6b8bc"></script>
 <script src="js/atterrato.js?v=2423b203"></script>
-<script src="js/gruppo.js?v=689079c0"></script>
+<script src="js/gruppo.js?v=eebd17e5"></script>
 <link rel="stylesheet" href="css/43-stiva.css?v=1fa27021">
 <script src="js/scegli-behemoth.js?v=e7731658"></script>
 <script src="js/stiva.js?v=5847b0c4"></script>
@@ -209,7 +212,7 @@ var TCJ_VERSIONE="";
 <script src="js/incontri.js?v=fea1ffd4"></script>
 <script src="js/risparmio.js?v=7a45fb6b"></script>
 <link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=339b2411">
-<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=b00667fc"></script>
+<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=a867f340"></script>
 <script src="https://zzago-dm.github.io/tcj-schede/js/funzioni.js?v=5671c67d"></script>
 <script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=b27a4439"></script>
 </body>
