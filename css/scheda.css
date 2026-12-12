@@ -87,8 +87,10 @@ html body #scheda .sc-card{background:var(--ss-card);border-color:var(--ss-bordo
 .ss-siti a.ss-ghiaccio:hover{background:var(--ice);color:var(--bg);border-color:var(--ice);box-shadow:0 0 30px rgba(126,200,227,.35)}
 .ss-siti .ss-radiante{color:#ead9ff;border-color:rgba(212,168,255,.7);background:rgba(212,168,255,.07)}   /* Radiante: lilla chiaro, ben distinto dal viola Oscuro della scheda */
 .ss-siti a.ss-radiante:hover{background:var(--radiant);color:#1a1226;border-color:var(--radiant);box-shadow:0 0 30px rgba(212,168,255,.4)}
-.ss-siti .ss-oro{color:#c8a84b;border-color:rgba(200,168,75,.5)}
-.ss-siti a.ss-oro:hover{background:#c8a84b;color:var(--bg);border-color:#c8a84b;box-shadow:0 0 30px rgba(200,168,75,.35)}
+.ss-siti .ss-oro{color:#f5b335;border-color:rgba(233,164,28,.7);background:rgba(233,164,28,.08)}   /* sito completo: oro intenso */
+.ss-siti a.ss-oro:hover{background:#e9a41c;color:#1a1204;border-color:#e9a41c;box-shadow:0 0 30px rgba(233,164,28,.45)}
+.ss-siti .ss-fulmine{color:#ffe866;border-color:rgba(240,208,32,.55)}   /* Bestiario: giallo Folgorante */
+.ss-siti a.ss-fulmine:hover{background:#f0d020;color:#1a1604;border-color:#f0d020;box-shadow:0 0 30px rgba(240,208,32,.4)}
 @media(max-width:640px){.ss-siti>*{font-size:.6rem;padding:.48rem .7rem;letter-spacing:.08em}}
 
 /* niente sfumature del colore del personaggio dietro le sezioni (il sito le mette con #scheda[data-el=…]) */
