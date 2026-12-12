@@ -219,13 +219,10 @@
     ["🗺","Mappa 3D","https://zzago-dm.github.io/mappa_espansa/","ss-terra"]
   ];
   function siti(){
-    var sc = document.getElementById("scheda"); if(!sc || document.querySelector(".ss-siti")) return;
+    var sc = document.getElementById("scheda"); if(!sc || sc.dataset.ssPronta) return; sc.dataset.ssPronta = "1";
     /* il quadro del gruppo (PV, turni, cassa) sta in cima, sopra la scheda: si segue lo scontro mentre si gioca */
     var gr = document.getElementById("gruppo"); if(gr) sc.parentNode.insertBefore(gr, sc);
-    var d = document.createElement("div"); d.className = "ss-siti";
-    d.innerHTML = SITI.map(function(x){ return x[2] ? '<a href="' + x[2] + '" target="_blank" rel="noopener noreferrer" class="' + x[3] + '"><span aria-hidden="true">' + x[0] + '</span> ' + x[1] + '</a>'
-      : '<span class="' + x[3] + '" aria-current="page"><span aria-hidden="true">' + x[0] + '</span> ' + x[1] + '</span>'; }).join("");   /* il sito in cui si è: evidenziato, non cliccabile */
-    (gr || sc).parentNode.insertBefore(d, gr || sc);
+    /* i pulsanti degli altri siti ora sono nella tendina in alto (js/siti-menu.js del sito completo) */
     var sub = document.querySelector("#gruppo .gc-sub"); if(sub) sub.textContent = "Ultimi 4 movimenti";
   }
 
