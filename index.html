@@ -22,10 +22,13 @@ if(lg){h.setAttribute("data-leggero","");
 try{(function(){var L=localStorage,h=document.documentElement,o=JSON.parse(L.getItem("tcj-sfondo")||"null");
 if(!o){var k=L.getItem("tcj-pa-theme");if(!k)return;var b=JSON.parse(L.getItem("tcj_bg_"+k)||"{}");o={c:(b&&b.c)||{athena:"glaciale",panlan:"oscuro",asonnes:"terrestre"}[k]||"neutro"};}
 if(o.c&&o.c!=="neutro"&&h.getAttribute("data-tema")!=="truasilia")h.setAttribute("data-el",o.c);})();
-/* sul sito della Zona Master il Master è sempre in oro: subito, senza passare dal cremisi */
-if(window.TCJ_SITO_MASTER&&document.documentElement.getAttribute("data-tema")!=="truasilia")document.documentElement.setAttribute("data-el","oro");}catch(e){}</script>
+/* sul sito della Zona Master il colore del Master (di partenza l'oro) si mette subito, senza passare dal cremisi */
+if(window.TCJ_SITO_MASTER&&document.documentElement.getAttribute("data-tema")!=="truasilia"){var mc=(JSON.parse(localStorage.getItem("tcj_bg_master")||"{}")||{}).c||"oro";if(mc==="neutro")document.documentElement.removeAttribute("data-el");else document.documentElement.setAttribute("data-el",mc);}}catch(e){}</script>
 <script>/* pagina scheda: sempre neutra, senza tema del sito né navigazione a moduli */document.documentElement.removeAttribute("data-tema");document.documentElement.classList.remove("tcj-mod");</script>
 <meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="64x64" href="https://zzago-dm.github.io/tcj-schede/icona-64.png">
+<link rel="icon" type="image/png" sizes="512x512" href="https://zzago-dm.github.io/tcj-schede/icona-512.png">
+<link rel="apple-touch-icon" href="https://zzago-dm.github.io/tcj-schede/icona-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Careless Journey — Scheda dello Slayer</title>
 <script>/* Inserisce nella pagina il contenuto di un file della cartella sezioni/, nel punto esatto in cui viene richiamato */
@@ -106,7 +109,7 @@ var TCJ_VERSIONE="";
 <script src="dati/behemoth-combattimento.js?v=0e986c41"></script>
 <script src="dati/continenti.js?v=e1883e2d"></script>
 <script src="dati/terra.js?v=5e606a2f"></script>
-<script>window.SS_VER="d71387a32b";</script>
+<script>window.SS_VER="dd3c0a423b";</script>
 </head>
 <body>
 <script src="sezioni/simboli-svg.js?v=68cb87ff"></script>
@@ -131,7 +134,7 @@ var TCJ_VERSIONE="";
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=199e18be"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=f2bbfde5"></script>
+<script src="js/area-giocatori.js?v=5fbaf2aa"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
 <script src="js/maelstrom-qualita.js?v=e91b462a"></script>
 <link rel="stylesheet" href="css/27-maelstrom-qualita.css?v=0ded168d">
@@ -199,9 +202,9 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="css/21-incontri.css?v=ca3fc3b6">
 <script src="js/incontri.js?v=fea1ffd4"></script>
 <script src="js/risparmio.js?v=7a45fb6b"></script>
-<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=9da1f339">
-<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=de0a46f2"></script>
+<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=3dd8f414">
+<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=6660c3c4"></script>
 <script src="https://zzago-dm.github.io/tcj-schede/js/funzioni.js?v=5671c67d"></script>
-<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=b27a4439"></script>
+<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=879fbf78"></script>
 </body>
 </html>

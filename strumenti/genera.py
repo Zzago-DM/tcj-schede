@@ -17,6 +17,9 @@ def via(pattern, flags=re.S):
     s = re.sub(pattern, "", s, flags=flags)
 
 s = s.replace("<title>The Careless Journey — Manuale del Mondo</title>", "<title>The Careless Journey — Scheda dello Slayer</title>")
+# icone: quelle della scheda (in questo sito), non quelle del sito della campagna (la pagina usa <base> verso careless-journey)
+s = re.sub(r'href="icona-(\d+)\.png"', r'href="https://zzago-dm.github.io/tcj-schede/icona-\1.png"', s)
+assert "tcj-schede/icona-64.png" in s
 # la pagina scheda si riconosce prima di tutto il resto
 s = s.replace("<head>\n", "<head>\n<script>window.TCJ_PAGINA_SCHEDA=true;</script>\n", 1)
 via(r'<div id="intro">.*?</div>\s*<button id="introSkip"[^>]*>[^<]*</button>\s*</div>\s*')

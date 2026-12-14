@@ -72,7 +72,7 @@
   function salvaChiusi(a){ try { localStorage.setItem("tcj-ss-chiusi-" + pg(), JSON.stringify(a)); } catch(e){} }
 
   /* ---------- riquadri: barra ⤢ / – ---------- */
-  var ov = null, segnaposto = null, inPrimo = null;
+  var ov = null, inPrimo = null, grandi = [];
   function barre(){
     document.querySelectorAll("#scheda .sc-wrap [data-pz]").forEach(function(c){
       if(c.querySelector(":scope>.ss-bar")) return;
@@ -105,23 +105,39 @@
     e.preventDefault(); try { var sel = getSelection(); if(sel) sel.removeAllRanges(); } catch(er){}
     ingrandisci(c);
   });
-  function ingrandisci(c){
-    if(inPrimo){ rimetti(); return; }
+  /* ingrandire: il riquadro va in primo piano (#ss-ov). «Arma principale» e «Abilità Arma» si aprono sempre insieme,
+     arma a sinistra e abilità a destra; ognuna si chiude da sola col suo ✕ e l'altra resta, al centro (14/12/2026) */
+  var COPPIA = ["arma1", "abilita"];
+  function uno(c){
     if(!ov){ ov = document.createElement("div"); ov.id = "ss-ov"; document.body.appendChild(ov);
       ov.addEventListener("click", function(e){ if(e.target === ov) rimetti(); }); }
     c.classList.remove("ss-chiusa");
-    segnaposto = document.createComment("riquadro"); c.parentNode.insertBefore(segnaposto, c);
-    ov.appendChild(c); ov.classList.add("on"); inPrimo = c; document.body.style.overflow = "hidden";
+    var seg = document.createComment("riquadro"); c.parentNode.insertBefore(seg, c); c._ssSeg = seg;
+    ov.appendChild(c); grandi.push(c);
     document.dispatchEvent(new CustomEvent("ss-grande", { detail: c }));   /* js/funzioni.js aggiunge l'approfondimento */
-    var bt = c.querySelector(":scope>.ss-bar [data-ss=gr]"); if(bt){ bt.textContent = "✕"; bt.title = "Rimpicciolisci"; }
+    var bt = c.querySelector(":scope>.ss-bar [data-ss=gr]"); if(bt){ bt.textContent = "✕"; bt.title = "Chiudi"; }
   }
-  function rimetti(){
-    if(!inPrimo) return;
-    document.dispatchEvent(new CustomEvent("ss-piccolo", { detail: inPrimo }));
-    segnaposto.parentNode.insertBefore(inPrimo, segnaposto); segnaposto.remove();
-    var bt = inPrimo.querySelector(":scope>.ss-bar [data-ss=gr]"); if(bt){ bt.textContent = "⤢"; bt.title = "Ingrandisci"; }
-    inPrimo = null; ov.classList.remove("on"); document.body.style.overflow = ""; applicaChiusi();
+  function ingrandisci(c){
+    if(grandi.indexOf(c) >= 0){ rimettiUno(c); return; }
+    if(grandi.length) rimetti();
+    var k = c.getAttribute("data-pz");
+    if(COPPIA.indexOf(k) >= 0){
+      COPPIA.forEach(function(x){ var r = x === k ? c : document.querySelector('#scheda .sc-wrap > [data-pz="' + x + '"]'); if(r) uno(r); });
+    } else uno(c);
+    inPrimo = grandi[0] || null;
+    ov.classList.toggle("doppio", grandi.length > 1); ov.classList.add("on"); document.body.style.overflow = "hidden";
   }
+  function rimettiUno(c){
+    var i = grandi.indexOf(c); if(i < 0) return;
+    document.dispatchEvent(new CustomEvent("ss-piccolo", { detail: c }));
+    var seg = c._ssSeg; if(seg && seg.parentNode){ seg.parentNode.insertBefore(c, seg); seg.remove(); } c._ssSeg = null;
+    var bt = c.querySelector(":scope>.ss-bar [data-ss=gr]"); if(bt){ bt.textContent = "⤢"; bt.title = "Ingrandisci"; }
+    grandi.splice(i, 1); inPrimo = grandi[0] || null;
+    if(ov) ov.classList.toggle("doppio", grandi.length > 1);
+    if(!grandi.length){ if(ov) ov.classList.remove("on"); document.body.style.overflow = ""; }
+    applicaChiusi();
+  }
+  function rimetti(){ grandi.slice().forEach(rimettiUno); }
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest(".ss-bar button");
     if(b){ var tipo = b.getAttribute("data-ss"); if(tipo === "mv" || tipo === "lg") return;   /* spostare e allargare: js/funzioni.js */
@@ -186,7 +202,8 @@
   /* arma principale → modello 3D dentro il riquadro, sotto nome e categoria (accanto c'è il riquadro delle abilità).
      Si carica da solo; se il personaggio non ha ancora il modello, il posto resta vuoto. */
   function arma(){
-    var c = document.querySelector('#scheda [data-pz="arma1"]'); if(!c) return;
+    /* anche quando il riquadro è ingrandito (sta in #ss-ov): prima i pulsanti «A muro» / «In 3D» lì non facevano niente */
+    var c = document.querySelector('#ss-ov [data-pz="arma1"]') || document.querySelector('#scheda [data-pz="arma1"]'); if(!c) return;
     var a = ARMI3D[pg()], v = c.querySelector(".ss-arma-vista");
     if(!a){ if(v) v.remove(); return; }
     var modo = "ripiano"; try { modo = localStorage.getItem("tcj-ss-arma-modo") || "ripiano"; } catch(e){}

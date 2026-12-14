@@ -466,7 +466,7 @@
         if(tipo === "sto" && o.testa) righe.push("🌀 Allo stordimento (testa +50%): " + (perEccesso(base2 * (1 + (P.tot + 50) / 100)) + quad));
         if(AB && AB.vicine) righe.push("🔗 3 parti vicine, tutte diverse: " + Math.max(0, tot - 4) + " ciascuna");
       }
-      if(AB) righe.unshift("✨ Abilità: costa 3 cariche");
+      if(AB) righe.unshift("✨ Abilità · " + (AB.tipo ? TIPI[AB.tipo].n.toLowerCase() + " · " : "") + "3 cariche consumate");
       else if(mod !== "p"){ var mx = o.crit ? A.f : Math.max.apply(null, L), car = mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; righe.push("⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") : "nessuna carica")); }   /* le cariche solo contro i Behemoth */
     }
     var testa = (mod === "p" ? "🗡 contro umanoidi" : lotta() === "beh" ? "🐉 contro un Behemoth" : "🐉 regole contro i Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
@@ -500,37 +500,45 @@
   /* il riquadro: il testo delle abilità resta (come sul sito completo) e accanto a ogni abilità c'è il suo tiro */
   var RL = ["Lv 1–5", "Lv 6–10", "Lv 11–15", "Lv 16–20", "Lv 21–30"];
   function riga(t){ return esc(t); }
+  /* Elemento, condizioni delle celle e «Abilità aggiuntive» (sulla testa, Frenesia, Critico): valgono per l'attacco normale e per le abilità */
+  function opzioni(D, o, npc, E, b){
+    var h = '<div class="ss-dn-opz">';
+    if(!npc){
+      h += '<span class="ss-dn-g"><small>Elemento</small>' + b("el:1", "Opposto +25%", o.el === 1) + b("el:0", "Neutro", o.el === 0) + b("el:-1", "Stesso −25%", o.el === -1) + '</span>';
+      var cond = E.fre ? [] : D.celle.filter(function(c){ return !c.tipo; });
+      if(cond.length) h += '<span class="ss-dn-g"><small>Il Behemoth è…</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</span>';
+    }
+    h += '<span class="ss-dn-g"><small>Abilità aggiuntive</small>'
+      + (npc ? "" : b("testa", "🎯 Sulla testa · attacco stordente +50%", o.testa, ' title="Vale solo per gli attacchi stordenti"'))
+      + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
+    var cel = npc || E.fre ? [] : D.celle.filter(function(c){ return c.tipo; });
+    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + " · FOR " + segno(E.bFOR) + (npc ? "" : " · DES " + segno(E.bDES)) + (npc ? " · niente celle contro umanoidi" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
+    return h;
+  }
   function disegna(){
     var box = $("sc-winfo"); if(!box) return;
     var D = dati(), W = D && typeof WD !== "undefined" ? WD.filter(function(w){ return w.n === D.arma; })[0] : null;
     if(!D || !W){ var h0 = '<div class="sc-wempty">Scegli la categoria dell’arma principale per vederne qui abilità, danni e cariche, con i tiri.</div>'; if(box._h !== h0){ box._h = h0; box.innerHTML = h0; } return; }
     var o = opz(), npc = lotta() === "npc", E = effetti(D, o), AB = ABIL[D.arma] || [], tipoSc = TIPI[o.tipo] ? o.tipo : (D.A.tipi[0] || "mir");
     var b = function(a, testo, on, extra){ return '<button type="button" class="ss-dn-b' + (on ? " on" : "") + '" data-a="' + a + '"' + (extra || "") + '>' + testo + '</button>'; };
-    var tiro = function(x, etichetta){ return npc ? '<span class="ss-dn-no">solo contro i Behemoth</span>' : x.nodmg ? '<span class="ss-dn-no">niente danni</span>' : b("ab:" + x.id, "🎲 " + esc(etichetta || "Tira"), false, ' title="' + esc(x.n) + '"'); };
+    var blocca = car() < 3 ? ' disabled title="Servono 3 cariche"' : "";
+    var tiro = function(x, etichetta){
+      if(npc) return '<span class="ss-dn-no">solo contro i Behemoth</span>';
+      var tp = x.tipo ? '<span class="ss-dn-tp t-' + x.tipo + '">' + TIPI[x.tipo].n + '</span>' : "";
+      if(x.nodmg) return '<span class="ss-dn-az">' + tp + b("usa:" + x.id, "✦ Usa · " + esc(etichetta || "") + " <small>−3</small>", false, blocca || ' title="Niente danni: consuma 3 cariche"') + '</span>';
+      return '<span class="ss-dn-az">' + tp + (x.tipo && !x.solo ? b("abc:" + x.id, "🎯 Per colpire", false, blocca || ' title="1D20 + ' + TIPI[x.tipo].c + '"') : "")
+        + b("ab:" + x.id, "🎲 " + esc(etichetta || "Tira") + " <small>−3</small>", false, blocca || ' title="' + esc(x.n) + ' · consuma 3 cariche"') + '</span>'; };
     var ri = Math.max(0, ["novizio","cacciatore","discepolo","maestro","fenice"].indexOf(((typeof scGv === "function") ? scGv("sc-rango") : "") || ""));
     var h = '<div class="ss-dn' + (npc ? " npc" : "") + '">';
     /* testa: arma, dadi per livello, tiri dell'attacco base */
     h += '<div class="sc-wh"><b>' + esc(W.n) + '</b><span>' + esc(W.t) + '</span></div>';
     h += '<div class="sc-wtr">' + W.tr.map(function(d, i){ return '<div class="' + (D.n && i === [1,2,3,4,6].indexOf(D.n) ? "on" : "") + '"><small>' + RL[i] + '</small>' + esc(d) + '</div>'; }).join("") + '</div>';
-    var BC = bonusColpo(D, o, tipoSc, npc);
-    h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
-      + b("colpo:" + tipoSc, "🎯 Per colpire · 1D20 " + BC.st + " " + segno(BC.b) + (BC.sv ? " (svantaggio)" : ""), false, ' title="' + (npc ? "CD 13" : "CD = 5 + bonus DES del Behemoth") + '"')
-      + (npc ? b("princ", "🎲 Attacca", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + (D.sup.dadi || D.sup.colpi) + "D" + D.sup.f, false)
-             : b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false)) + '</div>';
-    /* che tipo di attacco: l'arma può fare tutti e tre i tipi; con lo stordente compare «sulla testa», come nel bot */
-    if(npc) h += '<div class="ss-dn-tipo"><span class="ss-dn-no">contro umanoidi: per colpire DES, danni + FOR, niente celle né modificatori dell\'arma</span></div>';
-    else h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("tipo:" + t, TIPI[t].n + ' <i>(' + TIPI[t].st + ')</i>', tipoSc === t); }).join("")
-      + (tipoSc === "sto" ? b("testa", "🎯 Sulla testa · stordimento +50%", o.testa) : "") + '</div>';
-    /* scelte che valgono per tutti i tiri */
-    h += '<div class="ss-dn-opz">';
-    if(!npc){
-      h += '<span class="ss-dn-g"><small>Elemento</small>' + b("el:1", "Opposto +25%", o.el === 1) + b("el:0", "Neutro", o.el === 0) + b("el:-1", "Stesso −25%", o.el === -1) + '</span>';
-      var cond = E.fre ? [] : D.celle.filter(function(c){ return !c.tipo; });
-      if(cond.length) h += '<span class="ss-dn-g"><small>' + (npc ? "Il bersaglio è…" : "Il Behemoth è…") + '</small>' + cond.map(function(c){ return b("cel:" + c.n, esc(c.quando.replace("contro un Behemoth ", "")) + " · " + esc(c.n) + " +" + c.p + "%", o.cel.indexOf(c.n) >= 0); }).join("") + '</span>';
-      h += '<span class="ss-dn-g">' + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
-    } else h += '<span class="ss-dn-g">' + (D.st.indexOf("frenesia") < 0 ? b("fre", "💢 Frenesia", o.fre) : "") + b("crit", "💥 Critico", o.crit) + '</span>';
-    var cel = npc || E.fre ? [] : D.celle.filter(function(c){ return c.tipo; });
-    h += '<p class="ss-dn-v">' + D.n + "D" + D.A.f + " · FOR " + segno(E.bFOR) + (npc ? "" : " · DES " + segno(E.bDES)) + (npc ? " · niente celle contro umanoidi" : E.fre ? " · celle spente (Frenesia)" : cel.length ? " · " + cel.map(function(c){ return c.n + " +" + c.p + "% (" + TIPI[c.tipo].n.toLowerCase() + ")"; }).join(", ") : "") + '</p></div>';
+    /* l'attacco normale (per colpire, attacca, tipo di attacco) sta nel riquadro dell'arma: vedi disegnaArma() più sotto.
+       Qui solo le abilità, ognuna col suo tipo fisso (Manuale, cap. 5: «Schianto Titanico (stordente)» ecc.) */
+    if(npc) h += '<div class="ss-dn-tipo"><span class="ss-dn-no">contro umanoidi le abilità non si usano: niente cariche</span></div>';
+    else if(car() < 3) h += '<div class="ss-dn-tipo ss-dn-blocco"><span>🔒 Abilità bloccate: servono <b>3 cariche</b> (ne hai ' + car() + '). Le cariche sono nel riquadro dell\'arma.</span></div>';
+    /* scelte che valgono per tutti i tiri (le stesse anche nel riquadro dell'arma) */
+    h += opzioni(D, o, npc, E, b);
     h += '<div class="sc-wch">Cariche: ' + esc(W.ch) + '</div>';
     if(W.bm) h += '<div class="sc-wsp bm"><div class="ss-dn-tx"><b>Mossa bonus</b>' + (W.bm.d ? '<div>' + riga(W.bm.d) + '</div>' : "") + (W.bm.r || []).map(function(r){ return '<div><i>' + riga(r[0]) + ':</i> ' + riga(r[1]) + '</div>'; }).join("") + '</div></div>';
     /* le abilità: testo a sinistra, tiri di lato */
@@ -549,34 +557,72 @@
     h += '</div>';
     if(box._h !== h){ box._h = h; box.innerHTML = h; }
   }
+  /* cariche aetheriche: il contatore del riquadro dell'arma (CH_N in js/area-giocatori.js del sito della campagna) */
+  function car(){ try { return CH_N; } catch(e){ return 0; } }
+  /* ⚔ riquadro dell'arma, sotto le cariche: l'attacco normale, con la scelta del tipo (mirato, lacerante, stordente) */
+  function disegnaArma(){
+    [].forEach.call(document.querySelectorAll('#scheda .sc-wrap [data-pz="arma1"], #ss-ov [data-pz="arma1"]'), function(c){
+      var el = c.querySelector(".ss-dn-arma");
+      if(!el){ el = document.createElement("div"); el.className = "ss-dn-arma"; var bar = c.querySelector(":scope > .ss-bar"); c.insertBefore(el, bar); }
+      var D = dati(), h;
+      if(!D) h = '<div class="sc-wempty">Scegli la categoria dell’arma per attaccare da qui.</div>';
+      else {
+        var o = opz(), npc = lotta() === "npc", tipoSc = TIPI[o.tipo] ? o.tipo : (D.A.tipi[0] || "mir"), BC = bonusColpo(D, o, tipoSc, npc);
+        var b = function(a, testo, on, extra){ return '<button type="button" class="ss-dn-b' + (on ? " on" : "") + '" data-a="' + a + '"' + (extra || "") + '>' + testo + '</button>'; };
+        h = '<span class="sc-lbl">Attacco</span><div class="ss-dn' + (npc ? " npc" : "") + '">';
+        if(npc) h += '<div class="ss-dn-tipo"><span class="ss-dn-no">contro umanoidi: per colpire DES, danni + FOR, niente celle né modificatori dell\'arma</span></div>';
+        else h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("tipo:" + t, TIPI[t].n + ' <i>(' + TIPI[t].st + ')</i>', tipoSc === t); }).join("")
+          + '</div>';
+        h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
+          + b("colpo:" + tipoSc, "🎯 Per colpire · 1D20 " + BC.st + " " + segno(BC.b) + (BC.sv ? " (svantaggio)" : ""), false, ' title="' + (npc ? "CD 13" : "CD = 5 + bonus DES del Behemoth") + '"')
+          + (npc ? b("princ", "🎲 Attacca", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + (D.sup.dadi || D.sup.colpi) + "D" + D.sup.f, false)
+                 : b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false)) + '</div>'
+          + opzioni(D, o, npc, effetti(D, o), b) + '</div>';
+      }
+      if(el._h !== h){ el._h = h; el.innerHTML = h; }
+    });
+  }
+  /* quando cambiano le cariche si aggiornano subito i due riquadri (abilità sbloccate o no) */
+  if(typeof window.chRender === "function" && !window.chRender._ss){
+    var chR = window.chRender; window.chRender = function(){ var r = chR.apply(this, arguments); setTimeout(function(){ disegna(); disegnaArma(); }, 0); return r; }; window.chRender._ss = true;
+  }
   window.wpnRender = function(){
     var sel = $("sc-wcat"); if(!sel) return;
     if(sel.options.length < 2 && typeof WD !== "undefined"){ sel.innerHTML = '<option value="">— scegli la categoria —</option>' + WD.map(function(w){ return '<option value="' + w.n + '">' + w.n + '</option>'; }).join(""); sel.value = sel.dataset.v || ""; }
-    disegna();
+    disegna(); disegnaArma();
   };
   document.addEventListener("click", function(e){
-    var x = e.target.closest && e.target.closest("#sc-winfo .ss-dn-b[data-a]"); if(!x) return;
+    var x = e.target.closest && e.target.closest("#sc-winfo .ss-dn-b[data-a], .ss-dn-arma .ss-dn-b[data-a]"); if(!x || x.disabled) return;
     e.preventDefault();
     var a = x.getAttribute("data-a"), o = opz(), p = a.split(":"), v = a.slice(p[0].length + 1);
     if(p[0] === "t") return colpo({ tipo: v });
     if(p[0] === "colpo") return colpire(v);
-    if(p[0] === "ab") return colpo({ ab: v });
+    /* le abilità: solo con 3 cariche, che si consumano quando la si usa (tiro dei danni o «Usa») */
+    if(p[0] === "ab" || p[0] === "abc" || p[0] === "usa"){
+      if(car() < 3) return;
+      var AB = (ABIL[(dati() || {}).arma] || []).filter(function(y){ return y.id === v; })[0]; if(!AB) return;
+      if(p[0] === "abc") return colpire(AB.tipo);
+      if(typeof window.chUse === "function") window.chUse();
+      if(p[0] === "usa"){ if(typeof window.ssMostraTiro === "function") window.ssMostraTiro(AB.n, "", "cariche", "−3", '<div class="ss-es-dn"><div>✨ Abilità usata: 3 cariche consumate</div>' + (AB.nota ? "<div>" + esc(AB.nota) + "</div>" : "") + "</div>", "", AB.n + ": 3 cariche consumate", AB.n + " (−3 cariche)"); return; }
+      return colpo({ ab: v });
+    }
     if(p[0] === "princ") return colpo({ tipo: "lac" });
     if(p[0] === "sup") return colpo({ sup: true });
     if(p[0] === "el") o.el = +v;
     else if(p[0] === "cel"){ var i = o.cel.indexOf(v); if(i >= 0) o.cel.splice(i, 1); else o.cel.push(v); }
     else if(p[0] === "quad") o.quad = +v;
     else if(p[0] === "testa") o.testa = !o.testa;
-    else if(p[0] === "tipo"){ o.tipo = v; if(v !== "sto") o.testa = false; }
+    else if(p[0] === "tipo") o.tipo = v;   /* «sulla testa» resta scelto: vale solo quando l'attacco è stordente */
     else if(p[0] === "fre") o.fre = !o.fre;
     else if(p[0] === "crit") o.crit = !o.crit;
-    salvaOpz(); disegna();
+    salvaOpz(); disegna(); disegnaArma();
   });
   /* si aggiorna quando cambiano arma, livello, caratteristiche, celle, personaggio o tipo di combattimento */
-  document.addEventListener("change", function(e){ var t = e.target; if(t && t.id && /^(sc-wcat|sc-lvl|scv-FOR|scv-DES|sc-cella-\d|sc-arma2t)$/.test(t.id)) setTimeout(disegna, 30); }, true);
-  document.addEventListener("input", function(e){ var t = e.target; if(t && t.id && /^(sc-lvl|scv-FOR|scv-DES)$/.test(t.id)) setTimeout(disegna, 30); }, true);
-  window.addEventListener("tcj-lotta", function(){ disegna(); });
-  setInterval(function(){ if(!document.hidden && $("sc-winfo")) disegna(); barra(); }, 3000);
+  function tutti(){ disegna(); disegnaArma(); }
+  document.addEventListener("change", function(e){ var t = e.target; if(t && t.id && /^(sc-wcat|sc-lvl|scv-FOR|scv-DES|sc-cella-\d|sc-arma2t)$/.test(t.id)) setTimeout(tutti, 30); }, true);
+  document.addEventListener("input", function(e){ var t = e.target; if(t && t.id && /^(sc-lvl|scv-FOR|scv-DES)$/.test(t.id)) setTimeout(tutti, 30); }, true);
+  window.addEventListener("tcj-lotta", tutti);
+  setInterval(function(){ if(!document.hidden && $("sc-winfo")) tutti(); barra(); }, 3000);
   /* in modalità combattimento, sopra la scheda: «Combattimento contro 🐉 Behemoth / 🗡 NPC» (lo cambia solo il Master) */
   function barra(){
     var w = document.querySelector("#scheda .sc-wrap:not(.am-clone)"); if(!w || typeof window.grLottaBar !== "function") return;

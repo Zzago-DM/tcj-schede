@@ -558,3 +558,30 @@ html:root body section#gruppo#gruppo .si{background-color:rgba(20,14,9,.72)!impo
 /* dentro i cartoncini: niente fondi blu/freddi del tema, ma toni caldi (i colori dell'elemento restano sui bordi e sui titoli) */
 html:root body section#scheda#scheda,html:root body section#scheda#scheda[data-el],html:root body section#gruppo#gruppo{--bg:#110b06;--bg2:#17100a;--bg3:#1c140d;--ss-card:#231b12;--ss-bg:transparent}
 html:root body #scheda .sc-card input,html:root body #scheda .sc-card textarea,html:root body #scheda .sc-card select{background-color:rgba(10,7,4,.6)!important;border-color:rgba(255,214,150,.13)!important}
+
+/* ⚔ attacco normale nel riquadro dell'arma, abilità col tipo fisso e bloccate sotto le 3 cariche (14/12) */
+:is(#scheda,#ss-ov) .ss-dn-arma{margin-top:.7rem}
+:is(#scheda,#ss-ov) .ss-dn-arma .ss-dn-base{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.45rem}
+:is(#scheda,#ss-ov) .ss-dn-arma .ss-dn-tipo{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+:is(#scheda,#ss-ov) .ss-dn-az{display:flex;flex-direction:column;gap:.3rem;align-items:stretch;flex:0 0 auto}
+:is(#scheda,#ss-ov) .ss-dn-tp{font-family:Cinzel,serif;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:.15rem .4rem;border-radius:6px;border:1px solid currentColor;opacity:.9}
+/* colori dei tipi d'attacco: mirato giallo, lacerante arancione, stordente blu (come la legenda della Plancia) */
+:is(#scheda,#ss-ov) .ss-dn-tp.t-mir{color:#ffd84a}
+:is(#scheda,#ss-ov) .ss-dn-tp.t-lac{color:#ff9a3c}
+:is(#scheda,#ss-ov) .ss-dn-tp.t-sto{color:#6aa8ff}
+:is(#scheda,#ss-ov) .ss-dn-b[data-a="tipo:mir"]{border-color:rgba(255,216,74,.45);color:#ffe07a}
+:is(#scheda,#ss-ov) .ss-dn-b[data-a="tipo:lac"]{border-color:rgba(255,154,60,.45);color:#ffb06a}
+:is(#scheda,#ss-ov) .ss-dn-b[data-a="tipo:sto"]{border-color:rgba(106,168,255,.45);color:#9cc4ff}
+:is(#scheda,#ss-ov) .ss-dn-b[data-a="tipo:mir"].on{background:rgba(255,216,74,.2);border-color:#ffd84a;color:#ffd84a}
+:is(#scheda,#ss-ov) .ss-dn-b[data-a="tipo:lac"].on{background:rgba(255,154,60,.2);border-color:#ff9a3c;color:#ff9a3c}
+:is(#scheda,#ss-ov) .ss-dn-b[data-a="tipo:sto"].on{background:rgba(106,168,255,.2);border-color:#6aa8ff;color:#6aa8ff}
+:is(#scheda,#ss-ov) .ss-dn-arma .ss-dn-opz{margin-top:.55rem}
+:is(#scheda,#ss-ov) .ss-dn-b small{opacity:.7;font-size:.85em}
+:is(#scheda,#ss-ov) .ss-dn-b:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.6)}
+:is(#scheda,#ss-ov) .ss-dn-b:disabled:hover{border-color:rgba(201,168,76,.28);color:var(--text2)}
+:is(#scheda,#ss-ov) .ss-dn-blocco{padding:.45rem .6rem;border-radius:8px;border:1px dashed rgba(201,168,76,.4);background:rgba(0,0,0,.2);font-size:.82rem;color:var(--text2)}
+
+/* Arma principale e Abilità Arma ingrandite insieme, una accanto all'altra (14/12) */
+#ss-ov.doppio{flex-wrap:wrap;gap:1rem;align-items:flex-start}
+#ss-ov.doppio>.sc-card{width:min(760px,calc(50% - .5rem));font-size:1.02rem;position:relative}
+@media(max-width:900px){#ss-ov.doppio>.sc-card{width:100%}}
