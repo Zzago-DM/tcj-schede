@@ -14,13 +14,16 @@ if(lg){h.setAttribute("data-leggero","");
 }
  /* il tema del sito scelto resta anche nella versione leggera (telefono): cambia solo l'aspetto, senza animazioni */
  if(L.getItem("tcj-modulare")==="1")h.classList.add("tcj-mod"); /* navigazione a moduli: js/modulare.js */
+ h.setAttribute("data-zm","oro"); /* la Zona Master è sempre in oro: subito, così non passa prima dal cremisi */
  var t=L.getItem("tcj-tema");if(["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(t)>=0)h.setAttribute("data-tema",t);
 })()}catch(e){}
 </script>
 <script>/* sfondo del sito (colore dell'elemento): è del dispositivo e non cambia con la scheda dello Slayer (vedi sfPref in js/area-giocatori.js) */
 try{(function(){var L=localStorage,h=document.documentElement,o=JSON.parse(L.getItem("tcj-sfondo")||"null");
 if(!o){var k=L.getItem("tcj-pa-theme");if(!k)return;var b=JSON.parse(L.getItem("tcj_bg_"+k)||"{}");o={c:(b&&b.c)||{athena:"glaciale",panlan:"oscuro",asonnes:"terrestre"}[k]||"neutro"};}
-if(o.c&&o.c!=="neutro"&&h.getAttribute("data-tema")!=="truasilia")h.setAttribute("data-el",o.c);})()}catch(e){}</script>
+if(o.c&&o.c!=="neutro"&&h.getAttribute("data-tema")!=="truasilia")h.setAttribute("data-el",o.c);})();
+/* sul sito della Zona Master il Master è sempre in oro: subito, senza passare dal cremisi */
+if(window.TCJ_SITO_MASTER&&document.documentElement.getAttribute("data-tema")!=="truasilia")document.documentElement.setAttribute("data-el","oro");}catch(e){}</script>
 <script>/* pagina scheda: sempre neutra, senza tema del sito né navigazione a moduli */document.documentElement.removeAttribute("data-tema");document.documentElement.classList.remove("tcj-mod");</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -83,7 +86,7 @@ var TCJ_VERSIONE="";
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
 <link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
-<link rel="stylesheet" href="css/01-base.css?v=a65fcba7">
+<link rel="stylesheet" href="css/01-base.css?v=437b2433">
 
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=fc52480b" id="hero-anim-css">
@@ -103,7 +106,7 @@ var TCJ_VERSIONE="";
 <script src="dati/behemoth-combattimento.js?v=0e986c41"></script>
 <script src="dati/continenti.js?v=e1883e2d"></script>
 <script src="dati/terra.js?v=5e606a2f"></script>
-<script>window.SS_VER="44c147aaab";</script>
+<script>window.SS_VER="d71387a32b";</script>
 </head>
 <body>
 <script src="sezioni/simboli-svg.js?v=68cb87ff"></script>
@@ -128,7 +131,7 @@ var TCJ_VERSIONE="";
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=199e18be"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=0e724a76"></script>
+<script src="js/area-giocatori.js?v=f2bbfde5"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
 <script src="js/maelstrom-qualita.js?v=e91b462a"></script>
 <link rel="stylesheet" href="css/27-maelstrom-qualita.css?v=0ded168d">
