@@ -402,8 +402,10 @@
     }).filter(Boolean);
     var st = (typeof window.grStatiDi === "function" ? window.grStatiDi(pgK()) : []).filter(function(id){ return STATI_ATT[id]; });
     var a2 = String((($("sc-arma2t") || {}).value) || "").toLowerCase() === "arco";
-    var sup = a2 ? { n: "Arco aetherico", colpi: 1, dadi: 2, f: lvl >= 20 ? 12 : lvl >= 15 ? 10 : lvl >= 10 ? 8 : lvl >= 5 ? 6 : 4 }   /* dal 5/12: 2 dadi, 3 token */
-                 : { n: "Pistola aetherica", colpi: lvl >= 20 ? 5 : lvl >= 15 ? 4 : lvl >= 10 ? 3 : lvl >= 5 ? 2 : 1, f: 4 };
+    /* armi di supporto: dal 15/12 salgono insieme all'arma principale, a inizio rango (6, 11, 16, 21) */
+    var fa = lvl <= 5 ? 0 : lvl <= 10 ? 1 : lvl <= 15 ? 2 : lvl <= 20 ? 3 : 4;
+    var sup = a2 ? { n: "Arco aetherico", colpi: 1, dadi: 2, f: [4, 6, 8, 10, 12][fa] }   /* 2 dadi, 3 token */
+                 : { n: "Pistola aetherica", colpi: fa + 1, f: 4 };
     return { arma: arma, A: ARMI[arma], lvl: lvl, n: n, FOR: FOR, DES: DES, DESb: DESb, celle: celle, st: st, sup: sup };
   }
   function effetti(D, o){
