@@ -394,9 +394,17 @@
     var n = lvl <= 5 ? 1 : lvl <= 10 ? 2 : lvl <= 15 ? 3 : lvl <= 20 ? 4 : 6;
     var FOR = intero(($("scv-FOR") || {}).value), DESb = intero(($("scv-DES") || {}).value);
     var DES = DESb == null ? null : DESb + ARMI[arma].des;
+    /* limiti delle celle per rango (js/crescita.js del sito): le celle oltre il limite non contano nei danni,
+       e le celle di Forza al +6 prima del Maestro valgono +3. Uguale al bot */
+    var LIM = typeof window.cellRegole === "function" ? window.cellRegole() : null, nF = 0;
+    var FORZA = CELLE.map(function(x){ return x.n.toLowerCase(); }).concat(["lavoro di squadra", "incremento aetherico"]);
     var celle = [0, 1, 2, 3, 4, 5].map(function(i){
       var v = String((($("sc-cella-" + i) || {}).value) || "").trim(); if(!v) return null;
       var m = /^(.*?)\s*\+\s*([36])\s*$/.exec(v), nome = (m ? m[1] : v).toLowerCase(), lv = m ? +m[2] : 3;
+      if(LIM){
+        if(i >= LIM.slot) return null;
+        if(FORZA.some(function(f){ return nome.indexOf(f) === 0 || f.indexOf(nome) === 0; })){ nF++; if(nF > LIM.forza) return null; if(lv === 6 && !LIM.f6) lv = 3; }
+      }
       var c = CELLE.filter(function(x){ return nome.indexOf(x.n.toLowerCase()) === 0 || x.n.toLowerCase().indexOf(nome) === 0; })[0];
       return c ? { n: c.n, p: c.p[lv === 6 ? 1 : 0], tipo: c.tipo, quando: c.quando } : null;
     }).filter(Boolean);
