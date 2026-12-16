@@ -382,9 +382,9 @@
   function perEccesso(x){ return Math.ceil(x - 1e-9); }
   function pgK(){ try { return scCur; } catch(e){ return ""; } }
   function lottaVera(){ return typeof window.grLotta === "function" ? window.grLotta() : ""; }
-  /* scontro misto (16/12/2026): Behemoth e NPC insieme, chi tira sceglie il bersaglio (resta su questo dispositivo) */
-  function bersaglio(){ try { return localStorage.getItem("tcj-bersaglio") === "npc" ? "npc" : "beh"; } catch(e){ return "beh"; } }
-  function lotta(){ var l = lottaVera(); return l === "misto" ? bersaglio() : l; }
+  /* scontro misto (16/12/2026): Behemoth e NPC insieme. Il bersaglio lo dice il pulsante premuto (colonna «Contro i Behemoth»
+     o «Contro NPC» nel riquadro dell'arma); le abilità e le cariche valgono solo contro i Behemoth */
+  function lotta(){ var l = lottaVera(); return l === "misto" ? "beh" : l; }
 
   /* scelte di chi tira: restano finché non le cambia (per personaggio) */
   var OPZ = {};
@@ -438,7 +438,7 @@
   /* un colpo: x = { tipo, ab } oppure { sup: true }. Restituisce testo e totale */
   function colpo(x){
     var D = dati(); if(!D) return;
-    var o = opz(), mod = lotta() === "npc" ? "p" : "b", E = effetti(D, o), A = D.A;
+    var o = opz(), mod = x.npc === true ? "p" : x.npc === false ? "b" : lotta() === "npc" ? "p" : "b", E = effetti(D, o), A = D.A;
     var AB = x.ab ? (ABIL[D.arma] || []).filter(function(y){ return y.id === x.ab; })[0] : null;
     var nome = AB ? AB.n : x.sup ? D.sup.n : mod === "p" ? "Attacco con " + D.arma.toLowerCase() : (TIPI[x.tipo] ? "Colpo " + TIPI[x.tipo].n.toLowerCase() : D.arma);
     var righe = [], tot = 0, formula = "", crit = false, riga = "";
@@ -482,7 +482,7 @@
       if(AB) righe.unshift("✨ Abilità · " + (AB.tipo ? TIPI[AB.tipo].n.toLowerCase() + " · " : "") + "3 cariche consumate");
       else if(mod !== "p"){ var mx = o.crit ? A.f : Math.max.apply(null, L), car = mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; righe.push("⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") : "nessuna carica")); }   /* le cariche solo contro i Behemoth */
     }
-    var testa = (mod === "p" ? "🗡 contro umanoidi" : lotta() === "beh" ? "🐉 contro un Behemoth" : "🐉 regole contro i Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
+    var testa = (mod === "p" ? "🗡 contro NPC (umani e Slayer)" : "🐉 contro un Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
     righe.unshift(testa);
     var bott = !!o.crit;   /* critico forzato col pulsante: va segnato ovunque */
     if(bott){ righe.splice(1, 0, "⚠ Critico col pulsante"); nome += " ⚠ critico col pulsante"; }
@@ -498,9 +498,9 @@
     if(npc) return { b: bonus(D.DESb) + dD, st: "DES", sv: D.st.indexOf("sovraesposto") >= 0 };   /* contro umanoidi: DES senza il modificatore dell'arma, qualunque tipo */
     var c = TIPI[tipo].c; return { b: c === "FOR" ? E.bFOR : E.bDES, st: c, sv: c === "DES" && D.st.indexOf("sovraesposto") >= 0 };
   }
-  function colpire(tipo){
+  function colpire(tipo, npcF){
     var D = dati(); if(!D) return;
-    var o = opz(), npc = lotta() === "npc", B = bonusColpo(D, o, tipo, npc);
+    var o = opz(), npc = npcF == null ? lotta() === "npc" : !!npcF, B = bonusColpo(D, o, tipo, npc);
     var a = d(20), b2 = B.sv ? d(20) : null, nat = b2 == null ? a : Math.min(a, b2), tot = nat + B.b;
     var nome = "Per colpire" + (npc ? "" : " · colpo " + TIPI[tipo].n.toLowerCase());
     var righe = [npc ? "🗡 contro umanoidi: CD 13 · 1D20 + DES (senza il modificatore dell'arma)" : "🐉 contro un Behemoth: CD = 5 + bonus DES del mostro (sulla Plancia)",
@@ -543,7 +543,7 @@
         + b("ab:" + x.id, "🎲 " + esc(etichetta || "Tira") + " <small>−3</small>", false, blocca || ' title="' + esc(x.n) + ' · consuma 3 cariche"') + '</span>'; };
     var ri = Math.max(0, ["novizio","cacciatore","discepolo","maestro","fenice"].indexOf(((typeof scGv === "function") ? scGv("sc-rango") : "") || ""));
     var h = '<div class="ss-dn' + (npc ? " npc" : "") + '">';
-    if(lottaVera() === "misto") h += '<div class="ss-dn-bers"><span>⚔ Scontro misto · bersaglio</span>' + b("bers:beh", "🐉 Behemoth", !npc) + b("bers:npc", "🗡 NPC", npc) + '</div>';
+    if(lottaVera() === "misto") h += '<div class="ss-dn-bers"><span>⚔ Scontro misto · le abilità e le cariche valgono solo contro i Behemoth</span></div>';
     /* testa: arma, dadi per livello, tiri dell'attacco base */
     h += '<div class="sc-wh"><b>' + esc(W.n) + '</b><span>' + esc(W.t) + '</span></div>';
     h += '<div class="sc-wtr">' + W.tr.map(function(d, i){ return '<div class="' + (D.n && i === [1,2,3,4,6].indexOf(D.n) ? "on" : "") + '"><small>' + RL[i] + '</small>' + esc(d) + '</div>'; }).join("") + '</div>';
@@ -581,17 +581,30 @@
       var D = dati(), h;
       if(!D) h = '<div class="sc-wempty">Scegli la categoria dell’arma per attaccare da qui.</div>';
       else {
-        var o = opz(), npc = lotta() === "npc", tipoSc = TIPI[o.tipo] ? o.tipo : (D.A.tipi[0] || "mir"), BC = bonusColpo(D, o, tipoSc, npc);
+        /* 16/12/2026: due colonne, «Contro i Behemoth» e «Contro NPC». Nello scontro si vede solo quella che serve
+           (con lo scontro misto o senza scontro tutte e due); il bersaglio lo dice il pulsante premuto */
+        var o = opz(), L = lottaVera(), tipoSc = TIPI[o.tipo] ? o.tipo : (D.A.tipi[0] || "mir");
+        var vediB = L !== "npc", vediN = L !== "beh", due = vediB && vediN;
+        var BB = bonusColpo(D, o, tipoSc, false), BN = bonusColpo(D, o, tipoSc, true);
         var b = function(a, testo, on, extra){ return '<button type="button" class="ss-dn-b' + (on ? " on" : "") + '" data-a="' + a + '"' + (extra || "") + '>' + testo + '</button>'; };
-        h = '<span class="sc-lbl">Attacco</span><div class="ss-dn' + (npc ? " npc" : "") + '">';
-        if(npc) h += '<div class="ss-dn-tipo"><span class="ss-dn-no">contro umanoidi: per colpire DES, danni + FOR, niente celle né modificatori dell\'arma</span></div>';
-        else h += '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("tipo:" + t, TIPI[t].n + ' <i>(' + TIPI[t].st + ')</i>', tipoSc === t); }).join("")
+        h = '<span class="sc-lbl">Attacco</span>';
+        if(L === "misto") h += '<div class="ss-dn-bers"><span>⚔ Scontro misto: usa la colonna del bersaglio che stai colpendo</span></div>';
+        else if(L) h += '<div class="ss-dn-bers"><span>' + (L === "beh" ? "🐉 Scontro contro un Behemoth" : "🗡 Scontro contro NPC") + ': qui vedi solo i tiri che servono</span></div>';
+        h += '<div class="ss-dn-col' + (due ? " due" : "") + '">';
+        if(vediB) h += '<div class="ss-dn-c beh"><div class="ss-dn-ct">🐉 Contro i Behemoth</div>'
+          + '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("tipo:" + t, TIPI[t].n + ' <i>(' + TIPI[t].st + ')</i>', tipoSc === t); }).join("") + '</div>'
+          + '<div class="ss-dn-base">' + b("colpo:" + tipoSc, "🎯 Per colpire · 1D20 " + BB.st + " " + segno(BB.b) + (BB.sv ? " (svantaggio)" : ""), false, ' title="CD = 5 + bonus DES del Behemoth"')
+          + b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false) + '</div>'
+          + '<p class="ss-dn-v">CD = 5 + bonus DES del Behemoth · danni + ' + TIPI[tipoSc].st + ', poi le percentuali (elemento, celle) · le cariche si guadagnano solo qui</p>'
           + '</div>';
-        h += '<div class="ss-dn-base"><span class="ss-dn-l">' + (npc ? "🗡 Contro NPC" : "🐉 Contro un Behemoth") + '</span>'
-          + b("colpo:" + tipoSc, "🎯 Per colpire · 1D20 " + BC.st + " " + segno(BC.b) + (BC.sv ? " (svantaggio)" : ""), false, ' title="' + (npc ? "CD 13" : "CD = 5 + bonus DES del Behemoth") + '"')
-          + (npc ? b("princ", "🎲 Attacca", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + (D.sup.dadi || D.sup.colpi) + "D" + D.sup.f, false)
-                 : b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false)) + '</div>'
-          + opzioni(D, o, npc, effetti(D, o), b) + '</div>';
+        if(vediN) h += '<div class="ss-dn-c npc"><div class="ss-dn-ct">🗡 Contro NPC <small>(umani e Slayer)</small></div>'
+          + '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("nonpc:" + t, TIPI[t].n, false, ' aria-disabled="true" title="Contro gli NPC non ci sono tipi di attacco"'); }).join("") + '</div>'
+          + (el._msg ? '<p class="ss-dn-msg">🚫 ' + esc(el._msg) + '</p>' : "")
+          + '<div class="ss-dn-base">' + b("colpon", "🎯 Per colpire · 1D20 DES " + segno(BN.b) + (BN.sv ? " (svantaggio)" : ""), false, ' title="CD 13"')
+          + b("princ", "🎲 Attacca", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + (D.sup.dadi || D.sup.colpi) + "D" + D.sup.f, false) + '</div>'
+          + '<p class="ss-dn-v">CD 13 · per colpire DES senza il modificatore dell\'arma · danni = dadi + FOR · niente celle, elemento, cariche né tipi di attacco</p>'
+          + '</div>';
+        h += '</div><div class="ss-dn">' + opzioni(D, o, !vediB, effetti(D, o), b) + (due ? '<p class="ss-dn-v">Elemento, celle e «sulla testa» contano solo nella colonna dei Behemoth.</p>' : "") + '</div>';
       }
       if(el._h !== h){ el._h = h; el.innerHTML = h; }
     });
@@ -609,9 +622,15 @@
     var x = e.target.closest && e.target.closest("#sc-winfo .ss-dn-b[data-a], .ss-dn-arma .ss-dn-b[data-a]"); if(!x || x.disabled) return;
     e.preventDefault();
     var a = x.getAttribute("data-a"), o = opz(), p = a.split(":"), v = a.slice(p[0].length + 1);
-    if(p[0] === "bers"){ try { localStorage.setItem("tcj-bersaglio", v); } catch(er){} disegna(); if(typeof barra === "function") try { barra(); } catch(er){} return; }
-    if(p[0] === "t") return colpo({ tipo: v });
-    if(p[0] === "colpo") return colpire(v);
+    var box = x.closest(".ss-dn-arma");
+    if(p[0] === "nonpc"){   /* contro gli NPC i tipi di attacco non esistono: lo spiego invece di tirare */
+      if(box) box._msg = "Il colpo " + TIPI[v].n.toLowerCase() + " non si può fare contro gli NPC: contro umani e Slayer non ci sono attacchi mirati, laceranti o stordenti. Si colpisce con 1D20 + DES (CD 13) e i danni sono i dadi dell'arma + FOR.";
+      disegnaArma(); return;
+    }
+    if(box && box._msg){ box._msg = ""; setTimeout(disegnaArma, 0); }
+    if(p[0] === "t") return colpo({ tipo: v, npc: false });
+    if(p[0] === "colpo") return colpire(v, false);
+    if(p[0] === "colpon") return colpire(TIPI[o.tipo] ? o.tipo : "mir", true);
     /* le abilità: solo con 3 cariche, che si consumano quando la si usa (tiro dei danni o «Usa») */
     if(p[0] === "ab" || p[0] === "abc" || p[0] === "usa"){
       if(car() < 3) return;
@@ -621,8 +640,8 @@
       if(p[0] === "usa"){ if(typeof window.ssMostraTiro === "function") window.ssMostraTiro(AB.n, "", "cariche", "−3", '<div class="ss-es-dn"><div>✨ Abilità usata: 3 cariche consumate</div>' + (AB.nota ? "<div>" + esc(AB.nota) + "</div>" : "") + "</div>", "", AB.n + ": 3 cariche consumate", AB.n + " (−3 cariche)"); return; }
       return colpo({ ab: v });
     }
-    if(p[0] === "princ") return colpo({ tipo: "lac" });
-    if(p[0] === "sup") return colpo({ sup: true });
+    if(p[0] === "princ") return colpo({ tipo: "lac", npc: true });
+    if(p[0] === "sup") return colpo({ sup: true, npc: true });
     if(p[0] === "el") o.el = +v;
     else if(p[0] === "cel"){ var i = o.cel.indexOf(v); if(i >= 0) o.cel.splice(i, 1); else o.cel.push(v); }
     else if(p[0] === "quad") o.quad = +v;
