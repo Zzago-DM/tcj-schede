@@ -593,3 +593,7 @@ html.ss-lotta .ss-tiri-guida{display:block}
 /* scontro misto: scelta del bersaglio sopra i tiri dell'arma (16/12/2026) */
 .ss-dn-bers{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0 0 .6rem;padding:.45rem .6rem;border:1px solid rgba(224,176,64,.45);border-radius:8px;background:rgba(200,150,40,.08)}
 .ss-dn-bers span{font-family:"Cinzel",serif;font-size:.68rem;letter-spacing:.08em;color:#e8c870;margin-right:auto}
+/* Cariche aetheriche (16/12/2026): niente pulsante «Usa abilità −3»; le 3 cariche si tolgono da sole quando si usa
+   un'abilità dal riquadro «Abilità arma» (tiro dei danni o «Usa», js/aggiunte.js → chUse) */
+#scheda #ae-use{display:none!important}
+#scheda .ae-side::after{content:"Usando un'abilità dell'arma se ne tolgono 3 da sole";display:block;margin-top:.3rem;font-size:.7rem;font-style:italic;line-height:1.3;color:var(--text2,#908878)}
