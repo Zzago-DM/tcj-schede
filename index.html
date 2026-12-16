@@ -3,11 +3,26 @@
 <head>
 <base href="https://zzago-dm.github.io/careless-journey/">
 <script>window.TCJ_PAGINA_SCHEDA=true;</script>
-<script>/* Versione leggera (telefono) o completa (computer): la scelta è in tcj-dispositivo (schermata iniziale o menu ⚔ Slayer → Dispositivo).
-   Se nessuno ha ancora scelto, vale quella adatta al dispositivo. Nella leggera: niente animazioni, temi, effetti e suoni (vedi js/novita.js e css/39-leggero.css). */
-try{(function(){var L=localStorage,h=document.documentElement,d=L.getItem("tcj-dispositivo"),tel=false;
+<script>/* Qualità del sito: Bassa, Media o Alta (16/12/2026: prende il posto di «telefono / computer»).
+   La scelta è in tcj-qualita (menu ⚔ Slayer → «Qualità e suoni», o il riquadro che compare la prima volta, js/novita.js).
+   Di partenza, per tutti, è Bassa. Bassa: tutto fermo, ma tema, colore e aspetto dell'area dello Slayer restano.
+   Media: le animazioni del sito sì, ma niente effetti laterali, particelle, scintille in cima e animazione d'apertura.
+   Alta: tutto (come la vecchia versione «computer»). Vedi css/39-leggero.css. */
+try{(function(){var L=localStorage,h=document.documentElement,tel=false;
 try{tel=matchMedia("(pointer: coarse)").matches||Math.min(screen.width,screen.height)<820}catch(e){}
-var lg=d?d==="telefono":tel;window.TCJ_TEL=tel;window.TCJ_LEGGERO=lg;window.TCJ_NO_INTRO=L.getItem("tcj-intro")==="0";
+var qa=L.getItem("tcj-qualita");if(["bassa","media","alta"].indexOf(qa)<0)qa="bassa";
+h.setAttribute("data-qualita",qa);window.TCJ_QUALITA=qa;
+/* le singole animazioni: di base quelle del livello, ma ognuna si può alzare o abbassare dal menu (chiavi tcj-q-<nome>, "1"/"0") */
+var DEF={bassa:{anim:0,intro:0,fx:0,bgfx:0,motes:0,arma:0},media:{anim:1,intro:0,fx:0,bgfx:0,motes:0,arma:1},alta:{anim:1,intro:1,fx:1,bgfx:1,motes:1,arma:1}};
+window.TCJ_ANIM_DEF=DEF;
+window.tcjAnim=function(k){try{var v=localStorage.getItem("tcj-q-"+k);if(v==="1")return true;if(v==="0")return false;
+ var vec={intro:"tcj-intro",fx:"tcj_fx",bgfx:"tcj_bgfx"}[k];if(vec&&localStorage.getItem(vec)==="0")return false;}catch(e){}
+ return !!(DEF[window.TCJ_QUALITA||"bassa"]||DEF.bassa)[k];};
+var lg=!tcjAnim("anim");if(!tcjAnim("motes"))h.classList.add("q-no-motes");
+window.TCJ_TEL=tel;window.TCJ_LEGGERO=lg;window.TCJ_NO_INTRO=L.getItem("tcj-intro")==="0";
+/* animazione d'apertura: solo se accesa (di base in Alta), e una volta al giorno su ogni dispositivo */
+if(!tcjAnim("intro"))window.TCJ_NO_INTRO=true;
+try{var oggi=new Date().toDateString();if(!window.TCJ_NO_INTRO){if(L.getItem("tcj-intro-giorno")===oggi)window.TCJ_NO_INTRO=true;else L.setItem("tcj-intro-giorno",oggi);}}catch(e){}
 if(lg){h.setAttribute("data-leggero","");
  /* tutte le animazioni del sito rispettano già «riduci il movimento»: nella versione leggera lo chiedo io */
  var mm=window.matchMedia;if(mm)window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q)){var f=function(){};return{matches:true,media:q,onchange:null,addListener:f,removeListener:f,addEventListener:f,removeEventListener:f,dispatchEvent:function(){return false}};}return mm.call(window,q);};
@@ -33,7 +48,7 @@ if(window.TCJ_SITO_MASTER&&document.documentElement.getAttribute("data-tema")!==
 <title>The Careless Journey — Scheda dello Slayer</title>
 <script>/* Inserisce nella pagina il contenuto di un file della cartella sezioni/, nel punto esatto in cui viene richiamato */
 function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("beforebegin",h);s.remove();}</script>
-<script src="js/caricamento.js?v=a7626247"></script>
+<script src="js/caricamento.js?v=8a670b8a"></script>
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
@@ -98,7 +113,7 @@ var TCJ_VERSIONE="";
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/05-plancia-galleria.css?v=9d3e984e">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/06-master-animazioni.css?v=66458e0d">')</script>
 <link rel="stylesheet" href="css/19-manuale.css?v=ebfdada6">
-<link rel="stylesheet" href="css/39-leggero.css?v=166eccde">
+<link rel="stylesheet" href="css/39-leggero.css?v=005ce113">
 <link rel="stylesheet" href="css/40-novita.css?v=355faf34">
 <!-- Dati del sito (solo valori: statistiche, testi, tabelle) -->
 <script src="dati/corone-immagini.js?v=65836a22"></script>
@@ -109,12 +124,12 @@ var TCJ_VERSIONE="";
 <script src="dati/behemoth-combattimento.js?v=0e986c41"></script>
 <script src="dati/continenti.js?v=e1883e2d"></script>
 <script src="dati/terra.js?v=5e606a2f"></script>
-<script>window.SS_VER="dda82daea3";</script>
+<script>window.SS_VER="e6567d8abf";</script>
 </head>
 <body>
 <script src="sezioni/simboli-svg.js?v=68cb87ff"></script>
 
-<script src="js/novita.js?v=3f0f875d"></script>
+<script src="js/novita.js?v=c3c48d9c"></script>
 <div class="stars"></div>
 <nav>
   <div class="nav-inner">
@@ -126,18 +141,18 @@ var TCJ_VERSIONE="";
 <canvas class="fx-side l" id="fx-l" aria-hidden="true"></canvas><canvas class="fx-side r" id="fx-r" aria-hidden="true"></canvas>
 <div class="sk-ov" id="sk-ov" onclick="if(event.target===this)skClose()"><div class="sk-panel"><input class="sk-inp" id="sk-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Cerca un Behemoth, un'arma, una cella…" oninput="skRender(this.value)"><div class="sk-list" id="sk-list"></div><div class="sk-hint">↑↓ per scorrere · Invio per aprire · Esc per chiudere</div></div></div>
 
-<script src="js/siti-menu.js?v=28c85e43"></script>
+<script src="js/siti-menu.js?v=f14582f1"></script>
 
 <script src="sezioni/incontri.js?v=96e0ac76"></script>
 
-<link rel="stylesheet" href="css/22-gruppo.css?v=b6ff1fb2">
+<link rel="stylesheet" href="css/22-gruppo.css?v=a2e101cd">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=7dc63c03"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=e955a552"></script>
+<script src="js/area-giocatori.js?v=7652a290"></script>
 <script src="js/crescita.js?v=d9700703"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
-<script src="js/maelstrom-qualita.js?v=e91b462a"></script>
+<script src="js/maelstrom-qualita.js?v=af617813"></script>
 <link rel="stylesheet" href="css/27-maelstrom-qualita.css?v=0ded168d">
 
 <footer style="background:var(--bg);border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;position:relative;z-index:1">
@@ -153,10 +168,10 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="css/11-plancia-drop.css?v=5625edaf">
 <link rel="stylesheet" href="css/11-plancia-combattimento.css?v=562fae85">
 
-<script src="js/contenuti-e-master.js?v=edfc4db0"></script>
-<script src="js/npc-armi.js?v=c9f32e93"></script>
+<script src="js/contenuti-e-master.js?v=10d82e1a"></script>
+<script src="js/npc-armi.js?v=b6bea900"></script>
 <script src="js/plancia-combattimento.js?v=3eddda58"></script>
-<script src="js/suoni.js?v=5854fe5d"></script>
+<script src="js/suoni.js?v=e2e5ea47"></script>
 
 <link rel="stylesheet" href="css/12-schermo-intero.css?v=3573e6a3" id="bfs-css">
 <script src="js/schermo-intero.js?v=7e12b732"></script>
@@ -181,7 +196,7 @@ var TCJ_VERSIONE="";
 <script src="js/sync-giocatori.js?v=683462f2"></script>
 <script src="js/sync-siti.js?v=71a6b8bc"></script>
 <script src="js/atterrato.js?v=2423b203"></script>
-<script src="js/gruppo.js?v=6c33b9d7"></script>
+<script src="js/gruppo.js?v=bcfe7519"></script>
 <link rel="stylesheet" href="css/43-stiva.css?v=1fa27021">
 <script src="js/scegli-behemoth.js?v=e7731658"></script>
 <script src="js/stiva.js?v=b1bf7ce8"></script>
@@ -195,17 +210,17 @@ var TCJ_VERSIONE="";
 <script>tcjSoloMaster('<script src="js/master-dati.js?v=cd6401ee"><\/script>')</script>
 <script src="js/tengwar.js?v=fa84f21a"></script>
 <script>tcjGruppo("lingue", ["js/lingue.js?v=072a63b4", "js/traduttore.js?v=18113094"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
-<script src="js/sessioni.js?v=afe322f4"></script>
-<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=cb5a4d72"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-telegram.js?v=11ae4d2e"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-scontro.js?v=b079f62d"><\/script>')</script>
+<script src="js/sessioni.js?v=3ee9f3a2"></script>
+<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=1e83bde8"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-telegram.js?v=5420b11a"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-scontro.js?v=f2ac6091"><\/script>')</script>
 <link rel="stylesheet" href="css/21-libri.css?v=ad5f700d">
 <link rel="stylesheet" href="css/21-incontri.css?v=ca3fc3b6">
 <script src="js/incontri.js?v=fea1ffd4"></script>
 <script src="js/risparmio.js?v=7a45fb6b"></script>
-<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=3dd8f414">
-<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=6660c3c4"></script>
-<script src="https://zzago-dm.github.io/tcj-schede/js/funzioni.js?v=5671c67d"></script>
-<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=82d16319"></script>
+<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=f8aef22e">
+<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=d0fb7df5"></script>
+<script src="https://zzago-dm.github.io/tcj-schede/js/funzioni.js?v=30df2ac1"></script>
+<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=6f54ba34"></script>
 </body>
 </html>

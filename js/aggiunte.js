@@ -381,7 +381,10 @@
   function bonus(v){ return v == null ? 0 : Math.floor((v - 10) / 2); }
   function perEccesso(x){ return Math.ceil(x - 1e-9); }
   function pgK(){ try { return scCur; } catch(e){ return ""; } }
-  function lotta(){ return typeof window.grLotta === "function" ? window.grLotta() : ""; }
+  function lottaVera(){ return typeof window.grLotta === "function" ? window.grLotta() : ""; }
+  /* scontro misto (16/12/2026): Behemoth e NPC insieme, chi tira sceglie il bersaglio (resta su questo dispositivo) */
+  function bersaglio(){ try { return localStorage.getItem("tcj-bersaglio") === "npc" ? "npc" : "beh"; } catch(e){ return "beh"; } }
+  function lotta(){ var l = lottaVera(); return l === "misto" ? bersaglio() : l; }
 
   /* scelte di chi tira: restano finché non le cambia (per personaggio) */
   var OPZ = {};
@@ -540,6 +543,7 @@
         + b("ab:" + x.id, "🎲 " + esc(etichetta || "Tira") + " <small>−3</small>", false, blocca || ' title="' + esc(x.n) + ' · consuma 3 cariche"') + '</span>'; };
     var ri = Math.max(0, ["novizio","cacciatore","discepolo","maestro","fenice"].indexOf(((typeof scGv === "function") ? scGv("sc-rango") : "") || ""));
     var h = '<div class="ss-dn' + (npc ? " npc" : "") + '">';
+    if(lottaVera() === "misto") h += '<div class="ss-dn-bers"><span>⚔ Scontro misto · bersaglio</span>' + b("bers:beh", "🐉 Behemoth", !npc) + b("bers:npc", "🗡 NPC", npc) + '</div>';
     /* testa: arma, dadi per livello, tiri dell'attacco base */
     h += '<div class="sc-wh"><b>' + esc(W.n) + '</b><span>' + esc(W.t) + '</span></div>';
     h += '<div class="sc-wtr">' + W.tr.map(function(d, i){ return '<div class="' + (D.n && i === [1,2,3,4,6].indexOf(D.n) ? "on" : "") + '"><small>' + RL[i] + '</small>' + esc(d) + '</div>'; }).join("") + '</div>';
@@ -605,6 +609,7 @@
     var x = e.target.closest && e.target.closest("#sc-winfo .ss-dn-b[data-a], .ss-dn-arma .ss-dn-b[data-a]"); if(!x || x.disabled) return;
     e.preventDefault();
     var a = x.getAttribute("data-a"), o = opz(), p = a.split(":"), v = a.slice(p[0].length + 1);
+    if(p[0] === "bers"){ try { localStorage.setItem("tcj-bersaglio", v); } catch(er){} disegna(); if(typeof barra === "function") try { barra(); } catch(er){} return; }
     if(p[0] === "t") return colpo({ tipo: v });
     if(p[0] === "colpo") return colpire(v);
     /* le abilità: solo con 3 cariche, che si consumano quando la si usa (tiro dei danni o «Usa») */
@@ -639,6 +644,12 @@
     var el = document.querySelector("#scheda .ss-lotta-barra");
     if(!el){ el = document.createElement("div"); el.className = "ss-lotta-barra"; w.parentNode.insertBefore(el, w); }
     window.grLottaBar(el);
+    /* sotto: i tiri che si possono fare in questo scontro (16/12), diversi contro un Behemoth o contro gli NPC */
+    var g = document.querySelector("#scheda .ss-tiri-guida");
+    if(!g){ g = document.createElement("details"); g.className = "ss-tiri-guida"; g.open = true; el.insertAdjacentElement("afterend", g); }
+    var l = typeof window.grLotta === "function" ? window.grLotta() : "", h = '<summary>🎲 I tiri ' + (l === "npc" ? "contro gli NPC" : l === "beh" ? "contro il Behemoth" : l === "misto" ? "· scontro misto" : "in combattimento") + '</summary><ul>'
+      + (typeof window.grTiriTesto === "function" ? window.grTiriTesto() : "") + '</ul>';
+    if(g._h !== h){ g._h = h; g.innerHTML = h; }
   }
   window.addEventListener("tcj-lotta", barra);
 })();

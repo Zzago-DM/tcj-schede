@@ -1,6 +1,6 @@
 /* Sito della scheda — funzioni in più rispetto all'Area dello Slayer del sito completo.
    - Barra degli strumenti in alto (resta visibile scorrendo): ⚔ Combattimento, ✥ Componi, 🎲 Dadi.
-   - ⚔ Modalità combattimento: restano solo vita, stati, armi, abilità, nuclei, equipaggiamento e il quadro del gruppo.
+   - ⚔ Modalità combattimento: resta quasi tutta la scheda (anche Benny e Ispirazioni); tolti note, diario, incontri e le monete del gruppo; prima restavano solo vita, stati, armi, abilità, nuclei, equipaggiamento e il quadro del gruppo.
    - ✥ Componi: su ogni riquadro ⠿ per trascinarlo e ⇔ per farlo largo o stretto. La disposizione è la stessa di
      «Modifica area» (chiave tcj-lay-<personaggio>): vale anche sul sito completo e va online se il token è collegato.
    - Riquadri in profondità: ingrandendo (⤢) Statistiche, Competenze, Punti Vita e Arma compare una parte in più.
@@ -29,14 +29,16 @@
     ["diario", "📔", "Diario", ["diario","note","incontri"]],
     ["gruppo", "👥", "Gruppo", []]
   ];
-  var LOTTA = PAGINE[0][3].concat(["statistiche", "celle"]);   /* in combattimento servono anche caratteristiche e celle */
+  /* in combattimento (16/12) resta quasi tutta la scheda, Benny e Ispirazioni compresi: spariscono solo note, diario e incontri
+     (e, nel quadro del Gruppo, le monete del gruppo) */
+  var FUORI_LOTTA = ["note", "diario", "incontri"];
   function segnaPagine(){
     var w = wrap(); if(!w) return;
     w.querySelectorAll(":scope > [data-pz]").forEach(function(c){
       var k = c.getAttribute("data-pz"), p = "pg";
       PAGINE.forEach(function(x){ if(x[3].indexOf(k) >= 0) p = x[0]; });
       if(c.getAttribute("data-pag") !== p) c.setAttribute("data-pag", p);
-      var l = LOTTA.indexOf(k) >= 0 ? "1" : "0"; if(c.getAttribute("data-lotta") !== l) c.setAttribute("data-lotta", l);
+      var l = FUORI_LOTTA.indexOf(k) >= 0 ? "0" : "1"; if(c.getAttribute("data-lotta") !== l) c.setAttribute("data-lotta", l);
     });
     /* i riquadri nuovi di questo sito restano in fondo, dopo quelli che si possono disporre */
     var d = card("diario"); if(d && d.style.order !== "998") d.style.order = "998";

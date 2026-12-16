@@ -585,3 +585,11 @@ html:root body #scheda .sc-card input,html:root body #scheda .sc-card textarea,h
 #ss-ov.doppio{flex-wrap:wrap;gap:1rem;align-items:flex-start}
 #ss-ov.doppio>.sc-card{width:min(760px,calc(50% - .5rem));font-size:1.02rem;position:relative}
 @media(max-width:900px){#ss-ov.doppio>.sc-card{width:100%}}
+/* i tiri dello scontro, sotto «Combattimento contro» (16/12) */
+.ss-tiri-guida{display:none;margin:0 0 .8rem;padding:.45rem .8rem;border:1px solid rgba(111,194,122,.35);border-radius:8px;background:rgba(80,170,90,.06);font-size:.84rem}
+html.ss-lotta .ss-tiri-guida{display:block}
+.ss-tiri-guida summary{cursor:pointer;font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.1em;color:#8fe09a}
+.ss-tiri-guida ul{margin:.35rem 0 .1rem;padding-left:1.1rem;line-height:1.5}
+/* scontro misto: scelta del bersaglio sopra i tiri dell'arma (16/12/2026) */
+.ss-dn-bers{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0 0 .6rem;padding:.45rem .6rem;border:1px solid rgba(224,176,64,.45);border-radius:8px;background:rgba(200,150,40,.08)}
+.ss-dn-bers span{font-family:"Cinzel",serif;font-size:.68rem;letter-spacing:.08em;color:#e8c870;margin-right:auto}

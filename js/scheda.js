@@ -20,7 +20,9 @@
   var ARMI3D = {athena:{f:"armi3d/lancia-athena.html",n:"Lancia di Athena"},panlan:{f:"armi3d/spada-panlan.html",n:"Spada di Pan Lan"},asonnes:{f:"armi3d/lame-asonnes.html",n:"Lame a Catena di Asonnes"}};
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
   /* 72 fotogrammi (uno ogni 5°) senza sfondo: g/ grandi (computer), p/ piccoli (telefono) */
-  var ARMI_V = "11";   /* da cambiare quando si ritoccano i modelli in armi3d/ */
+  var ARMI_V = "14";
+  /* qualità dell'arma 3D: ferma se «Arma e giro 3D» è spenta (di base in qualità Bassa), con le particelle dell'elemento solo in Alta */
+  function qArma(){ var on = window.tcjAnim ? tcjAnim("arma") : true; return !on ? "bassa" : (window.TCJ_QUALITA === "bassa" || window.TCJ_QUALITA === "media" ? "media" : "alta"); }   /* da cambiare quando si ritoccano i modelli in armi3d/ */
   var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
   var GIRO_V = "4";   /* da cambiare ogni volta che si rifanno i fotogrammi: così telefoni e browser non tengono quelli vecchi */
   /* il numero è il verso: nei video Athena gira al contrario degli altri due, così tutti girano come Athena (mouse a destra → senso antiorario) */
@@ -160,7 +162,7 @@
      Prima arrivano 18 fotogrammi (uno ogni 20°), poi gli altri: si può già girare mentre caricano. */
   function giro(k, box){
     var verso = GIRO3D[k] || 1;
-    var dim = matchMedia("(max-width:760px)").matches ? "p" : "g", N = 72, fot = new Array(N), pronti = 0, ang = 0, auto = true, raf = 0;
+    var dim = matchMedia("(max-width:760px)").matches ? "p" : "g", N = 72, fot = new Array(N), pronti = 0, ang = 0, auto = window.tcjAnim ? tcjAnim("arma") : true, raf = 0;   /* «Arma e giro 3D» spenta (di base in Bassa): non gira da solo, si gira col dito */
     var img = box.querySelector("img"), car = box.querySelector(".ss-giro-car");
     function url(i){ return GIRO_URL + k + "/" + dim + "/" + ("0" + i).slice(-2) + ".webp?v=" + GIRO_V; }
     function vicino(i){ for(var d = 0; d < N; d++){ var a = fot[(i + d) % N], b = fot[(i - d + N) % N]; if(a && a.ok) return a; if(b && b.ok) return b; } return null; }
@@ -211,11 +213,11 @@
     if(!v){ v = document.createElement("div"); v.className = "ss-arma-vista"; var dopo = c.querySelector("#sc-wcat") || c.querySelector("#sc-arma"); if(dopo) dopo.parentNode.insertBefore(v, dopo.nextSibling); else c.appendChild(v); }
     v.setAttribute("data-k", pg()); v.setAttribute("data-m", modo); v.classList.toggle("ripiano", modo === "ripiano");
     /* «a muro» (modo «ripiano»): l'arma ferma, appesa a una parete; toccandola si apre grande e si gira. «In 3D»: gira già qui dentro */
-    v.innerHTML = '<iframe src="' + a.f + '?v=' + ARMI_V + '&mini' + (modo === "ripiano" ? "&ripiano" : "") + '" title="' + a.n + (modo === "ripiano" ? " appesa al muro" : " in 3D") + '" loading="lazy"></iframe>'
+    v.innerHTML = '<iframe src="' + a.f + '?v=' + ARMI_V + '&q=' + qArma() + '&mini' + (modo === "ripiano" ? "&ripiano" : "") + '" title="' + a.n + (modo === "ripiano" ? " appesa al muro" : " in 3D") + '" loading="lazy"></iframe>'
       + (modo === "ripiano" ? '<button type="button" class="ss-arma-tocca" aria-label="Apri ' + a.n + ' in grande e falla girare"></button>' : '')
       + '<div class="ss-arma-modi" role="group" aria-label="Come mostrare l\'arma"><button type="button" data-m="ripiano" aria-pressed="' + (modo === "ripiano") + '">🧱 A muro</button><button type="button" data-m="3d" aria-pressed="' + (modo === "3d") + '">🔄 In 3D</button></div>'
       + '<button type="button" class="ss-arma-gr" title="Ingrandisci" aria-label="Vedi l\'arma più grande">⤢</button>';
-    function grande(){ apriVista(a.n, '<iframe src="' + a.f + '?v=' + ARMI_V + '" title="' + a.n + ' in 3D"></iframe>'); }
+    function grande(){ apriVista(a.n, '<iframe src="' + a.f + '?v=' + ARMI_V + '&q=' + qArma() + '" title="' + a.n + ' in 3D"></iframe>'); }
     v.querySelector(".ss-arma-gr").addEventListener("click", grande);
     var t = v.querySelector(".ss-arma-tocca"); if(t) t.addEventListener("click", grande);
     v.querySelector(".ss-arma-modi").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return;
