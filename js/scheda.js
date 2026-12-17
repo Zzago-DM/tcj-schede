@@ -103,7 +103,7 @@
   document.addEventListener("dblclick", function(e){
     var t = e.target; if(!t.closest) return;
     if(t.closest("input,textarea,select,button,a,label,[contenteditable],iframe,.ss-bar,#ss-ov,#ss-3d")) return;
-    var c = t.closest("#scheda .sc-wrap > [data-pz]"); if(!c || document.documentElement.classList.contains("ss-componi")) return;
+    var c = t.closest("#scheda .sc-wrap > [data-pz]"); if(!c || document.documentElement.classList.contains("ss-componi") || document.documentElement.classList.contains("am-rid-on")) return;
     e.preventDefault(); try { var sel = getSelection(); if(sel) sel.removeAllRanges(); } catch(er){}
     ingrandisci(c);
   });

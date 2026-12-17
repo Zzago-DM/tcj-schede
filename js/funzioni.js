@@ -77,6 +77,14 @@
 
   /* ================= ✥ scheda componibile ================= */
   function componi(on){
+    /* 17/12/2026: ✥ Componi usa «⤡ Sistema» dell'Area (js/area-modifica.js): sposti i riquadri dove vuoi (anche due
+       uno sotto l'altro accanto a uno più alto) e li ridimensioni dai bordi; le grandezze restano salvate */
+    if(typeof window.amRidimensiona === "function"){
+      var attivo = !!(window.amSistemaAttivo && amSistemaAttivo());
+      if(on !== attivo){ if(on) lotta(false, true); amRidimensiona(); }
+      premi("componi", !!(window.amSistemaAttivo && amSistemaAttivo())); suono(on ? "on" : "off");
+      return;
+    }
     document.documentElement.classList.toggle("ss-componi", on); premi("componi", on); suono(on ? "on" : "off");
     if(on){ lotta(false, true); avviso("Trascina ⠿ per spostare un riquadro, ⇔ per farlo largo o stretto. Si salva da solo."); }
   }
@@ -376,4 +384,5 @@
   setInterval(function(){ if(!wrap()) return; if(!card("diario")) creaDiario(); segnaPagine(); pulsantiTiro(); guardaPv(); }, 1000);
   if(typeof window.scSwitch === "function"){ var o = window.scSwitch; window.scSwitch = function(){ var r = o.apply(this, arguments); setTimeout(function(){ creaDiario(); disegnaDiario(); segnaPagine(); pulsantiTiro(); }, 120); return r; }; }
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && document.documentElement.classList.contains("ss-componi")) componi(false); });
+  document.addEventListener("tcj-am-fine", function(){ premi("componi", false); segnaPagine(); });
 })();
