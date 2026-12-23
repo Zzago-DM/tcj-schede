@@ -25,7 +25,7 @@ s = s.replace("<head>\n", "<head>\n<script>window.TCJ_PAGINA_SCHEDA=true;</scrip
 via(r'<div id="intro">.*?</div>\s*<button id="introSkip"[^>]*>[^<]*</button>\s*</div>\s*')
 via(r"<script>/\* nella versione leggera l'animazione d'apertura.*?</script>\s*")
 # sezioni del mondo che qui non servono
-for f in ["hero", "mondo", "timeline", "mael", "behemoth", "manuale", "calendario", "corone", "npc", "nave"]:   # «incontri» resta: il registro si apre dalla scheda (note private di ogni giocatore)
+for f in ["hero", "timeline", "mael", "behemoth", "manuale", "calendario", "corone", "npc", "nave"]:   # «incontri» resta: il registro si apre dalla scheda (note private di ogni giocatore)
     via(r'<script src="sezioni/%s\.js\?v=[0-9a-f]+"></script>\s*' % f)
 via(r'<link rel="stylesheet" href="css/07-mappa\.css\?v=[0-9a-f]+">\s*<script src="sezioni/mappa\.js\?v=[0-9a-f]+"></script>\s*<script src="js/maelstrom-mappa\.js\?v=[0-9a-f]+"></script>\s*')
 via(r'<!-- ===== Viste dettagliate dei continenti.*?\]\)</script>\s*')
