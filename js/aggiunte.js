@@ -111,7 +111,7 @@
     if(big){ var h = pc == null ? "—" : pc + '%<small> della vita</small>'; if(big.innerHTML !== h) big.innerHTML = h; big.classList.toggle("basso", basso); }
   }
 
-  /* ================= 🌀 stati: pallini dei turni e regola del Manuale ================= */
+  /* ================= 🌀 stati: pallini dei round e regola del Manuale ================= */
   function regole(f){
     var G = window.GR_STATI; if(!G) return null;
     var fa = G.AE.concat(G.DI).filter(function(x){ return x.f === f; })[0]; return fa || null;
@@ -125,14 +125,14 @@
         b.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); spiega(t, fa); }, true);
         t.appendChild(b);
       }
-      /* pallini: quanti turni restano */
+      /* pallini: quanti round restano */
       var bt = t.querySelector(".gr-tt b"), n = parseInt(bt ? bt.textContent : "", 10), tot = 0;
       if(fa) fa.forme.forEach(function(fo){ tot = Math.max(tot, fo.t || 0); });
       var pip = t.querySelector(".ss-pips");
       if(!pip){ pip = document.createElement("span"); pip.className = "ss-pips"; pip.setAttribute("aria-hidden", "true"); var tt = t.querySelector(".gr-tt"); if(tt) tt.parentNode.insertBefore(pip, tt.nextSibling); else t.appendChild(pip); }
       var firma = (isNaN(n) ? "x" : n) + "/" + tot;
       if(pip._f !== firma){ pip._f = firma; var h = "";
-        if(!isNaN(n) && n > 0){ for(var i = 0; i < Math.max(n, tot); i++) h += '<i class="' + (i < n ? "on" : "") + '"></i>'; h += '<small>' + n + (n === 1 ? " turno" : " turni") + '</small>'; }
+        if(!isNaN(n) && n > 0){ for(var i = 0; i < Math.max(n, tot); i++) h += '<i class="' + (i < n ? "on" : "") + '"></i>'; h += '<small>' + n + ' round</small>'; }
         pip.innerHTML = h; }
     });
   }
@@ -143,14 +143,15 @@
     p.setAttribute("data-f", fa.f); p.style.setProperty("--c", fa.c);
     var aether = (window.GR_STATI.AE || []).indexOf(fa) >= 0;
     p.innerHTML = '<div class="ss-regola-h"><span aria-hidden="true">' + fa.i + '</span><b>' + esc(fa.n) + '</b><button type="button" class="ss-regola-x" aria-label="Chiudi la spiegazione">✕</button></div>'
-      + fa.forme.map(function(fo, i){ return '<div class="ss-regola-f"><b>' + (fa.forme.length > 1 ? (i ? "Forma grave · " : "Forma lieve · ") : "") + esc(fo.n) + '</b><span>' + esc(fo.fx) + '</span><em>dura ' + fo.t + (fo.t === 1 ? " turno" : " turni") + '</em></div>'; }).join("")
+      + fa.forme.map(function(fo, i){ return '<div class="ss-regola-f"><b>' + (fa.forme.length > 1 ? (i ? "Forma grave · " : "Forma lieve · ") : "") + esc(fo.n) + '</b><span>' + esc(fo.fx) + '</span><em>dura ' + fo.t + ' round</em></div>'; }).join("")
       + '<ul class="ss-regola-l">'
       + (aether ? '<li>Si accumula coi <b>token</b>: 1 a ogni colpo dell\'elemento, 2 se il Behemoth è aethercaricato. A <b>5 token</b> scatta lo stato.</li>'
         + (fa.forme.length > 1 ? '<li>Sulla tessera: un tocco attiva la forma lieve, due tocchi la forma grave, il terzo la toglie.</li>' : '<li>Sulla tessera: un tocco lo attiva, il secondo lo toglie.</li>')
         + '<li>Una cella di resistenza all\'elemento rende immuni: si segna con «immune».</li>'
         : '<li>Sulla tessera: un tocco lo attiva, il secondo lo toglie.</li>')
-      + '<li>A ogni <b>fine turno del Master</b> i danni a turno si tolgono da soli e lo stato perde un turno: i pallini si spengono uno alla volta.</li>'
-      + '<li>Con − e + si correggono i turni a mano.</li></ul>';
+      + (fa.f === "terra" ? '<li>I danni li <b>tiri e li togli tu</b>, a ogni round.</li>' : fa.forme.some(function(fo){ return fo.dot; }) ? '<li>I danni a ogni round si tolgono da soli quando il Master chiude il turno.</li>' : "")
+      + '<li>A ogni <b>fine turno del Master</b> lo stato perde un round: i pallini si spengono uno alla volta.</li>'
+      + '<li>Con − e + si correggono i round a mano.</li></ul>';
     var tiles = t.parentNode; tiles.parentNode.insertBefore(p, tiles.nextSibling);
     p.querySelector(".ss-regola-x").addEventListener("click", function(){ p.remove(); });
     suono("paper");

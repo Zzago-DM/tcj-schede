@@ -2,7 +2,7 @@
    Toglie le sezioni del mondo, le mappe e l'animazione d'apertura; tiene tutto quello che serve all'Area dello Slayer
    (salvataggio online, gruppo, stiva, aspetto, chat...). Poi aggiunge lo stile e lo script della pagina scheda.
    Tutti i file della scheda restano nel sito della campagna (careless-journey) e la pagina li prende da lì
-   (con <base>): qui ci sono solo la pagina, css/scheda.css e js/scheda.js.
+   (con <base>): qui ci sono solo la pagina, css/scheda.css e i programmi in js/ (scheda, funzioni, aggiunte, caselle).
    Da rilanciare quando nel sito della campagna cambiano i file della scheda (se ne aggiungono o se ne tolgono):
        python3 strumenti/genera.py   (con la cartella careless-journey accanto a questa)"""
 import re, pathlib
@@ -49,6 +49,15 @@ via(r'<script src="dati/viaggi\.js\?v=[0-9a-f]+"></script>\s*')
 # (la linguetta «Master» accanto ai personaggi è stata tolta il 23/12/2026: gli scontri si fanno nella Zona Master)
 via(r"<script>tcjSoloMaster\('.*?'\)</script>[ \t]*\n?")
 via(r'<script>tcjMasterSezione\(\)</script>\s*')
+# niente stili e programmi delle parti del mondo (mappe, Maelstrom, Manuale, Behemoth, libri): qui non c'è niente che li usi
+for f in ['02-mappe-continenti','12-schermo-intero','13-mappe-politiche','14-isola-vecchia','16-behemoth-schede','17-mappe-effetti','19-manuale','21-libri','27-maelstrom-qualita']:
+    via(r'<link rel="stylesheet" href="css/%s\.css\?v=[0-9a-f]+"[^>]*>\s*' % f)
+via(r'<script src="dati/terra\.js\?v=[0-9a-f]+"[^>]*></script>\s*')
+for f in ['mael-ritratti','maelstrom-qualita','schermo-intero']:
+    via(r'<script src="js/%s\.js\?v=[0-9a-f]+"[^>]*></script>\s*' % f)
+# niente «⌕ Cerca»: cercava Behemoth, armi, celle e NPC, che stanno solo sul sito completo (tolto il 23/12/2026)
+via(r'<button class="sk-btn"[^>]*>.*?</button>\s*')
+via(r'<div class="sk-ov" id="sk-ov".*?</div>\s*</div>\s*</div>\s*')
 # niente Plancia dei Behemoth e generatore di umanoidi. dati/plancia.js resta: la stiva ne prende Behemoth e materiali
 via(r'<link rel="stylesheet" href="css/11-plancia-(?:drop|combattimento)\.css\?v=[0-9a-f]+">\s*')
 via(r'<script src="js/(?:npc-armi|plancia-combattimento)\.js\?v=[0-9a-f]+"></script>\s*')
@@ -70,7 +79,8 @@ s = s.replace("<head>\n", '<head>\n<base href="https://zzago-dm.github.io/carele
 QUI = "https://zzago-dm.github.io/tcj-schede/"
 import hashlib
 def ver(f): return hashlib.md5((R / f).read_bytes()).hexdigest()[:8]   # cambia quando cambia il file: niente versioni vecchie in memoria
-s = s.replace("</body>", '<link rel="stylesheet" href="%scss/scheda.css?v=%s">\n<script src="%sjs/scheda.js?v=%s"></script>\n<script src="%sjs/funzioni.js?v=%s"></script>\n<script src="%sjs/aggiunte.js?v=%s"></script>\n</body>' % (QUI, ver("css/scheda.css"), QUI, ver("js/scheda.js"), QUI, ver("js/funzioni.js"), QUI, ver("js/aggiunte.js")), 1)
+s = s.replace("</body>", '<link rel="stylesheet" href="%scss/scheda.css?v=%s">\n' % (QUI, ver("css/scheda.css"))
+    + "".join('<script src="%sjs/%s.js?v=%s"></script>\n' % (QUI, f, ver("js/%s.js" % f)) for f in ["scheda", "funzioni", "aggiunte", "caselle"]) + "</body>", 1)
 # controllo delle versioni: la pagina sa qual è la sua versione e, se online ce n'è una nuova, si aggiorna da sola
 VERS = hashlib.md5(s.encode("utf-8")).hexdigest()[:10]
 s = s.replace("</head>", '<script>window.SS_VER="%s";</script>\n</head>' % VERS, 1)

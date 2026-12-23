@@ -4,7 +4,7 @@
    - su ogni riquadro ⤢ per ingrandirlo a tutto schermo e – per chiuderlo (resta solo il titolo; si riapre toccandolo);
      i riquadri chiusi si ricordano per ogni personaggio, su questo dispositivo (tcj-ss-chiusi-<personaggio>);
    - toccando il ritratto si apre la vista a 360° del personaggio (quando ci saranno i fotogrammi dei video);
-   - nel riquadro dell'arma principale «Vedi l'arma in 3D», con sotto le abilità dell'arma. */
+   - nel riquadro dell'arma principale l'arma del personaggio: «A muro» (una foto) o «In 3D»; toccandola si apre grande e si gira. */
 (function(){
   if(!window.TCJ_PAGINA_SCHEDA) return;
   /* qui mancano le sezioni del mondo (catalogo, manuale, mappe, Plancia...): le funzioni che all'apertura le costruiscono
@@ -20,10 +20,10 @@
   var ARMI3D = {athena:{f:"armi3d/lancia-athena.html",n:"Lancia di Athena"},panlan:{f:"armi3d/spada-panlan.html",n:"Spada di Pan Lan"},asonnes:{f:"armi3d/lame-asonnes.html",n:"Lame a Catena di Asonnes"}};
   /* vista a 360° dei personaggi: personaggi3d/<chiave>/ con i fotogrammi (da aggiungere quando arrivano i video) */
   /* 72 fotogrammi (uno ogni 5°) senza sfondo: g/ grandi (computer), p/ piccoli (telefono) */
-  var ARMI_V = "14";
+  var ARMI_V = "15";   /* da cambiare quando si ritoccano i modelli in armi3d/ o le foto in armi/ */
   /* qualità dell'arma 3D: ferma se «Arma e giro 3D» è spenta (di base in qualità Bassa), con le particelle dell'elemento solo in Alta */
-  function qArma(){ var on = window.tcjAnim ? tcjAnim("arma") : true; return !on ? "bassa" : (window.TCJ_QUALITA === "bassa" || window.TCJ_QUALITA === "media" ? "media" : "alta"); }   /* da cambiare quando si ritoccano i modelli in armi3d/ */
-  var GIRO_URL = "https://zzago-dm.github.io/tcj-schede/personaggi3d/";
+  function qArma(){ var on = window.tcjAnim ? tcjAnim("arma") : true; return !on ? "bassa" : (window.TCJ_QUALITA === "bassa" || window.TCJ_QUALITA === "media" ? "media" : "alta"); }
+  var QUI = "https://zzago-dm.github.io/tcj-schede/", GIRO_URL = QUI + "personaggi3d/";
   var GIRO_V = "4";   /* da cambiare ogni volta che si rifanno i fotogrammi: così telefoni e browser non tengono quelli vecchi */
   /* il numero è il verso: nei video Athena gira al contrario degli altri due, così tutti girano come Athena (mouse a destra → senso antiorario) */
   var GIRO3D = { panlan: -1, athena: 1, asonnes: -1 };   /* tutti con lo sfondo del gioco; asonnes col cappuccio disegnato in 3D (strumenti/giro360) */
@@ -71,6 +71,7 @@
   function pg(){ try { return scCur; } catch(e){ return "athena"; } }
   function nomePg(){ try { var c = SC_CHARS.filter(function(x){ return x.k === pg(); })[0]; return c ? c.n : ""; } catch(e){ return ""; } }
   function chiusi(){ try { return JSON.parse(localStorage.getItem("tcj-ss-chiusi-" + pg()) || "[]"); } catch(e){ return []; } }
+  function telefono(){ return matchMedia("(max-width:760px)").matches; }   /* lì le sezioni sono caselle (js/caselle.js) */
   function salvaChiusi(a){ try { localStorage.setItem("tcj-ss-chiusi-" + pg(), JSON.stringify(a)); } catch(e){} }
 
   /* ---------- riquadri: barra ⤢ / – ---------- */
@@ -81,13 +82,13 @@
       var k = c.getAttribute("data-pz");
       var t = document.createElement("div"); t.className = "ss-tit"; t.textContent = NOMI[k] || k; c.insertBefore(t, c.firstChild);
       var b = document.createElement("div"); b.className = "ss-bar";
-      b.innerHTML = '<button type="button" data-ss="mv" class="ss-cmp" title="Trascina per spostare" aria-label="Sposta il riquadro">⠿</button><button type="button" data-ss="lg" class="ss-cmp" title="Largo o stretto" aria-label="Allarga o stringi il riquadro">⇔</button><button type="button" data-ss="gr" title="Ingrandisci" aria-label="Ingrandisci il riquadro">⤢</button><button type="button" data-ss="ch" title="Chiudi o riapri" aria-label="Chiudi o riapri il riquadro">–</button>';
+      b.innerHTML = '<button type="button" data-ss="gr" title="Ingrandisci" aria-label="Ingrandisci il riquadro">⤢</button><button type="button" data-ss="ch" title="Chiudi o riapri" aria-label="Chiudi o riapri il riquadro">–</button>';
       c.appendChild(b);
     });
     applicaChiusi();
   }
   function applicaChiusi(){
-    var a = chiusi();
+    var a = telefono() ? [] : chiusi();
     document.querySelectorAll("#scheda .sc-wrap [data-pz]").forEach(function(c){
       var on = a.indexOf(c.getAttribute("data-pz")) >= 0; c.classList.toggle("ss-chiusa", on);
       var bt = c.querySelector(":scope>.ss-bar [data-ss=ch]"); if(bt) bt.textContent = on ? "+" : "–";
@@ -103,7 +104,7 @@
   document.addEventListener("dblclick", function(e){
     var t = e.target; if(!t.closest) return;
     if(t.closest("input,textarea,select,button,a,label,[contenteditable],iframe,.ss-bar,#ss-ov,#ss-3d")) return;
-    var c = t.closest("#scheda .sc-wrap > [data-pz]"); if(!c || document.documentElement.classList.contains("ss-componi") || document.documentElement.classList.contains("am-rid-on")) return;
+    var c = t.closest("#scheda .sc-wrap > [data-pz]"); if(!c) return;
     e.preventDefault(); try { var sel = getSelection(); if(sel) sel.removeAllRanges(); } catch(er){}
     ingrandisci(c);
   });
@@ -142,7 +143,7 @@
   function rimetti(){ grandi.slice().forEach(rimettiUno); }
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest(".ss-bar button");
-    if(b){ var tipo = b.getAttribute("data-ss"); if(tipo === "mv" || tipo === "lg") return;   /* spostare e allargare: js/funzioni.js */
+    if(b){ var tipo = b.getAttribute("data-ss");
       e.preventDefault(); e.stopPropagation(); var c = b.closest("[data-pz]"); if(tipo === "gr") ingrandisci(c); else chiudiApri(c); return; }
     var ch = e.target.closest && e.target.closest(".sc-card.ss-chiusa");
     if(ch && !inPrimo){ chiudiApri(ch); }
@@ -201,8 +202,17 @@
     }, true);
   }
 
-  /* arma principale → modello 3D dentro il riquadro, sotto nome e categoria (accanto c'è il riquadro delle abilità).
-     Si carica da solo; se il personaggio non ha ancora il modello, il posto resta vuoto. */
+  /* arma principale: dentro il riquadro, sotto nome e categoria (accanto c'è il riquadro delle abilità).
+     «A muro» è una foto dell'arma appesa alla parete: il motore 3D (160 KB, e su un computer vecchio 2–3 secondi di blocco) si
+     carica solo toccandola, con «In 3D», o in qualità Alta, dove sull'arma si vede l'elemento del nucleo (23/12/2026).
+     Le foto stanno in armi/, in tre forme secondo quanto è largo il riquadro: si rifanno con strumenti/foto_armi.js.
+     Se il personaggio non ha ancora il modello, il posto resta vuoto. */
+  function formaArma(v){ var q = v.clientWidth / Math.max(1, v.clientHeight); return !v.clientWidth ? (telefono() ? "tel" : "pc") : q < 2.3 ? "tel" : q < 4.6 ? "pc" : "largo"; }
+  function fotoArma(v, a){
+    var img = v.querySelector(".ss-arma-foto"); if(!img) return;
+    var u = QUI + "armi/" + a.f.replace(/^.*\/|\.html$/g, "") + "-" + formaArma(v) + ".webp?v=" + ARMI_V; if(img.getAttribute("src") !== u) img.src = u;
+  }
+  var ossArma = window.ResizeObserver ? new ResizeObserver(function(L){ L.forEach(function(x){ var a = ARMI3D[pg()]; if(a) fotoArma(x.target, a); }); }) : null;
   function arma(){
     /* anche quando il riquadro è ingrandito (sta in #ss-ov): prima i pulsanti «A muro» / «In 3D» lì non facevano niente */
     var c = document.querySelector('#ss-ov [data-pz="arma1"]') || document.querySelector('#scheda [data-pz="arma1"]'); if(!c) return;
@@ -212,11 +222,13 @@
     if(v && v.getAttribute("data-k") === pg() && v.getAttribute("data-m") === modo) return;
     if(!v){ v = document.createElement("div"); v.className = "ss-arma-vista"; var dopo = c.querySelector("#sc-wcat") || c.querySelector("#sc-arma"); if(dopo) dopo.parentNode.insertBefore(v, dopo.nextSibling); else c.appendChild(v); }
     v.setAttribute("data-k", pg()); v.setAttribute("data-m", modo); v.classList.toggle("ripiano", modo === "ripiano");
-    /* «a muro» (modo «ripiano»): l'arma ferma, appesa a una parete; toccandola si apre grande e si gira. «In 3D»: gira già qui dentro */
-    v.innerHTML = '<iframe src="' + a.f + '?v=' + ARMI_V + '&q=' + qArma() + '&mini' + (modo === "ripiano" ? "&ripiano" : "") + '" title="' + a.n + (modo === "ripiano" ? " appesa al muro" : " in 3D") + '" loading="lazy"></iframe>'
-      + (modo === "ripiano" ? '<button type="button" class="ss-arma-tocca" aria-label="Apri ' + a.n + ' in grande e falla girare"></button>' : '')
-      + '<div class="ss-arma-modi" role="group" aria-label="Come mostrare l\'arma"><button type="button" data-m="ripiano" aria-pressed="' + (modo === "ripiano") + '">🧱 A muro</button><button type="button" data-m="3d" aria-pressed="' + (modo === "3d") + '">🔄 In 3D</button></div>'
+    var muro = modo === "ripiano", foto = muro && qArma() !== "alta";
+    v.innerHTML = (foto ? '<img class="ss-arma-foto" alt="' + a.n + ' appesa al muro" loading="lazy" decoding="async">'
+        : '<iframe src="' + a.f + '?v=' + ARMI_V + '&q=' + qArma() + '&mini' + (muro ? "&ripiano" : "") + '" title="' + a.n + (muro ? " appesa al muro" : " in 3D") + '" loading="lazy"></iframe>')
+      + (muro ? '<button type="button" class="ss-arma-tocca" aria-label="Apri ' + a.n + ' in grande e falla girare"></button>' : '')
+      + '<div class="ss-arma-modi" role="group" aria-label="Come mostrare l\'arma"><button type="button" data-m="ripiano" aria-pressed="' + muro + '">🧱 A muro</button><button type="button" data-m="3d" aria-pressed="' + !muro + '">🔄 In 3D</button></div>'
       + '<button type="button" class="ss-arma-gr" title="Ingrandisci" aria-label="Vedi l\'arma più grande">⤢</button>';
+    if(foto){ fotoArma(v, a); if(ossArma) ossArma.observe(v); }
     function grande(){ apriVista(a.n, '<iframe src="' + a.f + '?v=' + ARMI_V + '&q=' + qArma() + '" title="' + a.n + ' in 3D"></iframe>'); }
     v.querySelector(".ss-arma-gr").addEventListener("click", grande);
     var t = v.querySelector(".ss-arma-tocca"); if(t) t.addEventListener("click", grande);
@@ -289,6 +301,15 @@
     }
     try { window.STV.on(disegno = disegna); } catch(e){}
     disegna(); setInterval(disegna, 15000);
+    /* la stiva si legge solo mentre qualcuno la guarda: prima contava solo l'Equipaggiamento, quindi qui restavano zeri o numeri
+       vecchi (23/12/2026). Da casella chiusa basta una lettura ogni tanto, per il numero dei viveri */
+    var letta = 0;
+    function guarda(vede){
+      var aperta = vede && (!telefono() || c.classList.contains("ss-aperta"));
+      STV.guarda("riquadro", aperta); if(vede && !aperta && Date.now() - letta > 60000){ letta = Date.now(); STV.leggi(); }
+    }
+    if(window.IntersectionObserver){ var vista = false; new IntersectionObserver(function(en){ vista = en[en.length - 1].isIntersecting; guarda(vista); }).observe(c);
+      new MutationObserver(function(){ guarda(vista); }).observe(c, { attributes: true, attributeFilter: ["class"] }); }
   }
   var disegno = null;
 
@@ -302,17 +323,22 @@
 
 /* ===== versione nuova del sito della scheda (5/12) =====
    GitHub tiene la pagina in memoria fino a 10 minuti: ogni tanto (e quando si torna sulla pagina) controllo versione.json.
-   Se è cambiata: ricarico subito se nessuno sta scrivendo, altrimenti un avviso con «Aggiorna». */
+   Se è cambiata: ricarico subito, a meno che qualcuno stia scrivendo, abbia una finestra aperta (Componi, Messaggi, un riquadro
+   ingrandito…) o modifiche non ancora salvate online: in quei casi un avviso con «Aggiorna» (23/12/2026). */
 (function(){
   if(!window.SS_VER) return;
   var avviso = null, ultimo = 0;
   function scrive(){ var a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable); }
+  function occupato(){
+    if([].some.call(document.querySelectorAll(".tcj-tok-ov,.tcj-conf,.sb-ov,.am-ed2,.ss-ord,#ss-ov,#ss-3d,#msg-panel,.inc-win,.stv-ov,.eq-ov,.cr-ov,.al-ov,.lvup-ov,.gh-ov,.trd-ov,.plp-ov"), function(x){ var c = getComputedStyle(x); return c.display !== "none" && c.visibility !== "hidden" && +c.opacity > 0 && x.getBoundingClientRect().left < innerWidth; })) return true;
+    try { return !!(window.ghSync && ghSync.collegato(scCur) && (ghSync.stato(scCur) || {}).dirty); } catch(e){ return false; }
+  }
   function nuova(){
-    if(!scrive() && !document.querySelector(".tcj-tok-ov, .tcj-conf, .sb-ov")){ location.reload(); return; }
+    if(!scrive() && !occupato()){ location.reload(); return; }
     if(avviso) return;
     avviso = document.createElement("button"); avviso.type = "button"; avviso.className = "ss-nuova-ver";
     avviso.textContent = "✨ C'è una versione nuova della scheda · Aggiorna";
-    avviso.addEventListener("click", function(){ location.reload(); });
+    avviso.addEventListener("click", function(){ window.TCJ_RICARICO = true; location.reload(); });   /* quello che c'è è già salvato su questo dispositivo: niente domanda del browser */
     document.body.appendChild(avviso);
   }
   function controlla(){

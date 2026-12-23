@@ -27,6 +27,9 @@ nav .nav-links a{font-size:.8rem}
 .ss-bar button:hover{background:rgba(var(--gold-rgb),.18)}
 .ss-tit{display:none;font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:.08em;color:var(--gold);text-transform:uppercase;padding-right:4.5rem}
 
+/* i due pulsanti in alto a destra non coprono quello che c'è nella prima riga (Togli tutti, Corone possedute, note) */
+@media(min-width:761px){:is(#scheda,#ss-ov) :is(.gr-stbtns,.cr-meta,.pa-notes-head .pa-hint){margin-right:4.3rem}}
+
 /* riquadro chiuso: resta solo il titolo */
 .sc-card.ss-chiusa>*:not(.ss-bar):not(.ss-tit){display:none!important}
 .sc-card.ss-chiusa>.ss-tit{display:block}
@@ -72,8 +75,8 @@ html body section,html body #scheda,html body #gruppo{background:var(--ss-bg)!im
 html body section::before,html body section::after,html body::before,html body::after{display:none!important}
 .stars,.fx-side,#pgun,canvas.bgfx,#bgfx{display:none!important}
 html body #scheda .sc-card{background:var(--ss-card);border-color:var(--ss-bordo)}
-/* pulsante per cambiare l'immagine del profilo (la vista 3D resta quella del personaggio) */
-.ss-foto{display:block;margin:.45rem auto 0;background:none;border:1px solid rgba(var(--gold-rgb),.4);color:var(--text2);font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.08em;padding:.3rem .6rem;cursor:pointer}
+/* pulsante per cambiare l'immagine del profilo (la vista 3D resta quella del personaggio): sotto alla cornice, che sporge dal ritratto */
+.ss-foto{display:block;position:relative;z-index:3;margin:2.1rem auto 0;background:none;border:1px solid rgba(var(--gold-rgb),.4);color:var(--text2);font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.08em;padding:.3rem .6rem;cursor:pointer}
 .ss-foto:hover{color:var(--gold);border-color:var(--gold)}
 #scheda [data-pz="licenza"]>.ss-bar{right:4.4rem}
 
@@ -133,7 +136,8 @@ html body nav{background:var(--ss-nav)!important}
 #sc-tabs .sc-tab[hidden],.sl-item[hidden],.al-door[hidden]{display:none!important}
 /* arma in 3D dentro il riquadro dell'arma */
 .ss-arma-vista{position:relative;height:260px;margin:.2rem 0 .7rem;border:1px solid var(--ss-bordo);border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,rgba(226,186,96,.08),transparent 70%)}
-.ss-arma-vista iframe{width:100%;height:100%;border:0;display:block}
+.ss-arma-vista iframe,.ss-arma-foto{width:100%;height:100%;border:0;display:block}
+.ss-arma-foto{object-fit:cover}
 .ss-arma-gr{position:absolute;top:.35rem;right:.35rem;width:30px;height:30px;border-radius:50%;border:1px solid var(--ss-bordo);background:rgba(0,0,0,.45);color:#e8d9b0;cursor:pointer;font-size:.9rem}
 .ss-arma-gr:hover{border-color:var(--gold);color:var(--gold)}
 @media(max-width:700px){.ss-arma-vista{height:220px}}
@@ -145,8 +149,8 @@ html body nav{background:var(--ss-nav)!important}
 .ss-tools{position:sticky;top:58px;z-index:60;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5rem;max-width:1240px;margin:0 auto .8rem;padding:.55rem .8rem;background:var(--ss-nav);border:1px solid var(--ss-bordo);border-radius:8px;backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .ss-tools>button{font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding:.5rem 1rem;min-height:40px;background:transparent;border:1px solid rgba(var(--gold-rgb),.35);color:var(--gold2,#e2c27a);cursor:pointer;border-radius:4px;transition:all .2s}
 .ss-tools>button:hover{background:rgba(var(--gold-rgb),.1)}
-.ss-tools>button[aria-pressed=true]{background:var(--gold);color:#1a1208;border-color:var(--gold);box-shadow:0 0 18px rgba(var(--gold-rgb),.35)}
-.ss-tools>button[data-t=lotta][aria-pressed=true]{background:#b8452f;border-color:#e06a4c;color:#fff;box-shadow:0 0 18px rgba(224,106,76,.4)}
+.ss-tools>button[aria-pressed=true]{color:#fff3cf;border-color:var(--gold);box-shadow:0 0 18px rgba(var(--gold-rgb),.35)}
+.ss-tools>button[data-t=lotta][aria-pressed=true]{border-color:#e06a4c;color:#fff;box-shadow:0 0 18px rgba(224,106,76,.4)}
 .ss-vassoio{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;justify-content:center;width:100%;padding-top:.45rem;border-top:1px dashed var(--ss-bordo)}
 .ss-vassoio[hidden]{display:none}
 .ss-vassoio button{min-width:46px;min-height:38px;font-family:"Cinzel",serif;font-size:.8rem;background:rgba(0,0,0,.25);border:1px solid rgba(var(--gold-rgb),.4);color:#ecdcb8;border-radius:6px;cursor:pointer}
@@ -161,15 +165,6 @@ html body nav{background:var(--ss-nav)!important}
   html.ss-lotta #gruppo{padding-top:1rem!important;padding-bottom:1rem!important}
   html.ss-lotta #scheda .sc-wrap{outline:1px solid rgba(224,106,76,.25);outline-offset:8px}
 }
-
-/* ✥ componi */
-.ss-bar .ss-cmp{display:none}
-html.ss-componi .ss-bar .ss-cmp{display:inline-grid}
-html.ss-componi #scheda .sc-wrap>[data-pz]:not([data-pz=diario]):not([data-pz=stivag]){outline:1px dashed rgba(var(--gold-rgb),.45);outline-offset:3px}
-html.ss-componi #scheda .sc-wrap>[data-pz=diario] .ss-cmp,html.ss-componi #scheda .sc-wrap>[data-pz=stivag] .ss-cmp{display:none}
-.ss-bar [data-ss=mv]{touch-action:none;cursor:grab}
-html.ss-trascinando,html.ss-trascinando *{user-select:none!important;cursor:grabbing!important}
-.ss-trascino{opacity:.55;outline:2px solid var(--gold)!important;box-shadow:0 0 30px rgba(var(--gold-rgb),.35)}
 
 /* 🎲 tiri */
 .ss-d20{flex:0 0 auto;width:30px;height:30px;padding:0;margin-right:.3rem;border:1px solid rgba(var(--gold-rgb),.35);border-radius:50%;background:rgba(0,0,0,.25);font-size:.85rem;line-height:1;cursor:pointer;transition:transform .2s,border-color .2s}
@@ -230,17 +225,14 @@ html.ss-trascinando,html.ss-trascinando *{user-select:none!important;cursor:grab
 .ss-piu-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
 .ss-piu-ab{font-size:.9rem}
 
-/* avviso breve */
-.ss-avviso{position:fixed;left:50%;top:120px;z-index:9000;transform:translate(-50%,-10px);max-width:min(520px,calc(100vw - 2rem));padding:.6rem 1rem;background:#241b0e;border:1px solid rgba(var(--gold-rgb),.5);border-radius:8px;color:#ecdcb8;font-size:.9rem;text-align:center;opacity:0;pointer-events:none;transition:all .25s}
-.ss-avviso.on{opacity:1;transform:translate(-50%,0)}
-
-/* 📱 telefono: pagine con la barra in basso */
+/* 📱 telefono: pagine con la barra in basso. La barra sta sopra alla scheda ma sotto a tutte le finestre (23/12/2026:
+   prima copriva «Invia» nei Messaggi e i pulsanti in fondo alle altre finestre) */
 .ss-pagine{display:none}
 @media(max-width:760px){
   .ss-tools{top:54px;gap:.35rem;padding:.4rem;margin:0 .5rem .6rem}
   .ss-tools>button{padding:.4rem .7rem;font-size:.66rem}
   .ss-tools>button[data-t=lotta]{display:none}
-  .ss-pagine{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:rgba(18,14,7,.97);border-top:1px solid var(--ss-bordo);padding:.25rem .2rem calc(.25rem + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+  .ss-pagine{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;background:rgba(18,14,7,.97);border-top:1px solid var(--ss-bordo);padding:.25rem .2rem calc(.25rem + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
   .ss-pagine button{flex:1;display:flex;flex-direction:column;align-items:center;gap:.1rem;min-height:54px;padding:.2rem 0;background:none;border:0;border-top:2px solid transparent;color:var(--text2);font-family:"Cinzel",serif;font-size:.58rem;letter-spacing:.04em;cursor:pointer}
   .ss-pagine button span{font-size:1.25rem}
   .ss-pagine button.on{color:var(--gold);border-top-color:var(--gold)}
@@ -257,8 +249,6 @@ html.ss-trascinando,html.ss-trascinando *{user-select:none!important;cursor:grab
   html[data-ss-pag=lotta] #gruppo .sh,html[data-ss-pag=lotta] #gruppo .gc-cassa{display:none!important}
   html[data-ss-pag]:not([data-ss-pag=gruppo]) .ss-siti{display:none}
 }
-html.ss-componi #scheda .sc-wrap>[data-pz]{padding-top:2.9rem!important}
-html.ss-componi .ss-bar{opacity:1}
 @media(max-width:760px){
   #scheda .sc-stat-row{grid-template-columns:1fr}
   .sc-stat-item{min-width:0}
@@ -266,6 +256,100 @@ html.ss-componi .ss-bar{opacity:1}
 }
 .sc-stat-row>*{min-width:0}
 @media(max-width:760px){ html[data-ss-pag] #scheda>.si>.sh{display:none} }
+
+/* 📱 caselle (js/caselle.js, 23/12/2026): da telefono ogni sezione è una casella piccola che si apre quando la si tocca, come
+   nella Plancia di comando della Zona Master. Da computer e nei riquadri ingranditi le caselle non si vedono. */
+.ss-cas,.ss-cas-gruppo,.ss-tools>button[data-t=riduci]{display:none}
+@media(max-width:760px){
+  html.ss-caselle .ss-tools>button[data-t=riduci]:not([hidden]){display:inline-block}
+  html.ss-caselle #scheda .sc-wrap{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;grid-auto-flow:row dense;gap:.55rem!important;align-items:stretch}
+  html.ss-caselle #scheda .sc-wrap>*{grid-column:1/-1!important}
+  html.ss-caselle #scheda .sc-wrap>[data-pz]{grid-column:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+  html.ss-caselle #scheda .sc-wrap>[data-pz].ss-aperta{grid-column:1/-1!important;padding:0 .85rem 1rem!important}
+  html.ss-caselle #scheda .sc-wrap>[data-pz]>.ss-bar,html.ss-caselle #scheda .sc-wrap>[data-pz]>.ss-tit,
+  html.ss-caselle #scheda .sc-wrap>[data-pz]:not(.ss-aperta)>:not(.ss-cas){display:none!important}
+  #scheda .ss-cas{display:flex;align-items:stretch;position:relative;height:100%}
+  .ss-cas-b,.ss-cas-gruppo{min-width:0;align-items:center;gap:.55rem;min-height:72px;padding:.55rem .6rem;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ss-cas-b{flex:1;display:flex}
+  .ss-cas-i{flex:none;width:2rem;height:2rem;display:grid;place-items:center;font-size:1.15rem;line-height:1;border-radius:50%;background:rgba(var(--gold-rgb),.1);border:1px solid rgba(var(--gold-rgb),.3)}
+  .ss-cas-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}
+  .ss-cas-t b{font-family:"Cinzel",serif;font-size:.78rem;font-weight:600;line-height:1.2;letter-spacing:.02em;color:var(--gold)}
+  .ss-cas-t small{font-size:.82rem;line-height:1.25;color:#cbbd9f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .ss-cas-t small:empty{display:none}
+  .ss-cas-f{flex:none;color:var(--gold);opacity:.65;font-size:.8rem;transition:transform .2s}
+  .ss-cas-g{display:none}
+  /* aperta: il titolo resta in alto mentre si scorre, così si richiude senza tornare su */
+  #scheda .ss-aperta>.ss-cas{position:sticky;top:var(--ss-cima,104px);z-index:40;height:auto;margin:0 -.85rem .8rem;background:#2b2114;border-bottom:1px solid rgba(var(--gold-rgb),.25);border-radius:9px 9px 0 0}
+  .ss-aperta>.ss-cas .ss-cas-b{min-height:52px;padding:.4rem .7rem}
+  .ss-aperta>.ss-cas .ss-cas-t small{-webkit-line-clamp:1}
+  .ss-aperta>.ss-cas .ss-cas-f,.ss-cas-gruppo[aria-expanded=true] .ss-cas-f{transform:rotate(180deg)}
+  .ss-aperta>.ss-cas .ss-cas-g{display:grid;place-items:center;width:50px;border:0;border-left:1px solid rgba(var(--gold-rgb),.25);background:none;color:var(--gold);font-size:1.05rem;cursor:pointer}
+  /* i Punti Vita si leggono al volo, con la barra in fondo alla casella */
+  #scheda [data-pz=pv]>.ss-cas .ss-cas-t small{font-family:"Cinzel",serif;font-size:1.05rem;color:#f0e2c0}
+  #scheda [data-pz=pv]>.ss-cas::after{content:"";position:absolute;left:0;bottom:0;width:var(--p,0%);height:4px;border-radius:0 3px 3px 9px;background:var(--hp,#5fae50);transition:width .4s;pointer-events:none}
+  #scheda [data-pz=pv].ss-pvbasso>.ss-cas .ss-cas-t small{color:#ff8a7c}
+  /* la parte in alto occupa meno posto: stato e pulsanti del salvataggio in due righe, meno vuoto tra gruppo e scheda */
+  html.ss-caselle[data-ss-pag] body section#scheda#scheda{padding-top:.7rem!important}
+  html.ss-caselle[data-ss-pag=lotta] body section#gruppo#gruppo{padding:.6rem 1rem .5rem!important}
+  html.ss-caselle .pa-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-bottom:.8rem}
+  html.ss-caselle .pa-bar .gh-box{display:contents}
+  html.ss-caselle .pa-bar .pa-status,html.ss-caselle .pa-bar .gh-st{grid-column:1/-1;width:auto;line-height:1.3}
+  html.ss-caselle .pa-bar .bk-btn{min-height:38px;padding:.3rem .2rem;font-size:.55rem;letter-spacing:.05em}
+  /* il gruppo nella pagina Lotta */
+  html.ss-caselle[data-ss-pag=lotta] section#gruppo#gruppo .si{padding:0 .85rem;outline:none!important}
+  html.ss-caselle[data-ss-pag=lotta] .ss-cas-gruppo{display:flex;flex-wrap:wrap;width:calc(100% + 1.7rem);margin:0 -.85rem;padding:.55rem .7rem .65rem}
+  html.ss-caselle[data-ss-pag=lotta]:not(.ss-gr-aperto) #gruppo .si>:not(.ss-cas-gruppo){display:none!important}
+  html.ss-caselle[data-ss-pag=lotta].ss-gr-aperto section#gruppo#gruppo .si{padding-bottom:1rem}
+  .ss-cas-pvg{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:.45rem}
+  .ss-cas-pvg:empty{display:none}
+  .ss-gm{position:relative;display:flex;flex-direction:column;align-items:center;gap:.05rem;min-width:0;padding:.3rem .25rem .45rem;border-radius:6px;background:rgba(0,0,0,.25);overflow:hidden}
+  .ss-gm b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"Cinzel",serif;font-size:.66rem;font-weight:600;color:#cbbd9f}
+  .ss-gm i{font-family:"Cinzel",serif;font-style:normal;font-size:.95rem;color:#f0e2c0}
+  .ss-gm small{font-size:.68rem;color:var(--text2)}
+  .ss-gm::after{content:"";position:absolute;left:0;bottom:0;width:var(--p,0%);height:3px;background:var(--hp,#5fae50)}
+}
+/* in alto da telefono: la linguetta «Siti» sta al centro, «← Torna al sito completo» sotto di lei (prima era coperto e tagliato);
+   la barra degli strumenti parte sotto a quella del sito, senza coprire la scheda; la linguetta dei Messaggi è più piccola */
+@media(max-width:760px){
+  nav .nav-links li a{height:56px;padding:31px .3rem 0;font-size:.62rem;letter-spacing:.05em;line-height:1.2}
+  html[data-ss-pag]:not([data-ss-pag=gruppo]) .ss-tools{margin-top:62px}
+  /* a scontro aperto la barra dei turni sta in alto: gli strumenti vengono subito sotto e scorrono via con la pagina (prima ci finivano dietro) */
+  html.ss-turni-alto:not([data-ss-pag=gruppo]) .ss-tools{position:static;margin-top:calc(var(--ss-turni,180px) - 112px)}
+  html.ss-turni-alto .ss-siti{padding-top:calc(var(--ss-turni,180px) - 104px)}
+  /* in basso, sopra alla barra delle pagine: turni (se li si è messi in basso), avvisi brevi, «C'è una versione nuova» */
+  .gp.pos-basso{bottom:calc(72px + env(safe-area-inset-bottom))}
+  html[data-gi-pos=basso] body{padding-bottom:300px}
+  .gh-toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+  body .ss-nuova-ver{bottom:calc(80px + env(safe-area-inset-bottom))}
+  #msg-tab{padding:.6rem .4rem}
+  #msg-tab .msg-tab-t{display:none}
+  #scheda .pa-id::before,#scheda .pa-id::after{display:none}
+  /* note: il titolo ha la sua riga, etichetta e pulsanti sotto */
+  #scheda .pa-note-top{flex-wrap:wrap}
+  #scheda .pa-note-t{flex:1 0 100%}
+  #scheda .pa-note-ctl{margin-left:auto}
+  #scheda .pa-note-ctl button{width:36px;height:34px}
+  #scheda .pa-note-ctl button.del.arm{width:auto}
+}
+@media(max-width:350px){[data-pz]:not(.ss-aperta)>.ss-cas .ss-cas-f{display:none}}   /* telefoni molto stretti: il posto della freccia va al nome */
+/* «✥ Componi» da telefono: l'ordine delle caselle */
+html.ss-ordina,html.ss-ordina body{overflow:hidden!important}
+html.ss-ordina .tcjs-lingua{display:none!important}   /* «Siti» sta sopra a tutto e coprirebbe il titolo */
+.ss-ord{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#17110a;color:var(--text)}
+.ss-ord-t{display:flex;flex-direction:column;gap:.15rem;padding:max(.9rem,env(safe-area-inset-top)) 1rem .7rem;border-bottom:1px solid rgba(var(--gold-rgb),.3)}
+.ss-ord-t b{font-family:"Cinzel",serif;font-size:1rem;color:var(--gold)}
+.ss-ord-t span{font-size:.86rem;color:#cbbd9f}
+.ss-ord-l{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:.7rem .8rem 1.2rem}
+.ss-ord-l li{display:flex;align-items:center;gap:.55rem;margin:0 0 .45rem;padding:.3rem .4rem .3rem 0;border:1px solid rgba(255,214,150,.14);border-radius:9px;background:#241b11}
+.ss-ord-l li.presa{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 8px 20px rgba(0,0,0,.6)}
+.ss-ord-l b{flex:1;min-width:0;font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;color:#ecdcb8}
+.ss-ord-l .ss-cas-i{flex:none;font-size:1.1rem}
+.ss-ord-m{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:1.4rem;color:var(--gold);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ss-ord-l button{flex:none;width:44px;height:44px;border:1px solid rgba(var(--gold-rgb),.3);border-radius:8px;background:rgba(0,0,0,.25);color:var(--gold);font-size:.8rem;cursor:pointer}
+.ss-ord-l li:first-child [data-o=su],.ss-ord-l li:last-child [data-o=giu]{opacity:.25}
+.ss-ord-b{display:flex;gap:.5rem;padding:.7rem .8rem max(.8rem,env(safe-area-inset-bottom));border-top:1px solid rgba(var(--gold-rgb),.3)}
+.ss-ord-b button{flex:1;min-height:48px;padding:.3rem .5rem;border:1px solid rgba(var(--gold-rgb),.4);border-radius:8px;background:none;color:var(--gold);font-family:"Cinzel",serif;font-size:.74rem;line-height:1.2;cursor:pointer}
+.ss-ord-b .si{background:var(--gold);color:#1a1208;font-weight:700}
 
 /* vista a 360° del personaggio */
 .ss-3d-box:has(.ss-giro){display:flex;align-items:center;justify-content:center;background:#0b0905}
@@ -572,8 +656,8 @@ html.ss-lotta .ss-tiri-guida{display:block}
 .ss-dn-bers span{font-family:"Cinzel",serif;font-size:.68rem;letter-spacing:.08em;color:#e8c870;margin-right:auto}
 /* Cariche aetheriche (16/12/2026): niente pulsante «Usa abilità −3»; le 3 cariche si tolgono da sole quando si usa
    un'abilità dal riquadro «Abilità arma» (tiro dei danni o «Usa», js/aggiunte.js → chUse) */
-#scheda #ae-use{display:none!important}
-#scheda .ae-side::after{content:"Usando un'abilità dell'arma se ne tolgono 3 da sole";display:block;margin-top:.3rem;font-size:.7rem;font-style:italic;line-height:1.3;color:var(--text2,#908878)}
+:is(#scheda,#ss-ov) #ae-use{display:none!important}
+:is(#scheda,#ss-ov) .ae-side::after{content:"Usando un'abilità dell'arma se ne tolgono 3 da sole";display:block;margin-top:.3rem;font-size:.7rem;font-style:italic;line-height:1.3;color:var(--text2,#908878)}
 /* riquadro dell'arma (16/12/2026): due colonne, «Contro i Behemoth» e «Contro NPC» */
 :is(#scheda,#ss-ov) .ss-dn-col{display:grid;grid-template-columns:1fr;gap:.6rem;margin:.4rem 0 .5rem}
 :is(#scheda,#ss-ov) .ss-dn-col.due{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}

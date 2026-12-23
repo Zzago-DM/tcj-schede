@@ -106,10 +106,8 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
 <link rel="stylesheet" href="css/01-base.css?v=53ecd86a">
 
-<link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=d15ece67" id="hero-anim-css">
 <script src="js/master-cache.js?v=523ee7e0"></script>
-<link rel="stylesheet" href="css/19-manuale.css?v=ebfdada6">
 <link rel="stylesheet" href="css/39-leggero.css?v=005ce113">
 <link rel="stylesheet" href="css/40-novita.css?v=355faf34">
 <!-- Dati del sito (solo valori: statistiche, testi, tabelle) -->
@@ -118,8 +116,7 @@ var TCJ_VERSIONE="";
 <script src="dati/behemoth.js?v=63f7e5ad"></script>
 <script src="dati/manuale.js?v=3e0011c9"></script>
 <script src="dati/plancia.js?v=ec12896b"></script>
-<script src="dati/terra.js?v=5e606a2f"></script>
-<script>window.SS_VER="b0d4ebcdc8";</script>
+<script>window.SS_VER="c5800271d1";</script>
 </head>
 <body>
 <script src="sezioni/simboli-svg.js?v=68cb87ff"></script>
@@ -130,12 +127,10 @@ var TCJ_VERSIONE="";
   <div class="nav-inner">
     <a href="index.html" class="nav-logo"><svg class="gsun-i" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg> TCJ</a>
     <ul class="nav-links"><li><a href="index.html">← Torna al sito completo</a></li></ul>
-    <button class="sk-btn" type="button" onclick="skOpen()" title="Cerca nel compendio (Ctrl+K)">⌕ Cerca</button><div class="sl-dd" id="sl-dd"><button class="sl-btn" id="sl-btn" type="button" aria-haspopup="true" aria-expanded="false" onclick="slToggle(event)">⚔ Slayer ▾</button><div class="sl-menu" id="sl-menu" hidden></div></div>
+    <div class="sl-dd" id="sl-dd"><button class="sl-btn" id="sl-btn" type="button" aria-haspopup="true" aria-expanded="false" onclick="slToggle(event)">⚔ Slayer ▾</button><div class="sl-menu" id="sl-menu" hidden></div></div>
   </div>
 </nav>
 <canvas class="fx-side l" id="fx-l" aria-hidden="true"></canvas><canvas class="fx-side r" id="fx-r" aria-hidden="true"></canvas>
-<div class="sk-ov" id="sk-ov" onclick="if(event.target===this)skClose()"><div class="sk-panel"><input class="sk-inp" id="sk-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Cerca un Behemoth, un'arma, una cella…" oninput="skRender(this.value)"><div class="sk-list" id="sk-list"></div><div class="sk-hint">↑↓ per scorrere · Invio per aprire · Esc per chiudere</div></div></div>
-
 <script src="js/siti-menu.js?v=e80807b5"></script>
 
 <script src="sezioni/incontri.js?v=96e0ac76"></script>
@@ -143,14 +138,10 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="css/22-gruppo.css?v=389dd20c">
 <link rel="stylesheet" href="css/50-barra-turni.css?v=67051360">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
-<script src="sezioni/scheda.js?v=7dc63c03"></script>
+<script src="sezioni/scheda.js?v=9eaa43a4"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=e488fcdf"></script>
-<script src="js/crescita.js?v=d9700703"></script>
-<script src="js/mael-ritratti.js?v=9f596cdd"></script>
-<script src="js/maelstrom-qualita.js?v=af617813"></script>
-<link rel="stylesheet" href="css/27-maelstrom-qualita.css?v=0ded168d">
-
+<script src="js/area-giocatori.js?v=69e07792"></script>
+<script src="js/crescita.js?v=634554df"></script>
 <footer style="background:var(--bg);border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;position:relative;z-index:1">
   <div style="font-family:'Cinzel Decorative',serif;font-size:1rem;color:var(--gold3);margin-bottom:.5rem"><svg class="gsun-i" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg> The Careless Journey</div>
   <div style="font-size:.85rem;color:var(--text2);font-style:italic">Un viaggio che non è sicuro, non è giusto, e non è pensato per premiare l'imprudenza.</div>
@@ -159,13 +150,7 @@ var TCJ_VERSIONE="";
 <script src="js/contenuti-e-master.js?v=deb70a43"></script>
 <script src="js/suoni.js?v=e2e5ea47"></script>
 
-<link rel="stylesheet" href="css/12-schermo-intero.css?v=3573e6a3" id="bfs-css">
-<script src="js/schermo-intero.js?v=7e12b732"></script>
-<link rel="stylesheet" href="css/13-mappe-politiche.css?v=33a356b5" id="polmap-css">
-<link rel="stylesheet" href="css/17-mappe-effetti.css?v=3b13b2be">
 <link rel="stylesheet" href="css/18-sync-giocatori.css?v=f5b75f69">
-<link rel="stylesheet" href="css/14-isola-vecchia.css?v=0dfc6e72" id="vr-css">
-<link rel="stylesheet" href="css/16-behemoth-schede.css?v=305ec276" id="beh-css">
 <div class="plp-ov" id="plp-ov" role="dialog" aria-modal="true" aria-labelledby="plp-t" hidden>
  <div class="plp-box">
   <div class="plp-top"><div class="plp-t" id="plp-t">Scegli un Behemoth</div><button type="button" class="plp-x" id="plp-x" aria-label="Chiudi">✕</button></div>
@@ -176,10 +161,10 @@ var TCJ_VERSIONE="";
  </div>
 </div>
 <script src="js/conferma.js?v=3974277a"></script>
-<script src="js/sync-giocatori.js?v=83cddc6e"></script>
+<script src="js/sync-giocatori.js?v=5cf76b02"></script>
 <script src="js/sync-siti.js?v=c8065916"></script>
 <script src="js/atterrato.js?v=986e8136"></script>
-<script src="js/gruppo.js?v=ce5e006b"></script>
+<script src="js/gruppo.js?v=005b24ed"></script>
 <link rel="stylesheet" href="css/43-stiva.css?v=1fa27021">
 <script src="js/scegli-behemoth.js?v=e7731658"></script>
 <script src="js/stiva.js?v=b1bf7ce8"></script>
@@ -187,18 +172,18 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="css/49-scegli-behemoth.css?v=4a26401f">
 <link rel="stylesheet" href="css/28-diretta-schede.css?v=c8fa7e22">
 <script src="js/diretta-schede.js?v=3b9d765c"></script>
-<link rel="stylesheet" href="css/25-area-modifica.css?v=a8408dd3">
-<script src="js/area-modifica.js?v=4ca1c7c9"></script>
+<link rel="stylesheet" href="css/25-area-modifica.css?v=96244783">
+<script src="js/area-modifica.js?v=44011df5"></script>
 <script src="js/tengwar.js?v=fa84f21a"></script>
 <script>tcjGruppo("lingue", ["js/lingue.js?v=072a63b4", "js/traduttore.js?v=dc498374"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
-<script src="js/sessioni.js?v=eb57da12"></script>
-<link rel="stylesheet" href="css/21-libri.css?v=ad5f700d">
+<script src="js/sessioni.js?v=ebd69369"></script>
 <link rel="stylesheet" href="css/21-incontri.css?v=ed5e9eda">
 <script src="js/incontri.js?v=fea1ffd4"></script>
 <script src="js/risparmio.js?v=7a45fb6b"></script>
-<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=1f4f63fb">
-<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=0435266d"></script>
-<script src="https://zzago-dm.github.io/tcj-schede/js/funzioni.js?v=ec1a0412"></script>
-<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=d25e2bc4"></script>
+<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=ac70311d">
+<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=7adf3763"></script>
+<script src="https://zzago-dm.github.io/tcj-schede/js/funzioni.js?v=dedf9bb4"></script>
+<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=df05040a"></script>
+<script src="https://zzago-dm.github.io/tcj-schede/js/caselle.js?v=9bafb360"></script>
 </body>
 </html>

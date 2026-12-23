@@ -1,14 +1,14 @@
 /* Sito della scheda — funzioni in più rispetto all'Area dello Slayer del sito completo.
    - Barra degli strumenti in alto (resta visibile scorrendo): ⚔ Combattimento, ✥ Componi, 🎲 Dadi.
    - ⚔ Modalità combattimento: resta quasi tutta la scheda (anche Benny e Ispirazioni); tolti note, diario, incontri e le monete del gruppo; prima restavano solo vita, stati, armi, abilità, nuclei, equipaggiamento e il quadro del gruppo.
-   - ✥ Componi: su ogni riquadro ⠿ per trascinarlo e ⇔ per farlo largo o stretto. La disposizione è la stessa di
-     «Modifica area» (chiave tcj-lay-<personaggio>): vale anche sul sito completo e va online se il token è collegato.
-   - Riquadri in profondità: ingrandendo (⤢) Statistiche, Competenze, Punti Vita e Arma compare una parte in più.
+   - ✥ Componi: da computer una copia della scheda in cui si spostano e ridimensionano i riquadri (js/area-modifica.js del
+     sito completo), da telefono l'ordine delle caselle (js/caselle.js). Va online se il token è collegato.
+   - Riquadri in profondità: ingrandendo (⤢) Statistiche, Competenze e Punti Vita compare una parte in più.
    - Tiri integrati: 🎲 accanto a statistiche e competenze (d20 + modificatore), dadi scritti nelle abilità cliccabili
      (es. «1D8»), vassoio con d4…d100. Il risultato compare in basso e finisce nel diario.
    - 📔 Diario della serata: tiri, vita persa e recuperata, appunti scritti a mano. Su questo dispositivo (tcj-ss-diario-<pg>).
    - Telefono: la scheda è divisa in pagine (Lotta, Personaggio, Zaino, Diario, Gruppo) con una barra in basso;
-     si passa da una all'altra anche scorrendo col dito. */
+     si passa da una all'altra anche scorrendo col dito. In ogni pagina le sezioni sono caselle che si aprono (js/caselle.js). */
 (function(){
   if(!window.TCJ_PAGINA_SCHEDA) return;
   var $ = function(id){ return document.getElementById(id); };
@@ -40,7 +40,8 @@
       if(c.getAttribute("data-pag") !== p) c.setAttribute("data-pag", p);
       var l = FUORI_LOTTA.indexOf(k) >= 0 ? "0" : "1"; if(c.getAttribute("data-lotta") !== l) c.setAttribute("data-lotta", l);
     });
-    /* i riquadri nuovi di questo sito restano in fondo, dopo quelli che si possono disporre */
+    if(telefono()) return;   /* sul telefono l'ordine lo mettono le caselle (js/caselle.js) */
+    /* da computer i riquadri nuovi di questo sito restano in fondo, dopo quelli che si possono disporre */
     var d = card("diario"); if(d && d.style.order !== "998") d.style.order = "998";
     var s = card("stivag"); if(s && s.style.order !== "999") s.style.order = "999";
   }
@@ -61,7 +62,7 @@
       var b = e.target.closest("button"); if(!b) return;
       var t = b.getAttribute("data-t"), d = b.getAttribute("data-d");
       if(t === "lotta") lotta(!document.documentElement.classList.contains("ss-lotta"));
-      else if(t === "componi") componi(!document.documentElement.classList.contains("ss-componi"));
+      else if(t === "componi") componi();
       else if(t === "dadi"){ var v = barra.querySelector(".ss-vassoio"); v.hidden = !v.hidden; b.setAttribute("aria-pressed", String(!v.hidden)); }
       else if(d){ var m = parseInt(barra.querySelector(".ss-vmod input").value, 10) || 0; tira("d" + d, 1, +d, m); }
     });
@@ -76,79 +77,11 @@
   }
 
   /* ================= ✥ scheda componibile ================= */
-  function componi(on){
-    /* 17/12/2026: ✥ Componi usa «⤡ Sistema» dell'Area (js/area-modifica.js): sposti i riquadri dove vuoi (anche due
-       uno sotto l'altro accanto a uno più alto) e li ridimensioni dai bordi; le grandezze restano salvate */
-    if(typeof window.amRidimensiona === "function"){
-      var attivo = !!(window.amSistemaAttivo && amSistemaAttivo());
-      if(on !== attivo){ if(on) lotta(false, true); amRidimensiona(); }
-      premi("componi", !!(window.amSistemaAttivo && amSistemaAttivo())); suono(on ? "on" : "off");
-      return;
-    }
-    document.documentElement.classList.toggle("ss-componi", on); premi("componi", on); suono(on ? "on" : "off");
-    if(on){ lotta(false, true); avviso("Trascina ⠿ per spostare un riquadro, ⇔ per farlo largo o stretto. Si salva da solo."); }
+  /* da computer si sistema una copia della scheda, da telefono l'ordine delle caselle: decide amRidimensiona (js/area-modifica.js) */
+  function componi(){
+    if(typeof window.amRidimensiona !== "function") return;
+    if(!telefono()) lotta(false, true); amRidimensiona(); premi("componi", !!document.querySelector(".am-ed2,.ss-ord"));
   }
-  /* la disposizione: stesso formato di js/area-modifica.js { o: ordine, w: {k: "f"|"h"}, a: altezze, x: chiusi } */
-  function disposizioneAttuale(){
-    var w = wrap(), raw = leggi("tcj-lay-" + pg(), null) || {};
-    var cs = [].slice.call(w.querySelectorAll(":scope > [data-pz]")).filter(function(c){ var k = c.getAttribute("data-pz"); return k !== "diario" && k !== "stivag"; });
-    cs.sort(function(a, b){ return (parseInt(a.style.order, 10) || 0) - (parseInt(b.style.order, 10) || 0); });
-    var L = { o: cs.map(function(c){ return c.getAttribute("data-pz"); }), w: {}, a: raw.a || {}, x: raw.x || {} };
-    cs.forEach(function(c){ L.w[c.getAttribute("data-pz")] = c.classList.contains("sc-full") ? "f" : "h"; });
-    return L;
-  }
-  var salvaT = null;
-  function salvaDisposizione(){
-    var k = pg(); if(!k) return;
-    scrivi("tcj-lay-" + k, disposizioneAttuale());
-    try { if(typeof amApplica === "function") amApplica(); } catch(e){}
-    segnaPagine();
-    clearTimeout(salvaT); salvaT = setTimeout(function(){   /* online, se il token del personaggio è collegato (come «Modifica area») */
-      var g = window.ghSync; try { if(g && g.salvaSeLibero && g.collegato && g.collegato(k)) g.salvaSeLibero(k); } catch(e){}
-    }, 1500);
-  }
-  function rinumera(lista){ lista.forEach(function(c, i){ c.style.order = String(i); }); }
-  function inOrdine(){
-    var w = wrap();
-    var cs = [].slice.call(w.querySelectorAll(":scope > [data-pz]")).filter(function(c){ var k = c.getAttribute("data-pz"); return k !== "diario" && k !== "stivag"; });
-    return cs.sort(function(a, b){ return (parseInt(a.style.order, 10) || 0) - (parseInt(b.style.order, 10) || 0); });
-  }
-  /* ⇔ largo / stretto */
-  document.addEventListener("click", function(e){
-    var b = e.target.closest && e.target.closest('.ss-bar [data-ss="lg"]'); if(!b) return;
-    e.preventDefault(); e.stopPropagation();
-    var c = b.closest("[data-pz]"); if(!c) return;
-    c.classList.toggle("sc-full"); suono("flip"); salvaDisposizione();
-  }, true);
-  /* ⠿ trascinare (mouse e dito) */
-  var trasc = null;
-  document.addEventListener("pointerdown", function(e){
-    var h = e.target.closest && e.target.closest('.ss-bar [data-ss="mv"]'); if(!h) return;
-    var c = h.closest("[data-pz]"); if(!c || c.getAttribute("data-pz") === "diario" || c.getAttribute("data-pz") === "stivag") return;
-    e.preventDefault();
-    trasc = { c: c, id: e.pointerId };
-    c.classList.add("ss-trascino"); document.documentElement.classList.add("ss-trascinando");
-    try { h.setPointerCapture(e.pointerId); } catch(er){}
-  });
-  document.addEventListener("pointermove", function(e){
-    if(!trasc || e.pointerId !== trasc.id) return;
-    e.preventDefault();
-    /* scorrimento automatico vicino ai bordi */
-    if(e.clientY < 90) scrollBy(0, -14); else if(e.clientY > innerHeight - 70) scrollBy(0, 14);
-    var sotto = null;
-    inOrdine().forEach(function(c){ if(c === trasc.c) return; var r = c.getBoundingClientRect(); if(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) sotto = c; });
-    if(!sotto) return;
-    var lista = inOrdine(), i = lista.indexOf(trasc.c), j = lista.indexOf(sotto);
-    var r = sotto.getBoundingClientRect(), dopo = sotto.classList.contains("sc-full") ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
-    lista.splice(i, 1); j = lista.indexOf(sotto); lista.splice(dopo ? j + 1 : j, 0, trasc.c);
-    rinumera(lista);
-  }, { passive: false });
-  function fine(e){
-    if(!trasc || (e && e.pointerId !== trasc.id)) return;
-    trasc.c.classList.remove("ss-trascino"); document.documentElement.classList.remove("ss-trascinando");
-    trasc = null; suono("drop"); salvaDisposizione();
-  }
-  document.addEventListener("pointerup", fine); document.addEventListener("pointercancel", fine);
 
   /* ================= 🎲 tiri ================= */
   function d(f){ var a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % f); }
@@ -325,13 +258,6 @@
       var pv = parseInt(($("sc-pv") || {}).value, 10), max = parseInt(($("sc-pvmax") || {}).value, 10);
       h = '<div class="ss-piu-t">La vita stasera</div>' + (!isNaN(pv) && !isNaN(max) && max > 0 ? '<p class="ss-piu-big">' + Math.round(pv / max * 100) + '%<small> della vita</small></p>' : "")
         + (a.length ? '<ul class="ss-piu-l">' + a.map(function(x){ return '<li><time>' + ora(x.t) + '</time> ' + esc(x.x) + '</li>'; }).join("") + '</ul>' : '<p class="ss-piu-v">Ancora nessun cambio di vita registrato.</p>');
-    } else if(k === "arma1" || k === "abilita"){
-      var inf = $("sc-winfo");
-      h = '<div class="ss-piu-t">' + (k === "arma1" ? "Abilità dell'arma" : "Tiri dell'arma") + '</div>';
-
-      var des = statistiche().filter(function(x){ return x.k === "DES"; })[0], cos = statistiche().filter(function(x){ return x.k === "COST"; })[0];
-      h += '<div class="ss-piu-row">' + (des ? '<button type="button" class="ss-d20" data-k="DES">🎲 Prova di Destrezza ' + segno(des.mod) + '</button>' : "") + (cos ? '<button type="button" class="ss-d20" data-k="COST">🎲 Prova di Costituzione ' + segno(cos.mod) + '</button>' : "") + '</div>'
-        + '<p class="ss-piu-v">I danni dell’arma e delle abilità si tirano dal riquadro «Abilità Arma».</p>';
     }
     if(!h) return;
     var p = document.createElement("div"); p.className = "ss-piu"; p.innerHTML = h;
@@ -354,13 +280,22 @@
     if(!PAGINE.some(function(x){ return x[0] === p; })) p = "lotta";
     document.documentElement.setAttribute("data-ss-pag", p); scrivi("tcj-ss-pagina", p);
     if(nav) nav.querySelectorAll("button").forEach(function(b){ var on = b.getAttribute("data-p") === p; b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false"); });
-    if(utente){ suono("tick"); var t = p === "gruppo" ? $("gruppo") : $("scheda"); if(t && telefono()) scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + scrollY - 60), behavior: "smooth" }); }
+    document.dispatchEvent(new CustomEvent("ss-pagina"));   /* le caselle aperte sono diverse in ogni pagina */
+    if(!utente) return;
+    suono("tick"); if(!telefono()) return;   /* ogni pagina si apre dall'inizio; quella del gruppo sotto ai pulsanti degli altri siti */
+    var g = p === "gruppo" && $("gruppo"); scrollTo({ top: g ? Math.max(0, g.getBoundingClientRect().top + scrollY - (parseFloat(document.documentElement.style.getPropertyValue("--ss-cima")) || 110)) : 0, behavior: "instant" });
   }
-  /* scorrere col dito a destra / sinistra cambia pagina */
+  /* scorrere col dito a destra / sinistra cambia pagina: solo sulla pagina, non sulle finestre e barre che le stanno sopra
+     (Messaggi, Incontri, Corona, nuclei, menu…) né sulle file che scorrono di lato (l'iniziativa) */
+  function fuoriPagina(e){
+    if(document.querySelector("#sl-menu:not([hidden])")) return true;
+    for(; e && e !== document.body; e = e.parentElement){ var c = getComputedStyle(e); if(c.position === "fixed" || (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(c.overflowX))) return true; }
+    return false;
+  }
   var tx = null;
   document.addEventListener("touchstart", function(e){
-    if(!telefono() || e.touches.length !== 1 || trasc) return;
-    var t = e.target; if(t.closest && t.closest("input,textarea,select,iframe,.ss-arma-vista,.gr-tiles,.ss-pagine,#ss-ov,#ss-3d,.stv-ov,.ss-vassoio")){ tx = null; return; }
+    tx = null; if(!telefono() || e.touches.length !== 1) return;
+    var t = e.target; if(!t.closest || t.closest("input,textarea,select,iframe,.ss-arma-vista,.gr-tiles") || fuoriPagina(t)) return;
     tx = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
   }, { passive: true });
   document.addEventListener("touchend", function(e){
@@ -371,18 +306,11 @@
     pagina(PAGINE[i][0], true);
   }, { passive: true });
 
-  /* ================= avvisi brevi ================= */
-  var av = null, avT = null;
-  function avviso(t){
-    if(!av){ av = document.createElement("div"); av.className = "ss-avviso"; av.setAttribute("role", "status"); document.body.appendChild(av); }
-    av.textContent = t; av.classList.add("on"); clearTimeout(avT); avT = setTimeout(function(){ av.classList.remove("on"); }, 5000);
-  }
-
   /* ================= avvio ================= */
   function tutto(){ creaBarra(); creaDiario(); segnaPagine(); pulsantiTiro(); creaNav(); }
+  segnaPagine(); creaNav();   /* subito: da telefono si vede da che pagina si parte */
   var n = 0, iv = setInterval(function(){ if(wrap() && wrap().querySelector("[data-pz]")){ clearInterval(iv); tutto(); } else if(++n > 120) clearInterval(iv); }, 200);
   setInterval(function(){ if(!wrap()) return; if(!card("diario")) creaDiario(); segnaPagine(); pulsantiTiro(); guardaPv(); }, 1000);
   if(typeof window.scSwitch === "function"){ var o = window.scSwitch; window.scSwitch = function(){ var r = o.apply(this, arguments); setTimeout(function(){ creaDiario(); disegnaDiario(); segnaPagine(); pulsantiTiro(); }, 120); return r; }; }
-  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && document.documentElement.classList.contains("ss-componi")) componi(false); });
   document.addEventListener("tcj-am-fine", function(){ premi("componi", false); segnaPagine(); });
 })();
