@@ -244,7 +244,8 @@
   }
   /* il titolo della sezione aperta resta sotto le barre in alto mentre la si scorre */
   function misura(){
-    var c = cima() + "px", t = turni + "px";   /* «turni»: la misura più alta vista in questo scontro, così la pagina non balla a ogni turno */
+    /* «turni»: dove finisce la barra dei turni, la misura più alta vista in questo scontro, così la pagina non balla a ogni turno */
+    var c = cima() + "px", t = (turni ? Math.round(turni + 8 - (parseFloat(getComputedStyle(document.body).paddingTop) || 0)) : 0) + "px";
     if(H.style.getPropertyValue("--ss-cima") !== c) H.style.setProperty("--ss-cima", c);
     if(H.style.getPropertyValue("--ss-turni") !== t) H.style.setProperty("--ss-turni", t);
   }

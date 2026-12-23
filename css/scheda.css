@@ -314,11 +314,11 @@ html body nav{background:var(--ss-nav)!important}
   nav .nav-links li a{height:56px;padding:31px .3rem 0;font-size:.62rem;letter-spacing:.05em;line-height:1.2}
   html[data-ss-pag]:not([data-ss-pag=gruppo]) .ss-tools{margin-top:62px}
   /* a scontro aperto la barra dei turni sta in alto: gli strumenti vengono subito sotto e scorrono via con la pagina (prima ci finivano dietro) */
-  html.ss-turni-alto:not([data-ss-pag=gruppo]) .ss-tools{position:static;margin-top:calc(var(--ss-turni,180px) - 112px)}
-  html.ss-turni-alto .ss-siti{padding-top:calc(var(--ss-turni,180px) - 104px)}
+  html.ss-turni-alto:not([data-ss-pag=gruppo]) .ss-tools{position:static;margin-top:var(--ss-turni,190px)}
+  html.ss-turni-alto .ss-siti{padding-top:calc(var(--ss-turni,190px) + 8px)}
   /* in basso, sopra alla barra delle pagine: turni (se li si è messi in basso), avvisi brevi, «C'è una versione nuova» */
   .gp.pos-basso{bottom:calc(72px + env(safe-area-inset-bottom))}
-  html[data-gi-pos=basso] body{padding-bottom:300px}
+  html[data-gi-pos=basso] body{padding-bottom:calc(var(--gi-alta,210px) + 90px)}
   .gh-toast{bottom:calc(78px + env(safe-area-inset-bottom))}
   body .ss-nuova-ver{bottom:calc(80px + env(safe-area-inset-bottom))}
   #msg-tab{padding:.6rem .4rem}
@@ -537,9 +537,15 @@ section#incontri>.si>:not(.inc-win){display:none!important}
 /* barra «Combattimento contro» nella modalità combattimento */
 .ss-lotta-barra{display:none;margin:0 0 .6rem}
 html.ss-lotta .ss-lotta-barra{display:flex}
-/* barra dell'iniziativa in alto: la barra degli strumenti (che resta attaccata in alto) scende sotto di lei */
-html[data-gi-pos=alto] .ss-tools{top:126px}
-@media(max-width:760px){html[data-gi-pos=alto] .ss-tools,html[data-gi-pos=sx] .ss-tools,html[data-gi-pos=dx] .ss-tools{top:122px}}
+/* barra dei turni in alto (a scontro aperto c'è sempre): la pagina le fa posto. Da computer gli strumenti stanno alla sua
+   sinistra, fermi in alto; se lì non c'è posto (finestra stretta, tanti combattenti) vengono subito sotto. Da telefono: js/caselle.js.
+   Le misure --gi-… le scrive js/gruppo.js del sito della campagna */
+@media(min-width:761px){
+  html[data-gi-pos=alto] body{padding-top:0}
+  html[data-gi-pos=alto] .ss-tools{justify-content:flex-start;width:fit-content;max-width:calc(var(--gi-sx,560px) - 2rem);margin:0 0 calc(min(var(--gi-fine,186px),340px) - 46px) 1rem}
+  html[data-gi-pos=alto] .ss-tools .ss-vassoio{justify-content:flex-start}
+  html[data-gi-pos=alto].gi-largo .ss-tools{position:static;justify-content:center;width:auto;max-width:1240px;margin:calc(min(var(--gi-fine,186px),340px) + 8px) auto .8rem}
+}
 /* Abilità Arma (5/12, rifatto): il testo delle abilità resta e accanto a ogni abilità c'è il suo tiro */
 :is(#scheda,#ss-ov) .sc-winfo .ss-dn{display:block}
 :is(#scheda,#ss-ov) .ss-dn-base{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.55rem 0 .5rem}
