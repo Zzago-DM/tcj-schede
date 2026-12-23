@@ -453,28 +453,6 @@ section#incontri>.si>:not(.inc-win){display:none!important}
 /* barra «Combattimento contro» nella modalità combattimento */
 .ss-lotta-barra{display:none;margin:0 0 .6rem}
 html.ss-lotta .ss-lotta-barra{display:flex}
-/* 👑 Master: tasto accanto ai personaggi e vista con Plancia e umanoidi affiancati */
-#sc-tabs .ss-mtab{border-color:rgba(200,56,56,.45);color:#e8a0a0}
-#sc-tabs .ss-mtab.active{background:rgba(200,56,56,.18);border-color:#c83838;color:#fff}
-#sc-tabs .ss-mtab:disabled{opacity:.35;cursor:not-allowed}
-html.ss-master-on #pa-gate,html.ss-master-on #pa-body,html.ss-master-on .ss-lotta-barra,html.ss-master-on .ss-tools,html.ss-master-on .ss-pagine{display:none!important}
-.ss-master{margin:.8rem 0 1rem}
-.ss-master #ms.ss-ms{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start;padding:0;background:none;border:0}
-.ss-master #ms>.msec{display:none!important}
-.ss-master #ms>#m-plancia,.ss-master #ms>#m-npcgen{display:block!important;border-top:0!important;margin:0;min-width:0}
-.ss-master #ms>#m-plancia{order:1}.ss-master #ms>#m-npcgen{order:2}
-.ss-master #ms>#m-telegram{display:block!important;order:3;grid-column:1/-1}
-.ss-master #ms .mq{font-size:.8rem}
-@media(max-width:1000px){.ss-master #ms.ss-ms{grid-template-columns:1fr}}
-.ss-master #m-plancia>.msec-head,.ss-master #m-npcgen>.msec-head{pointer-events:none}
-.ss-master #m-plancia>.msec-head .msec-chev,.ss-master #m-npcgen>.msec-head .msec-chev{display:none}
-/* la Plancia qui sta in mezza pagina: niente scheda «larga» che esce dai lati */
-.ss-master{width:min(1800px,calc(100vw - 2rem));margin-left:calc(50% - min(900px,50vw - 1rem))}
-.ss-master #ms.ss-ms{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
-.ss-master .pl-card.plc-wide{width:auto;margin-left:0}
-.ss-master .plc-top,.ss-master .plc-grid{grid-template-columns:1fr}
-.ss-master .plc-wide .plc-atks{display:flex}
-.ss-master .npc-griglia{grid-template-columns:1fr!important}
 /* barra dell'iniziativa in alto: la barra degli strumenti (che resta attaccata in alto) scende sotto di lei */
 html[data-gi-pos=alto] .ss-tools{top:126px}
 @media(max-width:760px){html[data-gi-pos=alto] .ss-tools,html[data-gi-pos=sx] .ss-tools,html[data-gi-pos=dx] .ss-tools{top:122px}}
@@ -498,7 +476,6 @@ html[data-gi-pos=alto] .ss-tools{top:126px}
 :is(#scheda,#ss-ov) .ss-dn-no{font-size:.7rem;color:var(--text2);opacity:.7;font-style:italic;white-space:nowrap}
 :is(#scheda,#ss-ov) .ss-dn.npc .ss-dn-b{border-color:rgba(110,160,250,.45)}
 @media(max-width:760px){:is(#scheda,#ss-ov) .sc-winfo .sc-wsp{grid-template-columns:1fr}:is(#scheda,#ss-ov) .ss-dn-lato{flex-direction:row;flex-wrap:wrap}}
-.ss-master .ss-m-lotta{display:flex;justify-content:center;margin:0 0 1rem;padding:.6rem;border:1px solid rgba(200,56,56,.3);border-radius:10px;background:rgba(0,0,0,.2)}
 /* diario: togliere righe, tiri o tutto */
 .ss-dg-fondo{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
 .ss-dg-fondo .ss-dg-nuova{margin:0}
@@ -540,7 +517,7 @@ html:root body section,html:root body section#scheda#scheda,html:root body secti
 html:root body section#gruppo#gruppo .si{background-color:rgba(20,14,9,.72)!important;background-image:var(--tv-grana)!important;border:1px solid rgba(255,214,150,.12)!important;border-radius:14px;
   box-shadow:0 0 0 6px rgba(20,14,9,.55),0 0 0 7px rgba(255,214,150,.08),0 14px 30px rgba(0,0,0,.5)!important;outline:1px dashed rgba(255,214,150,.13);outline-offset:-8px}
 /* i riquadri: cartoncini appoggiati */
-#scheda .sc-card,#scheda .pa-id,#gruppo .gr-card,#gruppo .gc-cassa,#gruppo .gr-ini,#gruppo .gr-turnbar,.ss-master .pl-card,.ss-master .npc-card,.ss-master .sc-card{
+#scheda .sc-card,#scheda .pa-id,#gruppo .gr-card,#gruppo .gc-cassa,#gruppo .gr-ini,#gruppo .gr-turnbar{
   background-color:var(--tv-carta)!important;
   background-image:var(--tv-grana),linear-gradient(160deg,rgba(255,235,200,.05),transparent 40%,rgba(0,0,0,.18))!important;
   border:1px solid rgba(255,214,150,.1)!important;
