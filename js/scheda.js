@@ -237,18 +237,7 @@
   }
 
 
-  /* ---------- pulsanti per gli altri siti della campagna, sotto il titolo ---------- */
-  /* colori dei pulsanti (12/12/2026), gli stessi dell'entrata del sito della campagna: sito completo oro intenso,
-     poi a coppie di Aether opposti: Manuale Radiante + Scheda Oscuro, Traduttore Glaciale + Owlbear Ardente, Bestiario Folgorante + Mappa 3D Terrestre */
-  var SITI = [
-    ["🏰","Sito completo","https://zzago-dm.github.io/careless-journey/","ss-oro"],
-    ["📖","Manuale dello Slayer","https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf","ss-radiante"],
-    ["📜","Scheda dello Slayer","","ss-oscuro ss-qui"],
-    ["🗝","Traduttore delle lingue","https://zzago-dm.github.io/tcj-traduttore/","ss-ghiaccio"],
-    ["⚔","Tavolo · Owlbear Rodeo","https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker","ss-fuoco"],
-    ["⚡","Bestiario","https://zzago-dm.github.io/bestiario/","ss-fulmine"],
-    ["🗺","Mappa 3D","https://zzago-dm.github.io/mappa_espansa/","ss-terra"]
-  ];
+  /* ---------- in cima: il quadro del gruppo ---------- */
   function siti(){
     var sc = document.getElementById("scheda"); if(!sc || sc.dataset.ssPronta) return; sc.dataset.ssPronta = "1";
     /* il quadro del gruppo (PV, turni, cassa) sta in cima, sopra la scheda: si segue lo scontro mentre si gioca */

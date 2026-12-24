@@ -22,6 +22,11 @@ s = re.sub(r'href="icona-(\d+)\.png"', r'href="https://zzago-dm.github.io/tcj-sc
 assert "tcj-schede/icona-64.png" in s
 # la pagina scheda si riconosce prima di tutto il resto
 s = s.replace("<head>\n", "<head>\n<script>window.TCJ_PAGINA_SCHEDA=true;</script>\n", 1)
+# file scritti dentro tcjSolo('dove','…') (js/master-cache.js): quelli della Zona Master si tolgono, quelli della scheda si mettono in chiaro
+via(r"<script>tcjSolo\('zona',.*?'\)</script>[ \t]*\n?")
+assert "tcjSolo('scheda'," in s
+s = re.sub(r"<script>tcjSolo\('scheda','(.*?)'\)</script>", lambda m: m.group(1).replace("<\\/script>", "</script>"), s, flags=re.S)
+via(r"<script>/\* nella Zona Master le sezioni dei player.*?</script>\s*")
 via(r'<div id="intro">.*?</div>\s*<button id="introSkip"[^>]*>[^<]*</button>\s*</div>\s*')
 via(r"<script>/\* nella versione leggera l'animazione d'apertura.*?</script>\s*")
 # sezioni del mondo che qui non servono
@@ -34,15 +39,18 @@ via(r'<div class="mae-ov" id="mae-ov".*?(?=<link rel="stylesheet" href="css/15-m
 via(r'<link rel="stylesheet" href="css/15-maestri\.css\?v=[0-9a-f]+" id="mae-css">\s*<script src="js/maestri\.js\?v=[0-9a-f]+" id="mae-js"></script>\s*')
 # niente temi del sito, effetti, particelle e aspetti alternativi dell'area: sfondo neutro e pagina leggera
 via(r'<script>/\* Stili dei temi del sito:.*?</script>\s*')
-for f in [r'css/29-tema-oro-auto\.css', r'css/30-tema-oro\.css', r'css/38-temi-telefono\.css', r'css/33-area-aspetto\.css']:
+via(r"<script>tcjSolo\('master','[^\n]*tema-oro[^\n]*'\)</script>\s*")
+via(r"<script>/\* i disegni animati di due temi.*?</script>\s*")
+for f in [r'css/38-temi-telefono\.css', r'css/33-area-aspetto\.css']:
     via(r'<link rel="stylesheet" href="%s\?v=[0-9a-f]+">\s*' % f)
-for f in ['tema-oro', 'particelle-sfondo', 'tema-sito', 'tema-creature', 'tema-arena', 'modulare', 'area-aspetto']:
+for f in ['particelle-sfondo', 'tema-sito', 'modulare', 'area-aspetto']:
     via(r'<script src="js/%s\.js\?v=[0-9a-f]+"></script>\s*' % f)
 s = s.replace('<meta charset="UTF-8">', '<script>/* pagina scheda: sempre neutra, senza tema del sito né navigazione a moduli */document.documentElement.removeAttribute("data-tema");document.documentElement.classList.remove("tcj-mod");</script>\n<meta charset="UTF-8">', 1)
 # niente esplorazione della nave, Stiva Modulare, Reliquie e Viaggi: dalla scheda si apre solo la stiva degli scambi (js/stiva.js)
 for f in [r'css/45-nave-esplora\.css', r'css/44-stiva-modulare\.css', r'css/26-viaggi\.css', r'css/23-reliquie\.css']:
     via(r'<link rel="stylesheet" href="%s\?v=[0-9a-f]+">\s*' % f)
-for f in ['nave-esplora','stiva-modulare','nave-alloggi','nave-mensa','nave-macchine','nave-ponte','nave-mappe','nave-esterno','nave-stiva','viaggi','reliquie','reliquie-bacheca','nave-reliquie']:
+via(r'<!-- Le stanze della nave.*?\]\)</script>\s*')
+for f in ['viaggi']:
     via(r'<script src="js/%s\.js\?v=[0-9a-f]+"></script>\s*' % f)
 via(r'<script src="dati/viaggi\.js\?v=[0-9a-f]+"></script>\s*')
 # niente Zona Master: né la sezione, né il pulsante «Master» con la sua finestra d'accesso, né i suoi programmi
@@ -50,20 +58,15 @@ via(r'<script src="dati/viaggi\.js\?v=[0-9a-f]+"></script>\s*')
 via(r"<script>tcjSoloMaster\('.*?'\)</script>[ \t]*\n?")
 via(r'<script>tcjMasterSezione\(\)</script>\s*')
 # niente stili e programmi delle parti del mondo (mappe, Maelstrom, Manuale, Behemoth, libri): qui non c'è niente che li usi
-for f in ['02-mappe-continenti','12-schermo-intero','13-mappe-politiche','14-isola-vecchia','16-behemoth-schede','17-mappe-effetti','19-manuale','21-libri','27-maelstrom-qualita']:
+for f in ['02-mappe-continenti','12-schermo-intero','13-mappe-politiche','14-isola-vecchia','16-behemoth-schede','17-mappe-effetti','19-manuale','21-libri']:
     via(r'<link rel="stylesheet" href="css/%s\.css\?v=[0-9a-f]+"[^>]*>\s*' % f)
-via(r'<script src="dati/terra\.js\?v=[0-9a-f]+"[^>]*></script>\s*')
 for f in ['mael-ritratti','maelstrom-qualita','schermo-intero']:
     via(r'<script src="js/%s\.js\?v=[0-9a-f]+"[^>]*></script>\s*' % f)
 # niente «⌕ Cerca»: cercava Behemoth, armi, celle e NPC, che stanno solo sul sito completo (tolto il 23/12/2026)
 via(r'<button class="sk-btn"[^>]*>.*?</button>\s*')
 via(r'<div class="sk-ov" id="sk-ov".*?</div>\s*</div>\s*</div>\s*')
-# niente Plancia dei Behemoth e generatore di umanoidi. dati/plancia.js resta: la stiva ne prende Behemoth e materiali
-via(r'<link rel="stylesheet" href="css/11-plancia-(?:drop|combattimento)\.css\?v=[0-9a-f]+">\s*')
-via(r'<script src="js/(?:npc-armi|plancia-combattimento)\.js\?v=[0-9a-f]+"></script>\s*')
-via(r'<script src="dati/behemoth-combattimento\.js\?v=[0-9a-f]+"></script>\s*')
-via(r'<div class="pwo" id="pwo">.*?(?=<script src="sezioni/sblocco-master)')
-via(r'<script src="sezioni/sblocco-master\.js(\?v=[0-9a-f]+)?"></script>\s*')
+# niente finestra d'accesso del Master. dati/plancia.js resta: la stiva ne prende Behemoth e materiali
+via(r'<div class="pwo" id="pwo">.*?(?=<nav>)')
 via(r'<script src="js/master-accesso\.js(\?v=[0-9a-f]+)?"></script>\s*')
 via(r'<button class="master-btn" id="mbtn"[^>]*>[^<]*</button>')
 # menu in alto: niente sezioni del mondo, solo il ritorno al sito

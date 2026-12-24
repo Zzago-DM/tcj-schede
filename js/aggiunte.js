@@ -322,37 +322,37 @@
   /* c = caratteristica per colpire, st = caratteristica dei danni (manuale, «I tre tipi di attacco») */
   const TIPI = { mir: { n: "Mirato", c: "DES", st: "DES" }, lac: { n: "Lacerante", c: "DES", st: "FOR" }, sto: { n: "Stordente", c: "FOR", st: "FOR" } };
   /* abilità speciali delle armi (manuale, cap. 5). pot = colpo potenziato; nodmg = niente danni; solo = solo i dadi dell'arma;
-     quad = +1 danno per quadretto (max +6); vicine = 3 parti vicine con −4 */
+     quad = +1 danno per quadretto (max +6); vicine = 3 parti vicine con −4; nota = si legge quando si preme «Usa» (abilità senza danni) */
   const ABIL = {
     "Spada": [
       { id: "ondav", n: "Onda Lama · da vicino", tipo: "mir", pot: 1 },
-      { id: "ondal", n: "Onda Lama · da lontano", tipo: "mir", pot: 0, nota: "Colpisci anche senza essere vicino al Behemoth." },
-      { id: "parv", n: "Parata · da vicino", tipo: "mir", pot: 1, nota: "Annulli il danno appena subito e contrattacchi." },
+      { id: "ondal", n: "Onda Lama · da lontano", tipo: "mir", pot: 0 },
+      { id: "parv", n: "Parata · da vicino", tipo: "mir", pot: 1 },
       { id: "parl", n: "Parata · da lontano", nodmg: 1, nota: "Ignori l'attacco a distanza, come se non ti avesse colpito." },
-      { id: "eco", n: "Eco della Forgia", solo: 1, nota: "Zona 3×3 per 3 round: se all'inizio del suo round il Behemoth è nella zona, subisce questi danni." }
+      { id: "eco", n: "Eco della Forgia", solo: 1 }
     ],
     "Lancia": [
       { id: "proiv", n: "Proiettile Aetherico · da vicino", tipo: "lac", pot: 1 },
-      { id: "proil", n: "Proiettile Aetherico · da lontano", tipo: "lac", pot: 0, nota: "Colpisci da qualsiasi distanza." },
+      { id: "proil", n: "Proiettile Aetherico · da lontano", tipo: "lac", pot: 0 },
       { id: "balzv", n: "Balzo Spericolato · da vicino", nodmg: 1, nota: "Annulli il danno appena subito e ti allontani di 6 quadretti." },
-      { id: "balzl", n: "Balzo Spericolato · da lontano", tipo: "lac", pot: 1, nota: "Ti lanci sul Behemoth e non subisci il danno." },
-      { id: "carica", n: "Carica Rivalsa", tipo: "lac", pot: 1, quad: 1, nota: "Rinunci al movimento del turno." }
+      { id: "balzl", n: "Balzo Spericolato · da lontano", tipo: "lac", pot: 1 },
+      { id: "carica", n: "Carica Rivalsa", tipo: "lac", pot: 1, quad: 1 }
     ],
     "Martello": [
-      { id: "squarcia", n: "Squarciaterra Rovinoso", tipo: "sto", pot: 1, nota: "Da qualsiasi distanza, purché il Behemoth sia in vista." },
-      { id: "cannone", n: "Cannone Aetherico", tipo: "sto", pot: 0, nota: "Da vicino. Non usa l'attacco del turno (al massimo una volta per turno)." }
+      { id: "squarcia", n: "Squarciaterra Rovinoso", tipo: "sto", pot: 1 },
+      { id: "cannone", n: "Cannone Aetherico", tipo: "sto", pot: 0 }
     ],
     "Ascia": [
-      { id: "mietitura", n: "Mietitura Aetherica", tipo: "sto", pot: 1, nota: "Poi tiro salvezza di DES (CD 13) per riprenderla al volo: se riesci, il tuo prossimo attacco fa +6 stordenti; se no, spendi l'azione bonus per recuperarla." },
-      { id: "lancio", n: "Lancio Rovinoso", tipo: "lac", pot: 1, nota: "Poi tiro salvezza di DES (CD 13) per riprenderla al volo: se riesci, il tuo prossimo attacco fa +6 laceranti; se no, spendi l'azione bonus per recuperarla." }
+      { id: "mietitura", n: "Mietitura Aetherica", tipo: "sto", pot: 1 },
+      { id: "lancio", n: "Lancio Rovinoso", tipo: "lac", pot: 1 }
     ],
     "Pugni Aetherici": [
-      { id: "schianto", n: "Schianto Titanico", tipo: "sto", pot: 1, nota: "Da vicino." },
-      { id: "laser", n: "Laser Aetherico", tipo: "mir", pot: 1, nota: "La CD per colpire sale di 2 ogni 5 quadretti di distanza." }
+      { id: "schianto", n: "Schianto Titanico", tipo: "sto", pot: 1 },
+      { id: "laser", n: "Laser Aetherico", tipo: "mir", pot: 1 }
     ],
     "Lame a Catena": [
-      { id: "schiantor", n: "Schianto Rovinoso", tipo: "mir", pot: 1, vicine: 1, nota: "A distanza di un movimento, sulla parte che scegli." },
-      { id: "slancio", n: "Slancio Rovinoso", tipo: "lac", pot: 1, nota: "A distanza di un movimento; poi finisci sul lato opposto del mostro." }
+      { id: "schiantor", n: "Schianto Rovinoso", tipo: "mir", pot: 1, vicine: 1 },
+      { id: "slancio", n: "Slancio Rovinoso", tipo: "lac", pot: 1 }
     ]
   };
   const CELLE = [
@@ -364,15 +364,9 @@
     { n: "Acido",               p: [20, 50], tipo: "lac" }
   ];
 
-  const STATI_ATT = {
-    frenesia:      { n: "💢 Frenesia", fx: "modificatore FOR +8, celle spente", FOR: 8 },
-    ghiacciato:    { n: "❄️ Ghiacciato", fx: "modificatore DES −3", DES: -3 },
-    ibernato:      { n: "❄️ Ibernato", fx: "modificatore DES −5", DES: -5 },
-    sovraesposto:  { n: "☀️ Sovraesposto", fx: "svantaggio ai tiri di DES", svDES: true },
-    elettrificato: { n: "⚡ Elettrificato", fx: "niente azioni bonus", noBonus: true },
-    fulminato:     { n: "⚡ Fulminato", fx: "niente azioni bonus", noBonus: true },
-    stordito:      { n: "💫 Stordito", fx: "al primo turno non puoi agire, al secondo non puoi muoverti", avviso: true }
-  };
+  /* stati che cambiano i tiri, con quanto spostano il modificatore (Sovraesposto dà svantaggio alla DES: bonusColpo).
+     Gli altri effetti li dice già il riquadro degli stati alterati */
+  const STATI_ATT = { frenesia: { FOR: 8 }, ghiacciato: { DES: -3 }, ibernato: { DES: -5 }, sovraesposto: {}, elettrificato: {}, fulminato: {}, stordito: {} };
   var $ = function(i){ return document.getElementById(i); };
   function esc(t){ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
   function segno(v){ return (v >= 0 ? "+" : "") + v; }
@@ -436,7 +430,14 @@
     return { L: L, tot: tot };
   }
 
-  /* un colpo: x = { tipo, ab } oppure { sup: true }. Restituisce testo e totale */
+  /* armi leggere e bilanciate: se il primo colpo va a segno il secondo va a segno da solo, e si tirano solo i danni (Manuale, cap. 5; come il bot).
+     DUE = il primo colpo appena tirato: finché c'è, accanto ad «Attacca» e nel risultato compare «Secondo colpo».
+     Il tipo di attacco del secondo è quello scelto in quel momento: può essere diverso dal primo */
+  var DUE = null;
+  function puoDue(npc){ var D = dati(); return !!(DUE && D && DUE.npc === npc && DUE.pg === pgK() && DUE.arma === D.arma); }
+  function secondo(){ var D = dati(), t = opz().tipo; if(D && DUE && puoDue(DUE.npc)) colpo({ tipo: TIPI[t] ? t : (D.A.tipi[0] || "mir"), npc: DUE.npc, due: true }); }
+
+  /* un colpo: x = { tipo, ab } oppure { sup: true }; due = è il secondo colpo dello stesso attacco. Restituisce testo e totale */
   function colpo(x){
     var D = dati(); if(!D) return;
     var o = opz(), mod = x.npc === true ? "p" : x.npc === false ? "b" : lotta() === "npc" ? "p" : "b", E = effetti(D, o), A = D.A;
@@ -484,12 +485,15 @@
       else if(mod !== "p"){ var mx = o.crit ? A.f : Math.max.apply(null, L), car = mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; righe.push("⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") : "nessuna carica")); }   /* le cariche solo contro i Behemoth */
     }
     var testa = (mod === "p" ? "🗡 contro NPC (umani e Slayer)" : "🐉 contro un Behemoth") + (D.st.length ? " · stati: " + D.st.join(", ") : "");
+    if(x.due){ righe.unshift("⚔ Secondo colpo: a segno da solo, se il primo ha colpito"); nome = "Secondo colpo" + (mod === "p" ? " con " + D.arma.toLowerCase() : " " + TIPI[x.tipo].n.toLowerCase()); }
     righe.unshift(testa);
+    DUE = !x.due && !AB && !x.sup && A.cat !== "Pesante" ? { npc: mod === "p", pg: pgK(), arma: D.arma } : null;
     var bott = !!o.crit;   /* critico forzato col pulsante: va segnato ovunque */
     if(bott){ righe.splice(1, 0, "⚠ Critico col pulsante"); nome += " ⚠ critico col pulsante"; }
     if(o.crit){ o.crit = false; disegna(); }
+    disegnaArma();
     if(typeof window.ssMostraTiro === "function")
-      window.ssMostraTiro(nome, formula, riga, tot, '<div class="ss-es-dn">' + righe.map(function(r){ return "<div>" + esc(r) + "</div>"; }).join("") + "</div>", crit ? "su" : "", righe.join("\n"), nome + ": " + tot + " danni (" + formula + ")");
+      window.ssMostraTiro(nome, formula, riga, tot, '<div class="ss-es-dn">' + righe.map(function(r){ return "<div>" + esc(r) + "</div>"; }).join("") + "</div>" + (DUE ? '<button type="button" class="ss-es-due" data-due>⚔ Tira il secondo colpo</button>' : ""), crit ? "su" : "", righe.join("\n"), nome + ": " + tot + " danni (" + formula + ")");
   }
 
   /* tiro per colpire: contro un Behemoth 1D20 + bonus del tipo d'attacco (DES con il modificatore dell'arma, FOR per lo stordente),
@@ -588,6 +592,7 @@
         var vediB = L !== "npc", vediN = L !== "beh", due = vediB && vediN;
         var BB = bonusColpo(D, o, tipoSc, false), BN = bonusColpo(D, o, tipoSc, true);
         var b = function(a, testo, on, extra){ return '<button type="button" class="ss-dn-b' + (on ? " on" : "") + '" data-a="' + a + '"' + (extra || "") + '>' + testo + '</button>'; };
+        var pDue = function(t){ return b("due", "⚔ Secondo colpo" + (t ? " · " + TIPI[t].n.toLowerCase() : ""), true, ' title="Se il primo è andato a segno, il secondo colpisce da solo: tira solo i danni"'); };
         h = '<span class="sc-lbl">Attacco</span>';
         if(L === "misto") h += '<div class="ss-dn-bers"><span>⚔ Scontro misto: usa la colonna del bersaglio che stai colpendo</span></div>';
         else if(L) h += '<div class="ss-dn-bers"><span>' + (L === "beh" ? "🐉 Scontro contro un Behemoth" : "🗡 Scontro contro NPC") + ': qui vedi solo i tiri che servono</span></div>';
@@ -595,14 +600,14 @@
         if(vediB) h += '<div class="ss-dn-c beh"><div class="ss-dn-ct">🐉 Contro i Behemoth</div>'
           + '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("tipo:" + t, TIPI[t].n + ' <i>(' + TIPI[t].st + ')</i>', tipoSc === t); }).join("") + '</div>'
           + '<div class="ss-dn-base">' + b("colpo:" + tipoSc, "🎯 Per colpire · 1D20 " + BB.st + " " + segno(BB.b) + (BB.sv ? " (svantaggio)" : ""), false, ' title="CD = 5 + bonus DES del Behemoth"')
-          + b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false) + '</div>'
+          + b("t:" + tipoSc, "🎲 Attacca · colpo " + TIPI[tipoSc].n.toLowerCase() + (tipoSc === "sto" && o.testa ? " sulla testa" : ""), false) + (puoDue(false) ? pDue(tipoSc) : "") + '</div>'
           + '<p class="ss-dn-v">CD = 5 + bonus DES del Behemoth · danni + ' + TIPI[tipoSc].st + ', poi le percentuali (elemento, celle) · le cariche si guadagnano solo qui</p>'
           + '</div>';
         if(vediN) h += '<div class="ss-dn-c npc"><div class="ss-dn-ct">🗡 Contro NPC <small>(umani e Slayer)</small></div>'
           + '<div class="ss-dn-tipo"><small>Tipo di attacco</small>' + ["mir", "lac", "sto"].map(function(t){ return b("nonpc:" + t, TIPI[t].n, false, ' aria-disabled="true" title="Contro gli NPC non ci sono tipi di attacco"'); }).join("") + '</div>'
           + (el._msg ? '<p class="ss-dn-msg">🚫 ' + esc(el._msg) + '</p>' : "")
           + '<div class="ss-dn-base">' + b("colpon", "🎯 Per colpire · 1D20 DES " + segno(BN.b) + (BN.sv ? " (svantaggio)" : ""), false, ' title="CD 13"')
-          + b("princ", "🎲 Attacca", false) + b("sup", "🎲 " + esc(D.sup.n) + " " + (D.sup.dadi || D.sup.colpi) + "D" + D.sup.f, false) + '</div>'
+          + b("princ", "🎲 Attacca", false) + (puoDue(true) ? pDue() : "") + b("sup", "🎲 " + esc(D.sup.n) + " " + (D.sup.dadi || D.sup.colpi) + "D" + D.sup.f, false) + '</div>'
           + '<p class="ss-dn-v">CD 13 · per colpire DES senza il modificatore dell\'arma · danni = dadi + FOR · niente celle, elemento, cariche né tipi di attacco</p>'
           + '</div>';
         h += '</div><div class="ss-dn">' + opzioni(D, o, !vediB, effetti(D, o), b) + (due ? '<p class="ss-dn-v">Elemento, celle e «sulla testa» contano solo nella colonna dei Behemoth.</p>' : "") + '</div>';
@@ -629,6 +634,7 @@
       disegnaArma(); return;
     }
     if(box && box._msg){ box._msg = ""; setTimeout(disegnaArma, 0); }
+    if(p[0] === "due") return secondo();
     if(p[0] === "t") return colpo({ tipo: v, npc: false });
     if(p[0] === "colpo") return colpire(v, false);
     if(p[0] === "colpon") return colpire(TIPI[o.tipo] ? o.tipo : "mir", true);
@@ -652,6 +658,7 @@
     else if(p[0] === "crit") o.crit = !o.crit;
     salvaOpz(); disegna(); disegnaArma();
   });
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("[data-due]")) secondo(); });   /* il pulsante dentro il risultato */
   /* si aggiorna quando cambiano arma, livello, caratteristiche, celle, personaggio o tipo di combattimento */
   function tutti(){ disegna(); disegnaArma(); }
   document.addEventListener("change", function(e){ var t = e.target; if(t && t.id && /^(sc-wcat|sc-lvl|scv-FOR|scv-DES|sc-cella-\d|sc-arma2t)$/.test(t.id)) setTimeout(tutti, 30); }, true);

@@ -8,7 +8,7 @@ Sito della sola scheda dello Slayer: zzago-dm.github.io/tcj-schede
   - `css/scheda.css` — l'aspetto di questo sito;
   - `js/scheda.js` — riquadri, vista a 360°, arma, stiva, controllo delle versioni nuove;
   - `js/funzioni.js` — modalità combattimento, «Componi», tiri, diario, pagine del telefono;
-  - `js/aggiunte.js` — esagono, stati, nuclei, note, danni dell'arma;
+  - `js/aggiunte.js` — esagono, stati, nuclei, note, danni dell'arma (con il secondo colpo per le armi leggere e bilanciate);
   - `js/caselle.js` — da telefono: le sezioni come caselle che si aprono, e il loro ordine;
   - `armi/` — le foto delle armi a muro. Si rifanno con `node strumenti/foto_armi.js` quando si ritocca un modello in
     `careless-journey/armi3d/`; poi si cambia `ARMI_V` in `js/scheda.js`;

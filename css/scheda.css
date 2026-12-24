@@ -73,28 +73,13 @@ nav .nav-links a{font-size:.8rem}
 html,html body{background:var(--ss-bg)!important;background-image:none!important}
 html body section,html body #scheda,html body #gruppo{background:var(--ss-bg)!important;background-image:none!important}
 html body section::before,html body section::after,html body::before,html body::after{display:none!important}
-.stars,.fx-side,#pgun,canvas.bgfx,#bgfx{display:none!important}
+.stars,.fx-side,canvas.bgfx,#bgfx{display:none!important}
 html body #scheda .sc-card{background:var(--ss-card);border-color:var(--ss-bordo)}
 /* pulsante per cambiare l'immagine del profilo (la vista 3D resta quella del personaggio): sotto alla cornice, che sporge dal ritratto */
 .ss-foto{display:block;position:relative;z-index:3;margin:2.1rem auto 0;background:none;border:1px solid rgba(var(--gold-rgb),.4);color:var(--text2);font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.08em;padding:.3rem .6rem;cursor:pointer}
 .ss-foto:hover{color:var(--gold);border-color:var(--gold)}
 #scheda [data-pz="licenza"]>.ss-bar{right:4.4rem}
 
-/* pulsanti per gli altri siti: stessi colori e stesso stile dei pulsanti del sito (un Aether per ogni sito) */
-.ss-siti{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:0 auto;padding:5rem 1rem .4rem;max-width:1200px;position:relative;z-index:2}
-.ss-siti>*{display:inline-flex;align-items:center;gap:.45rem;padding:.62rem 1.15rem;border:1px solid;border-radius:2px;text-decoration:none;font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;transition:background .3s,color .3s,box-shadow .3s,border-color .3s}
-.ss-siti .ss-terra{color:#8fd07f;border-color:rgba(74,150,64,.6)}
-.ss-siti a.ss-terra:hover{background:var(--earth);color:var(--bg);border-color:var(--earth);box-shadow:0 0 30px rgba(74,150,64,.4)}
-.ss-siti .ss-oscuro{color:#fff;background:#6a3fbf;border-color:#6a3fbf;box-shadow:0 0 22px rgba(136,96,208,.35);cursor:default}
-.ss-siti .ss-ghiaccio{color:var(--ice);border-color:rgba(126,200,227,.5)}
-.ss-siti a.ss-ghiaccio:hover{background:var(--ice);color:var(--bg);border-color:var(--ice);box-shadow:0 0 30px rgba(126,200,227,.35)}
-.ss-siti .ss-radiante{color:#ead9ff;border-color:rgba(212,168,255,.7);background:rgba(212,168,255,.07)}   /* Radiante: lilla chiaro, ben distinto dal viola Oscuro della scheda */
-.ss-siti a.ss-radiante:hover{background:var(--radiant);color:#1a1226;border-color:var(--radiant);box-shadow:0 0 30px rgba(212,168,255,.4)}
-.ss-siti .ss-oro{color:#f5b335;border-color:rgba(233,164,28,.7);background:rgba(233,164,28,.08)}   /* sito completo: oro intenso */
-.ss-siti a.ss-oro:hover{background:#e9a41c;color:#1a1204;border-color:#e9a41c;box-shadow:0 0 30px rgba(233,164,28,.45)}
-.ss-siti .ss-fulmine{color:#ffe866;border-color:rgba(240,208,32,.55)}   /* Bestiario: giallo Folgorante */
-.ss-siti a.ss-fulmine:hover{background:#f0d020;color:#1a1604;border-color:#f0d020;box-shadow:0 0 30px rgba(240,208,32,.4)}
-@media(max-width:640px){.ss-siti>*{font-size:.6rem;padding:.48rem .7rem;letter-spacing:.08em}}
 
 /* niente sfumature del colore del personaggio dietro le sezioni (il sito le mette con #scheda[data-el=…]) */
 html body section#scheda#scheda,html body section#gruppo#gruppo{background:var(--ss-bg)!important;background-image:none!important}
@@ -147,6 +132,7 @@ html body nav{background:var(--ss-nav)!important}
 /* ======================= js/funzioni.js ======================= */
 /* barra degli strumenti: resta in alto mentre si scorre */
 .ss-tools{position:sticky;top:58px;z-index:60;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5rem;max-width:1240px;margin:0 auto .8rem;padding:.55rem .8rem;background:var(--ss-nav);border:1px solid var(--ss-bordo);border-radius:8px;backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+html.pa-chiusa .ss-tools [data-t=componi]{display:none}   /* con l'area chiusa dal codice non c'è niente da comporre */
 .ss-tools>button{font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding:.5rem 1rem;min-height:40px;background:transparent;border:1px solid rgba(var(--gold-rgb),.35);color:var(--gold2,#e2c27a);cursor:pointer;border-radius:4px;transition:all .2s}
 .ss-tools>button:hover{background:rgba(var(--gold-rgb),.1)}
 .ss-tools>button[aria-pressed=true]{color:#fff3cf;border-color:var(--gold);box-shadow:0 0 18px rgba(var(--gold-rgb),.35)}
@@ -161,7 +147,7 @@ html body nav{background:var(--ss-nav)!important}
 /* ⚔ modalità combattimento (sul computer; sul telefono ci sono le pagine) */
 @media(min-width:761px){
   html.ss-lotta #scheda .sc-wrap>[data-pz][data-lotta="0"]{display:none!important}
-  html.ss-lotta .ss-siti,html.ss-lotta #gruppo .sh,html.ss-lotta #gruppo .gc-cassa,html.ss-lotta #scheda>.si>.sh{display:none!important}
+  html.ss-lotta #gruppo .sh,html.ss-lotta #gruppo .gc-cassa,html.ss-lotta #scheda>.si>.sh{display:none!important}
   html.ss-lotta #gruppo{padding-top:1rem!important;padding-bottom:1rem!important}
   html.ss-lotta #scheda .sc-wrap{outline:1px solid rgba(224,106,76,.25);outline-offset:8px}
 }
@@ -211,7 +197,7 @@ html body nav{background:var(--ss-nav)!important}
 .ss-piu-sh{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
 .ss-piu-sh b{flex:1;color:#ecdcb8;font-family:"Cinzel",serif;font-size:.85rem}
 .ss-piu-sh span{color:var(--gold);font-variant-numeric:tabular-nums}
-.ss-piu-sh .ss-d20,.ss-piu-row .ss-d20{width:auto;height:auto;border-radius:4px;padding:.25rem .55rem;font-size:.78rem;color:#ecdcb8}
+.ss-piu-sh .ss-d20{width:auto;height:auto;border-radius:4px;padding:.25rem .55rem;font-size:.78rem;color:#ecdcb8}
 .ss-piu-s ul,.ss-piu-l{list-style:none;margin:0;padding:0}
 .ss-piu-s li{display:flex;align-items:center;gap:.4rem;padding:.15rem 0;font-size:.85rem;color:var(--text2)}
 .ss-piu-s li.on{color:var(--text)}
@@ -222,8 +208,6 @@ html body nav{background:var(--ss-nav)!important}
 .ss-piu-big small{font-size:.8rem;color:var(--text2);margin-left:.4rem}
 .ss-piu-l li{padding:.25rem 0;font-size:.88rem;border-bottom:1px solid rgba(255,255,255,.04)}
 .ss-piu-l time{color:var(--text2);font-size:.75rem;margin-right:.4rem}
-.ss-piu-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
-.ss-piu-ab{font-size:.9rem}
 
 /* 📱 telefono: pagine con la barra in basso. La barra sta sopra alla scheda ma sotto a tutte le finestre (23/12/2026:
    prima copriva «Invia» nei Messaggi e i pulsanti in fondo alle altre finestre) */
@@ -247,7 +231,6 @@ html body nav{background:var(--ss-nav)!important}
   html[data-ss-pag=gruppo] #scheda{display:none!important}
   html[data-ss-pag]:not([data-ss-pag=gruppo]):not([data-ss-pag=lotta]) #gruppo{display:none!important}
   html[data-ss-pag=lotta] #gruppo .sh,html[data-ss-pag=lotta] #gruppo .gc-cassa{display:none!important}
-  html[data-ss-pag]:not([data-ss-pag=gruppo]) .ss-siti{display:none}
 }
 @media(max-width:760px){
   #scheda .sc-stat-row{grid-template-columns:1fr}
@@ -315,7 +298,6 @@ html body nav{background:var(--ss-nav)!important}
   html[data-ss-pag]:not([data-ss-pag=gruppo]) .ss-tools{margin-top:62px}
   /* a scontro aperto la barra dei turni sta in alto: gli strumenti vengono subito sotto e scorrono via con la pagina (prima ci finivano dietro) */
   html.ss-turni-alto:not([data-ss-pag=gruppo]) .ss-tools{position:static;margin-top:var(--ss-turni,190px)}
-  html.ss-turni-alto .ss-siti{padding-top:calc(var(--ss-turni,190px) + 8px)}
   /* in basso, sopra alla barra delle pagine: turni (se li si è messi in basso), avvisi brevi, «C'è una versione nuova» */
   .gp.pos-basso{bottom:calc(72px + env(safe-area-inset-bottom))}
   html[data-gi-pos=basso] body{padding-bottom:calc(var(--gi-alta,210px) + 90px)}
@@ -329,7 +311,6 @@ html body nav{background:var(--ss-nav)!important}
   #scheda .pa-note-t{flex:1 0 100%}
   #scheda .pa-note-ctl{margin-left:auto}
   #scheda .pa-note-ctl button{width:36px;height:34px}
-  #scheda .pa-note-ctl button.del.arm{width:auto}
 }
 @media(max-width:350px){[data-pz]:not(.ss-aperta)>.ss-cas .ss-cas-f{display:none}}   /* telefoni molto stretti: il posto della freccia va al nome */
 /* «✥ Componi» da telefono: l'ordine delle caselle */
@@ -360,8 +341,6 @@ html.ss-ordina .tcjs-lingua{display:none!important}   /* «Siti» sta sopra a tu
 .ss-giro-car{position:absolute;inset:auto 0 45% 0;text-align:center;color:var(--text2);font-style:italic}
 .ss-giro-aiuto{color:var(--text2);font-size:.85rem;font-style:italic;text-align:center;margin:.4rem 0 0}
 
-.ss-siti .ss-fuoco{color:#ff8a5c;border-color:rgba(224,90,32,.6)}
-.ss-siti a.ss-fuoco:hover{background:#e05a20;color:#1a0904;border-color:#e05a20;box-shadow:0 0 30px rgba(224,90,32,.45)}
 
 /* ======================= js/aggiunte.js ======================= */
 .ss-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .6rem}
@@ -532,6 +511,9 @@ section#incontri>.si>:not(.inc-win){display:none!important}
 :is(#scheda,#ss-ov) .ss-dn.npc .ss-dn-tiri .ss-dn-b{border-color:rgba(110,160,250,.4)}
 :is(#scheda,#ss-ov) .ss-dn-v{margin:.2rem 0 0;font-size:.74rem;color:var(--text2);opacity:.85}
 .ss-es-dn{margin-top:.4rem;font-size:.78rem;line-height:1.35;text-align:left;opacity:.92}
+/* «Tira il secondo colpo» dentro il risultato (armi leggere e bilanciate) */
+.ss-es-due{display:block;width:100%;min-height:40px;margin-top:.55rem;padding:.45rem .7rem;border-radius:8px;border:1px solid var(--gold);background:rgba(201,168,76,.2);color:#f3dc9a;font:inherit;font-size:.88rem;cursor:pointer}
+.ss-es-due:hover{background:rgba(201,168,76,.34)}
 @media(max-width:760px){:is(#scheda,#ss-ov) .sc-winfo .ss-dn{grid-template-columns:1fr}:is(#scheda,#ss-ov) .ss-dn-tiri{border-left:0;padding-left:0}
   html[data-ss-pag=lotta] #scheda .sc-wrap>[data-lotta="1"]{display:block!important}}
 /* barra «Combattimento contro» nella modalità combattimento */

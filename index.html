@@ -35,7 +35,9 @@ if(lg){h.setAttribute("data-leggero","");
 })()}catch(e){}
 </script>
 <script>/* se un file non arriva (linea che salta) manca un pezzo di sito: lo dico e propongo di ricaricare, invece di lasciare cose che non rispondono (24/12/2026) */
-addEventListener("error",function(e){var t=e.target,n=t&&t.tagName;if(window.tcjManca||!(n==="SCRIPT"||(n==="LINK"&&t.rel==="stylesheet")))return;window.tcjManca=t.src||t.href;
+var tcjFogli={};addEventListener("error",function(e){var t=e.target,n=t&&t.tagName;if(window.tcjManca||!(n==="SCRIPT"||(n==="LINK"&&t.rel==="stylesheet")))return;
+ if(n==="LINK"){var u=t.href.replace(/[?&]r=\d+/,"");tcjFogli[u]=(tcjFogli[u]||0)+1;if(tcjFogli[u]<3)return;} /* un foglio di stile viene già richiesto altre 2 volte da solo (più sotto): l'avviso solo se manca ancora */
+ window.tcjManca=t.src||t.href;
  function dillo(){var d=document.createElement("div");d.id="tcj-manca";d.setAttribute("role","alert");
   d.style.cssText="position:fixed;left:50%;top:4.4rem;transform:translateX(-50%);z-index:100001;display:flex;align-items:center;gap:.7rem;max-width:calc(100vw - 1.6rem);box-sizing:border-box;padding:.6rem .7rem .6rem 1rem;background:#14100c;border:1px solid #c8a84b;border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.6);color:#e8dfc8;font:15px/1.35 Georgia,serif";
   d.innerHTML='<span>Un pezzo del sito non è arrivato.</span><button type="button" style="font:inherit;white-space:nowrap;cursor:pointer;padding:.4rem .8rem;border-radius:8px;border:1px solid #c8a84b;background:#2a2013;color:#f0d890">↻ Ricarica</button><button type="button" aria-label="Chiudi" style="font:inherit;cursor:pointer;padding:.4rem .5rem;border:0;background:none;color:#b8ab8e">✕</button>';
@@ -57,7 +59,7 @@ if(window.TCJ_SITO_MASTER&&document.documentElement.getAttribute("data-tema")!==
 <title>The Careless Journey — Scheda dello Slayer</title>
 <script>/* Inserisce nella pagina il contenuto di un file della cartella sezioni/, nel punto esatto in cui viene richiamato */
 function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("beforebegin",h);s.remove();}</script>
-<script src="js/caricamento.js?v=11009c21"></script>
+<script src="js/caricamento.js?v=685efb93"></script>
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
@@ -112,25 +114,25 @@ var TCJ_VERSIONE="";
   }
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
-<link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
-<link rel="stylesheet" href="css/01-base.css?v=1c83ae93">
+<link rel="stylesheet" href="media/font/web/fonts.css?v=11cf27ab">
+<link rel="stylesheet" href="css/01-base.css?v=42cfe44d">
 
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=d15ece67" id="hero-anim-css">
-<script src="js/master-cache.js?v=523ee7e0"></script>
+<script src="js/master-cache.js?v=08472c35"></script>
 <link rel="stylesheet" href="css/39-leggero.css?v=005ce113">
-<link rel="stylesheet" href="css/40-novita.css?v=355faf34">
+<link rel="stylesheet" href="css/40-novita.css?v=ee7af223">
 <!-- Dati del sito (solo valori: statistiche, testi, tabelle) -->
 <script src="dati/corone-immagini.js?v=65836a22"></script>
 <script src="dati/sigillo-e-ranghi.js?v=dc254a47"></script>
 <script src="dati/behemoth.js?v=63f7e5ad"></script>
 <script src="dati/manuale.js?v=3e0011c9"></script>
 <script src="dati/plancia.js?v=d4b184a8"></script>
-<script>window.SS_VER="17b578f566";</script>
+<script>window.SS_VER="c5326e0905";</script>
 </head>
 <body>
 <script src="sezioni/simboli-svg.js?v=68cb87ff"></script>
 
-<script src="js/novita.js?v=5f65395c"></script>
+<script src="js/novita.js?v=624fa603"></script>
 <div class="stars"></div>
 <nav>
   <div class="nav-inner">
@@ -140,7 +142,7 @@ var TCJ_VERSIONE="";
   </div>
 </nav>
 <canvas class="fx-side l" id="fx-l" aria-hidden="true"></canvas><canvas class="fx-side r" id="fx-r" aria-hidden="true"></canvas>
-<script src="js/siti-menu.js?v=b9886509"></script>
+<script src="js/siti-menu.js?v=e4d9089b"></script>
 
 <script src="sezioni/incontri.js?v=96e0ac76"></script>
 
@@ -148,18 +150,18 @@ var TCJ_VERSIONE="";
 <link rel="stylesheet" href="css/50-barra-turni.css?v=d8f1e684">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=9eaa43a4"></script>
-<script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=69e07792"></script>
+<script src="js/cornici-ritratto.js?v=d692f683"></script>
+<script src="js/area-giocatori.js?v=62b5ef15"></script>
 <script src="js/crescita.js?v=634554df"></script>
 <footer style="background:var(--bg);border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;position:relative;z-index:1">
   <div style="font-family:'Cinzel Decorative',serif;font-size:1rem;color:var(--gold3);margin-bottom:.5rem"><svg class="gsun-i" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg> The Careless Journey</div>
   <div style="font-size:.85rem;color:var(--text2);font-style:italic">Un viaggio che non è sicuro, non è giusto, e non è pensato per premiare l'imprudenza.</div>
 </footer>
 
-<script src="js/contenuti-e-master.js?v=6e565c06"></script>
+<script src="js/contenuti-e-master.js?v=488fc78d"></script>
 <script src="js/suoni.js?v=e2e5ea47"></script>
 
-<link rel="stylesheet" href="css/18-sync-giocatori.css?v=f5b75f69">
+<link rel="stylesheet" href="css/18-sync-giocatori.css?v=3cce6500">
 <div class="plp-ov" id="plp-ov" role="dialog" aria-modal="true" aria-labelledby="plp-t" hidden>
  <div class="plp-box">
   <div class="plp-top"><div class="plp-t" id="plp-t">Scegli un Behemoth</div><button type="button" class="plp-x" id="plp-x" aria-label="Chiudi">✕</button></div>
@@ -173,25 +175,25 @@ var TCJ_VERSIONE="";
 <script src="js/sync-giocatori.js?v=5cf76b02"></script>
 <script src="js/sync-siti.js?v=c8065916"></script>
 <script src="js/atterrato.js?v=986e8136"></script>
-<script src="js/gruppo.js?v=79fb40f8"></script>
-<link rel="stylesheet" href="css/43-stiva.css?v=1fa27021">
+<script src="js/gruppo.js?v=9a2cad16"></script>
+<link rel="stylesheet" href="css/43-stiva.css?v=3dbb1ccd">
 <script src="js/scegli-behemoth.js?v=47bc3e34"></script>
-<script src="js/stiva.js?v=a5efb4e1"></script>
-<link rel="stylesheet" href="css/47-sessioni.css?v=9f18357a">
+<script src="js/stiva.js?v=f0f41097"></script>
+<link rel="stylesheet" href="css/47-sessioni.css?v=1580b066">
 <link rel="stylesheet" href="css/49-scegli-behemoth.css?v=4a26401f">
-<link rel="stylesheet" href="css/28-diretta-schede.css?v=c8fa7e22">
+<script>tcjSolo('master','<link rel="stylesheet" href="css/28-diretta-schede.css?v=c8fa7e22">')</script>
 <script src="js/diretta-schede.js?v=3b9d765c"></script>
 <link rel="stylesheet" href="css/25-area-modifica.css?v=96244783">
 <script src="js/area-modifica.js?v=b4eed138"></script>
 <script>tcjGruppo("lingue", ["js/lingue.js?v=ab048a74", "js/traduttore.js?v=de26b89f"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
 <script src="js/sessioni.js?v=d7692c09"></script>
-<link rel="stylesheet" href="css/21-incontri.css?v=ed5e9eda">
-<script src="js/incontri.js?v=fea1ffd4"></script>
+<link rel="stylesheet" href="css/21-incontri.css?v=bf66f182">
+<script src="js/incontri.js?v=0a11bd9e"></script>
 <script src="js/risparmio.js?v=7aa935b0"></script>
-<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=50ec120e">
-<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=7adf3763"></script>
+<link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=aafda3f9">
+<script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=f257b260"></script>
 <script src="https://zzago-dm.github.io/tcj-schede/js/funzioni.js?v=dedf9bb4"></script>
-<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=df05040a"></script>
+<script src="https://zzago-dm.github.io/tcj-schede/js/aggiunte.js?v=f190ae80"></script>
 <script src="https://zzago-dm.github.io/tcj-schede/js/caselle.js?v=41c81f7b"></script>
 </body>
 </html>
