@@ -20,9 +20,10 @@ window.tcjAnim=function(k){try{var v=localStorage.getItem("tcj-q-"+k);if(v==="1"
  return !!(DEF[window.TCJ_QUALITA||"bassa"]||DEF.bassa)[k];};
 var lg=!tcjAnim("anim");if(!tcjAnim("motes"))h.classList.add("q-no-motes");
 window.TCJ_TEL=tel;window.TCJ_LEGGERO=lg;window.TCJ_NO_INTRO=L.getItem("tcj-intro")==="0";
-/* animazione d'apertura: solo se accesa (di base in Alta), e una volta al giorno su ogni dispositivo */
+/* animazione d'apertura: solo se accesa (di base in Alta), e di nuovo solo dopo 2 ore dall'ultima volta che è partita davvero su questo dispositivo
+   (l'ora la scrive js/intro.js quando parte: così non la consumano il sito della scheda o un cambio di qualità) */
 if(!tcjAnim("intro"))window.TCJ_NO_INTRO=true;
-try{var oggi=new Date().toDateString();if(!window.TCJ_NO_INTRO){if(L.getItem("tcj-intro-giorno")===oggi)window.TCJ_NO_INTRO=true;else L.setItem("tcj-intro-giorno",oggi);}}catch(e){}
+try{var da=Date.now()-(+L.getItem("tcj-intro-ora")||0);if(da>=0&&da<72e5)window.TCJ_NO_INTRO=true;L.removeItem("tcj-intro-giorno");}catch(e){}
 if(lg){h.setAttribute("data-leggero","");
  /* tutte le animazioni del sito rispettano già «riduci il movimento»: nella versione leggera lo chiedo io */
  var mm=window.matchMedia;if(mm)window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q)){var f=function(){};return{matches:true,media:q,onchange:null,addListener:f,removeListener:f,addEventListener:f,removeEventListener:f,dispatchEvent:function(){return false}};}return mm.call(window,q);};
@@ -32,6 +33,14 @@ if(lg){h.setAttribute("data-leggero","");
  h.setAttribute("data-zm","oro"); /* la Zona Master è sempre in oro: subito, così non passa prima dal cremisi */
  var t=L.getItem("tcj-tema");if(["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(t)>=0)h.setAttribute("data-tema",t);
 })()}catch(e){}
+</script>
+<script>/* se un file non arriva (linea che salta) manca un pezzo di sito: lo dico e propongo di ricaricare, invece di lasciare cose che non rispondono (24/12/2026) */
+addEventListener("error",function(e){var t=e.target,n=t&&t.tagName;if(window.tcjManca||!(n==="SCRIPT"||(n==="LINK"&&t.rel==="stylesheet")))return;window.tcjManca=t.src||t.href;
+ function dillo(){var d=document.createElement("div");d.id="tcj-manca";d.setAttribute("role","alert");
+  d.style.cssText="position:fixed;left:50%;top:4.4rem;transform:translateX(-50%);z-index:100001;display:flex;align-items:center;gap:.7rem;max-width:calc(100vw - 1.6rem);box-sizing:border-box;padding:.6rem .7rem .6rem 1rem;background:#14100c;border:1px solid #c8a84b;border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.6);color:#e8dfc8;font:15px/1.35 Georgia,serif";
+  d.innerHTML='<span>Un pezzo del sito non è arrivato.</span><button type="button" style="font:inherit;white-space:nowrap;cursor:pointer;padding:.4rem .8rem;border-radius:8px;border:1px solid #c8a84b;background:#2a2013;color:#f0d890">↻ Ricarica</button><button type="button" aria-label="Chiudi" style="font:inherit;cursor:pointer;padding:.4rem .5rem;border:0;background:none;color:#b8ab8e">✕</button>';
+  var b=d.querySelectorAll("button");b[0].onclick=function(){location.reload();};b[1].onclick=function(){d.remove();};document.body.appendChild(d);}
+ if(document.readyState==="loading")addEventListener("DOMContentLoaded",dillo);else dillo();},true);
 </script>
 <script>/* sfondo del sito (colore dell'elemento): è del dispositivo e non cambia con la scheda dello Slayer (vedi sfPref in js/area-giocatori.js) */
 try{(function(){var L=localStorage,h=document.documentElement,o=JSON.parse(L.getItem("tcj-sfondo")||"null");
@@ -104,7 +113,7 @@ var TCJ_VERSIONE="";
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
 <link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
-<link rel="stylesheet" href="css/01-base.css?v=53ecd86a">
+<link rel="stylesheet" href="css/01-base.css?v=1c83ae93">
 
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=d15ece67" id="hero-anim-css">
 <script src="js/master-cache.js?v=523ee7e0"></script>
@@ -116,12 +125,12 @@ var TCJ_VERSIONE="";
 <script src="dati/behemoth.js?v=63f7e5ad"></script>
 <script src="dati/manuale.js?v=3e0011c9"></script>
 <script src="dati/plancia.js?v=d4b184a8"></script>
-<script>window.SS_VER="af0074585d";</script>
+<script>window.SS_VER="17b578f566";</script>
 </head>
 <body>
 <script src="sezioni/simboli-svg.js?v=68cb87ff"></script>
 
-<script src="js/novita.js?v=c3c48d9c"></script>
+<script src="js/novita.js?v=5f65395c"></script>
 <div class="stars"></div>
 <nav>
   <div class="nav-inner">
@@ -131,12 +140,12 @@ var TCJ_VERSIONE="";
   </div>
 </nav>
 <canvas class="fx-side l" id="fx-l" aria-hidden="true"></canvas><canvas class="fx-side r" id="fx-r" aria-hidden="true"></canvas>
-<script src="js/siti-menu.js?v=9ccd1705"></script>
+<script src="js/siti-menu.js?v=b9886509"></script>
 
 <script src="sezioni/incontri.js?v=96e0ac76"></script>
 
 <link rel="stylesheet" href="css/22-gruppo.css?v=389dd20c">
-<link rel="stylesheet" href="css/50-barra-turni.css?v=ee5de1e6">
+<link rel="stylesheet" href="css/50-barra-turni.css?v=d8f1e684">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=9eaa43a4"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
@@ -147,7 +156,7 @@ var TCJ_VERSIONE="";
   <div style="font-size:.85rem;color:var(--text2);font-style:italic">Un viaggio che non è sicuro, non è giusto, e non è pensato per premiare l'imprudenza.</div>
 </footer>
 
-<script src="js/contenuti-e-master.js?v=95c5458f"></script>
+<script src="js/contenuti-e-master.js?v=6e565c06"></script>
 <script src="js/suoni.js?v=e2e5ea47"></script>
 
 <link rel="stylesheet" href="css/18-sync-giocatori.css?v=f5b75f69">
@@ -178,7 +187,7 @@ var TCJ_VERSIONE="";
 <script src="js/sessioni.js?v=d7692c09"></script>
 <link rel="stylesheet" href="css/21-incontri.css?v=ed5e9eda">
 <script src="js/incontri.js?v=fea1ffd4"></script>
-<script src="js/risparmio.js?v=7a45fb6b"></script>
+<script src="js/risparmio.js?v=7aa935b0"></script>
 <link rel="stylesheet" href="https://zzago-dm.github.io/tcj-schede/css/scheda.css?v=50ec120e">
 <script src="https://zzago-dm.github.io/tcj-schede/js/scheda.js?v=7adf3763"></script>
 <script src="https://zzago-dm.github.io/tcj-schede/js/funzioni.js?v=dedf9bb4"></script>
